@@ -32,20 +32,14 @@
 // 2. A namespace-wide policy in the workload's namespace.
 // 3. The mesh-wide default in the configuration root namespace.
 //
-// For Gateway API ingress Gateways (gateway.networking.k8s.io), the order is:
+// For Gateway API ingress Gateways and waypoint Services, the order is:
 //
-// 1. A policy attached to the Gateway through targetRefs.
-// 2. A namespace-wide policy in the Gateway's namespace.
+// 1. A policy attached to the Gateway or Service through targetRefs.
+// 2. A namespace-wide policy in the target resource's namespace.
 // 3. The mesh-wide default in the configuration root namespace.
 //
-// Policies with nonempty selector.matchLabels are ignored for Gateway API Gateways.
+// Policies with nonempty selector.matchLabels do not apply to these targets.
 // For Istio Gateways (networking.istio.io), select the gateway Pods instead.
-//
-// For a Service served by a waypoint, the first matching policy in this order wins:
-//
-// 1. A policy attached to the Service through targetRefs.
-// 2. A namespace-wide policy in the Service's namespace.
-// 3. The mesh-wide default in the configuration root namespace.
 //
 // The winning policy supplies all settings. Missing settings do not inherit from
 // lower-priority policies. If multiple policies match at the same priority, the
