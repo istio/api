@@ -1035,8 +1035,12 @@ message AdmissionControlPolicy {
 
 // SuccessRate configures admission control driven by the success rate observed
 // over a sliding time window. Each upstream attempt is classified as a success
-// or a failure according to `success_criteria` (Envoy's HTTP/gRPC defaults are
-// used when it is omitted).
+// or a failure according to `success_criteria`. If `success_criteria` (or its
+// `http`/`grpc` block) is omitted, Envoy's own default applies: for HTTP, any
+// status code below 500 is a success; for gRPC, OK, CANCELLED, UNKNOWN,
+// INVALID_ARGUMENT, NOT_FOUND, ALREADY_EXISTS, UNAUTHENTICATED,
+// FAILED_PRECONDITION, OUT_OF_RANGE, PERMISSION_DENIED, and UNIMPLEMENTED are
+// successes.
 message SuccessRate {
   // The sliding time window over which the success rate is calculated. The
   // window is rounded to the nearest second. Defaults to 30s.
@@ -1067,10 +1071,13 @@ message SuccessRate {
   google.protobuf.DoubleValue maximum_rejection_percent = 5;
 
   // Criteria that classify an upstream response as a success for the purpose of
-  // the success-rate signal. If omitted, Envoy's protocol defaults are used
-  // (HTTP: statuses below 500 are successful; gRPC: the standard success codes).
-  // HTTP and gRPC criteria are independent; configuring one leaves the other at
-  // its default.
+  // the success-rate signal. HTTP and gRPC criteria are independent; configuring
+  // one leaves the other at its default. If a block is omitted, Envoy's own
+  // default applies for that protocol:
+  //   - HTTP: any status code below 500 is a success.
+  //   - gRPC: OK, CANCELLED, UNKNOWN, INVALID_ARGUMENT, NOT_FOUND, ALREADY_EXISTS,
+  //     UNAUTHENTICATED, FAILED_PRECONDITION, OUT_OF_RANGE, PERMISSION_DENIED, and
+  //     UNIMPLEMENTED are successes.
   SuccessCriteria success_criteria = 6;
 }
 
