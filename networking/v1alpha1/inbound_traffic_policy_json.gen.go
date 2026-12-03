@@ -17,14 +17,14 @@ func (this *InboundTrafficPolicy) UnmarshalJSON(b []byte) error {
 	return InboundTrafficPolicyUnmarshaler.Unmarshal(bytes.NewReader(b), this)
 }
 
-// MarshalJSON is a custom marshaler for HttpSettings
-func (this *HttpSettings) MarshalJSON() ([]byte, error) {
+// MarshalJSON is a custom marshaler for HTTPSettings
+func (this *HTTPSettings) MarshalJSON() ([]byte, error) {
 	str, err := InboundTrafficPolicyMarshaler.MarshalToString(this)
 	return []byte(str), err
 }
 
-// UnmarshalJSON is a custom unmarshaler for HttpSettings
-func (this *HttpSettings) UnmarshalJSON(b []byte) error {
+// UnmarshalJSON is a custom unmarshaler for HTTPSettings
+func (this *HTTPSettings) UnmarshalJSON(b []byte) error {
 	return InboundTrafficPolicyUnmarshaler.Unmarshal(bytes.NewReader(b), this)
 }
 

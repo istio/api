@@ -85,7 +85,7 @@ HTTPRoute attachment is not supported. Mutually exclusive with selector.</p>
 </tr>
 <tr id="InboundTrafficPolicy-http">
 <td><div class="field"><div class="name"><code><a href="#InboundTrafficPolicy-http">http</a></code></div>
-<div class="type"><a href="#HttpSettings">HttpSettings</a></div>
+<div class="type"><a href="#HTTPSettings">HTTPSettings</a></div>
 </div></td>
 <td>
 <p>HTTP settings for all ports unless replaced by a port-level entry.</p>
@@ -108,7 +108,7 @@ during reconciliation without preventing other applicable ports from working.</p
 </tbody>
 </table>
 </section>
-<h2 id="HttpSettings">HttpSettings</h2>
+<h2 id="HTTPSettings">HTTPSettings</h2>
 <section>
 <p>HTTP settings on the inbound listener or filter chain.</p>
 
@@ -120,8 +120,8 @@ during reconciliation without preventing other applicable ports from working.</p
 </tr>
 </thead>
 <tbody>
-<tr id="HttpSettings-compression">
-<td><div class="field"><div class="name"><code><a href="#HttpSettings-compression">compression</a></code></div>
+<tr id="HTTPSettings-compression">
+<td><div class="field"><div class="name"><code><a href="#HTTPSettings-compression">compression</a></code></div>
 <div class="type"><a href="#CompressionSettings">CompressionSettings</a></div>
 </div></td>
 <td>
@@ -157,7 +157,7 @@ or listener port for Gateway attachment. All listeners on this port are affected
 </tr>
 <tr id="PortTrafficPolicy-http">
 <td><div class="field"><div class="name"><code><a href="#PortTrafficPolicy-http">http</a></code></div>
-<div class="type"><a href="#HttpSettings">HttpSettings</a></div>
+<div class="type"><a href="#HTTPSettings">HTTPSettings</a></div>
 </div></td>
 <td>
 <p>HTTP settings for this port. Unset fields use built-in defaults.</p>
@@ -338,8 +338,7 @@ image/svg+xml, text/css, text/html, text/plain, text/xml.</p>
 </section>
 <h2 id="BrotliCompressor">BrotliCompressor</h2>
 <section>
-<p>Brotli compression tuning. The default quality of 11 is CPU-intensive;
-consider a lower quality for high-throughput listeners.</p>
+<p>Brotli compression tuning. Higher quality levels consume more CPU.</p>
 
 <table class="message-fields">
 <thead>
@@ -354,7 +353,7 @@ consider a lower quality for high-throughput listeners.</p>
 <div class="type"><a href="#google-protobuf-UInt32Value">UInt32Value</a></div>
 </div></td>
 <td>
-<p>Quality level. Defaults to 11.</p>
+<p>Quality level. Defaults to 3.</p>
 
 </td>
 </tr>

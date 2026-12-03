@@ -110,7 +110,7 @@ message InboundTrafficPolicy {
   repeated istio.type.v1beta1.PolicyTargetReference target_refs = 2;
 
   // HTTP settings for all ports unless replaced by a port-level entry.
-  HttpSettings http = 3;
+  HTTPSettings http = 3;
 
   reserved 4;
 
@@ -125,7 +125,7 @@ message InboundTrafficPolicy {
 }
 
 // HTTP settings on the inbound listener or filter chain.
-message HttpSettings {
+message HTTPSettings {
   // HTTP response compression. If absent or empty, compression is disabled.
   CompressionSettings compression = 1;
 }
@@ -137,7 +137,7 @@ message PortTrafficPolicy {
   istio.type.v1beta1.PortSelector port = 1 [(google.api.field_behavior) = REQUIRED];
 
   // HTTP settings for this port. Unset fields use built-in defaults.
-  HttpSettings http = 2;
+  HTTPSettings http = 2;
   reserved 3;
 }
 
@@ -213,10 +213,9 @@ message GzipCompressor {
   google.protobuf.UInt32Value chunk_size = 4;
 }
 
-// Brotli compression tuning. The default quality of 11 is CPU-intensive;
-// consider a lower quality for high-throughput listeners.
+// Brotli compression tuning. Higher quality levels consume more CPU.
 message BrotliCompressor {
-  // Quality level. Defaults to 11.
+  // Quality level. Defaults to 3.
   // +kubebuilder:validation:Minimum=0
   // +kubebuilder:validation:Maximum=11
   google.protobuf.UInt32Value quality = 1;

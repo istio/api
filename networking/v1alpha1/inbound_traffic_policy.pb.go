@@ -126,7 +126,7 @@ type InboundTrafficPolicy struct {
 	// +kubebuilder:validation:XValidation:message="targetRefs must reference a Gateway or Service",rule="self.all(t, (t.kind == 'Gateway' && has(t.group) && t.group == 'gateway.networking.k8s.io') || (t.kind == 'Service' && (!has(t.group) || t.group == '' || t.group == 'core')))"
 	TargetRefs []*v1beta1.PolicyTargetReference `protobuf:"bytes,2,rep,name=target_refs,json=targetRefs,proto3" json:"target_refs,omitempty"`
 	// HTTP settings for all ports unless replaced by a port-level entry.
-	Http *HttpSettings `protobuf:"bytes,3,opt,name=http,proto3" json:"http,omitempty"`
+	Http *HTTPSettings `protobuf:"bytes,3,opt,name=http,proto3" json:"http,omitempty"`
 	// Port-specific settings replace the top-level settings in full. Unset fields
 	// use built-in defaults, not the top-level settings. A port entry without HTTP
 	// compression disables compression for that port.
@@ -183,7 +183,7 @@ func (x *InboundTrafficPolicy) GetTargetRefs() []*v1beta1.PolicyTargetReference 
 	return nil
 }
 
-func (x *InboundTrafficPolicy) GetHttp() *HttpSettings {
+func (x *InboundTrafficPolicy) GetHttp() *HTTPSettings {
 	if x != nil {
 		return x.Http
 	}
@@ -198,7 +198,7 @@ func (x *InboundTrafficPolicy) GetPortLevelSettings() []*PortTrafficPolicy {
 }
 
 // HTTP settings on the inbound listener or filter chain.
-type HttpSettings struct {
+type HTTPSettings struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// HTTP response compression. If absent or empty, compression is disabled.
 	Compression   *CompressionSettings `protobuf:"bytes,1,opt,name=compression,proto3" json:"compression,omitempty"`
@@ -206,20 +206,20 @@ type HttpSettings struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *HttpSettings) Reset() {
-	*x = HttpSettings{}
+func (x *HTTPSettings) Reset() {
+	*x = HTTPSettings{}
 	mi := &file_networking_v1alpha1_inbound_traffic_policy_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *HttpSettings) String() string {
+func (x *HTTPSettings) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*HttpSettings) ProtoMessage() {}
+func (*HTTPSettings) ProtoMessage() {}
 
-func (x *HttpSettings) ProtoReflect() protoreflect.Message {
+func (x *HTTPSettings) ProtoReflect() protoreflect.Message {
 	mi := &file_networking_v1alpha1_inbound_traffic_policy_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -231,12 +231,12 @@ func (x *HttpSettings) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use HttpSettings.ProtoReflect.Descriptor instead.
-func (*HttpSettings) Descriptor() ([]byte, []int) {
+// Deprecated: Use HTTPSettings.ProtoReflect.Descriptor instead.
+func (*HTTPSettings) Descriptor() ([]byte, []int) {
 	return file_networking_v1alpha1_inbound_traffic_policy_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *HttpSettings) GetCompression() *CompressionSettings {
+func (x *HTTPSettings) GetCompression() *CompressionSettings {
 	if x != nil {
 		return x.Compression
 	}
@@ -250,7 +250,7 @@ type PortTrafficPolicy struct {
 	// or listener port for Gateway attachment. All listeners on this port are affected.
 	Port *v1beta1.PortSelector `protobuf:"bytes,1,opt,name=port,proto3" json:"port,omitempty"`
 	// HTTP settings for this port. Unset fields use built-in defaults.
-	Http          *HttpSettings `protobuf:"bytes,2,opt,name=http,proto3" json:"http,omitempty"`
+	Http          *HTTPSettings `protobuf:"bytes,2,opt,name=http,proto3" json:"http,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -292,7 +292,7 @@ func (x *PortTrafficPolicy) GetPort() *v1beta1.PortSelector {
 	return nil
 }
 
-func (x *PortTrafficPolicy) GetHttp() *HttpSettings {
+func (x *PortTrafficPolicy) GetHttp() *HTTPSettings {
 	if x != nil {
 		return x.Http
 	}
@@ -587,11 +587,10 @@ func (x *GzipCompressor) GetChunkSize() *wrappers.UInt32Value {
 	return nil
 }
 
-// Brotli compression tuning. The default quality of 11 is CPU-intensive;
-// consider a lower quality for high-throughput listeners.
+// Brotli compression tuning. Higher quality levels consume more CPU.
 type BrotliCompressor struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Quality level. Defaults to 11.
+	// Quality level. Defaults to 3.
 	// +kubebuilder:validation:Minimum=0
 	// +kubebuilder:validation:Maximum=11
 	Quality *wrappers.UInt32Value `protobuf:"bytes,1,opt,name=quality,proto3" json:"quality,omitempty"`
@@ -978,13 +977,13 @@ const file_networking_v1alpha1_inbound_traffic_policy_proto_rawDesc = "" +
 	"\bselector\x18\x01 \x01(\v2$.istio.type.v1beta1.WorkloadSelectorR\bselector\x12J\n" +
 	"\vtarget_refs\x18\x02 \x03(\v2).istio.type.v1beta1.PolicyTargetReferenceR\n" +
 	"targetRefs\x12;\n" +
-	"\x04http\x18\x03 \x01(\v2'.istio.networking.v1alpha1.HttpSettingsR\x04http\x12\\\n" +
+	"\x04http\x18\x03 \x01(\v2'.istio.networking.v1alpha1.HTTPSettingsR\x04http\x12\\\n" +
 	"\x13port_level_settings\x18\x05 \x03(\v2,.istio.networking.v1alpha1.PortTrafficPolicyR\x11portLevelSettingsJ\x04\b\x04\x10\x05\"`\n" +
-	"\fHttpSettings\x12P\n" +
+	"\fHTTPSettings\x12P\n" +
 	"\vcompression\x18\x01 \x01(\v2..istio.networking.v1alpha1.CompressionSettingsR\vcompression\"\x92\x01\n" +
 	"\x11PortTrafficPolicy\x12:\n" +
 	"\x04port\x18\x01 \x01(\v2 .istio.type.v1beta1.PortSelectorB\x04\xe2A\x01\x02R\x04port\x12;\n" +
-	"\x04http\x18\x02 \x01(\v2'.istio.networking.v1alpha1.HttpSettingsR\x04httpJ\x04\b\x03\x10\x04\"\x81\x02\n" +
+	"\x04http\x18\x02 \x01(\v2'.istio.networking.v1alpha1.HTTPSettingsR\x04httpJ\x04\b\x03\x10\x04\"\x81\x02\n" +
 	"\x13CompressionSettings\x12G\n" +
 	"\vcompressors\x18\x01 \x03(\v2%.istio.networking.v1alpha1.CompressorR\vcompressors\x12B\n" +
 	"\x0fdisable_on_etag\x18\x02 \x01(\v2\x1a.google.protobuf.BoolValueR\rdisableOnEtag\x12]\n" +
@@ -1049,7 +1048,7 @@ func file_networking_v1alpha1_inbound_traffic_policy_proto_rawDescGZIP() []byte 
 var file_networking_v1alpha1_inbound_traffic_policy_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_networking_v1alpha1_inbound_traffic_policy_proto_goTypes = []any{
 	(*InboundTrafficPolicy)(nil),                // 0: istio.networking.v1alpha1.InboundTrafficPolicy
-	(*HttpSettings)(nil),                        // 1: istio.networking.v1alpha1.HttpSettings
+	(*HTTPSettings)(nil),                        // 1: istio.networking.v1alpha1.HTTPSettings
 	(*PortTrafficPolicy)(nil),                   // 2: istio.networking.v1alpha1.PortTrafficPolicy
 	(*CompressionSettings)(nil),                 // 3: istio.networking.v1alpha1.CompressionSettings
 	(*Compressor)(nil),                          // 4: istio.networking.v1alpha1.Compressor
@@ -1069,11 +1068,11 @@ var file_networking_v1alpha1_inbound_traffic_policy_proto_goTypes = []any{
 var file_networking_v1alpha1_inbound_traffic_policy_proto_depIdxs = []int32{
 	11, // 0: istio.networking.v1alpha1.InboundTrafficPolicy.selector:type_name -> istio.type.v1beta1.WorkloadSelector
 	12, // 1: istio.networking.v1alpha1.InboundTrafficPolicy.target_refs:type_name -> istio.type.v1beta1.PolicyTargetReference
-	1,  // 2: istio.networking.v1alpha1.InboundTrafficPolicy.http:type_name -> istio.networking.v1alpha1.HttpSettings
+	1,  // 2: istio.networking.v1alpha1.InboundTrafficPolicy.http:type_name -> istio.networking.v1alpha1.HTTPSettings
 	2,  // 3: istio.networking.v1alpha1.InboundTrafficPolicy.port_level_settings:type_name -> istio.networking.v1alpha1.PortTrafficPolicy
-	3,  // 4: istio.networking.v1alpha1.HttpSettings.compression:type_name -> istio.networking.v1alpha1.CompressionSettings
+	3,  // 4: istio.networking.v1alpha1.HTTPSettings.compression:type_name -> istio.networking.v1alpha1.CompressionSettings
 	13, // 5: istio.networking.v1alpha1.PortTrafficPolicy.port:type_name -> istio.type.v1beta1.PortSelector
-	1,  // 6: istio.networking.v1alpha1.PortTrafficPolicy.http:type_name -> istio.networking.v1alpha1.HttpSettings
+	1,  // 6: istio.networking.v1alpha1.PortTrafficPolicy.http:type_name -> istio.networking.v1alpha1.HTTPSettings
 	4,  // 7: istio.networking.v1alpha1.CompressionSettings.compressors:type_name -> istio.networking.v1alpha1.Compressor
 	14, // 8: istio.networking.v1alpha1.CompressionSettings.disable_on_etag:type_name -> google.protobuf.BoolValue
 	14, // 9: istio.networking.v1alpha1.CompressionSettings.remove_accept_encoding_header:type_name -> google.protobuf.BoolValue

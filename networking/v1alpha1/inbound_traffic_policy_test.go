@@ -27,7 +27,7 @@ import (
 )
 
 func TestCompressionRoundTrip(t *testing.T) {
-	inbound := &api.InboundTrafficPolicy{Http: &api.HttpSettings{Compression: &api.CompressionSettings{
+	inbound := &api.InboundTrafficPolicy{Http: &api.HTTPSettings{Compression: &api.CompressionSettings{
 		RemoveAcceptEncodingHeader: wrapperspb.Bool(false),
 		Compressors: []*api.Compressor{
 			{MinContentLength: wrapperspb.UInt32(0), CompressorConfig: &api.Compressor_Brotli{Brotli: &api.BrotliCompressor{Quality: wrapperspb.UInt32(0)}}},
