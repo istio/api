@@ -10137,8 +10137,8 @@ spec:
                             self.filter(c, has(c.gzip)).size() <= 1 && self.filter(c, has(c.brotli)).size() <= 1 &&
                             self.filter(c, has(c.zstd)).size() <= 1
                       disableOnEtag:
-                        description: Skip responses with a strong ETag to preserve
-                          the validator.
+                        description: Skip compression for responses containing an
+                          ETag header, including weak ETags.
                         nullable: true
                         type: boolean
                       removeAcceptEncodingHeader:
@@ -10276,8 +10276,8 @@ spec:
                                   self.filter(c, has(c.gzip)).size() <= 1 && self.filter(c, has(c.brotli)).size() <= 1 &&
                                   self.filter(c, has(c.zstd)).size() <= 1
                             disableOnEtag:
-                              description: Skip responses with a strong ETag to preserve
-                                the validator.
+                              description: Skip compression for responses containing
+                                an ETag header, including weak ETags.
                               nullable: true
                               type: boolean
                             removeAcceptEncodingHeader:

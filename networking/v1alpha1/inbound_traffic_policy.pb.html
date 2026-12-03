@@ -204,7 +204,8 @@ Each algorithm may appear once. An empty list disables compression.</p>
 <div class="type"><a href="https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#boolvalue">BoolValue</a></div>
 </div></td>
 <td>
-<p>Skip responses with a strong ETag to preserve the validator. Defaults to false.</p>
+<p>Skip compression for responses containing an ETag header, including weak ETags.
+Defaults to false.</p>
 
 </td>
 </tr>
@@ -250,8 +251,11 @@ the proxy does not buffer the body to measure its length.</p>
 </div></td>
 <td>
 <p>Eligible Content-Type values. An empty list uses Envoy&rsquo;s defaults:
-application/javascript, application/json, application/xhtml+xml,
-image/svg+xml, text/css, text/html, text/plain, text/xml.</p>
+application/ecmascript, application/grpc-web, application/grpc-web+proto,
+application/javascript, application/json, application/x-javascript,
+application/x-json, application/xhtml+xml, application/xml, image/svg+xml,
+text/css, text/ecmascript, text/html, text/javascript, text/js, text/jscript,
+text/plain, text/x-javascript, text/x-js, text/xml.</p>
 
 </td>
 </tr>
@@ -413,7 +417,8 @@ image/svg+xml, text/css, text/html, text/plain, text/xml.</p>
 <div class="type"><a href="#google-protobuf-UInt32Value">UInt32Value</a></div>
 </div></td>
 <td>
-<p>Output buffer size in bytes. Defaults to 4096.</p>
+<p>Output buffer size in bytes. If unset, uses zstd&rsquo;s recommended output buffer
+size (approximately 128 KiB). Explicit values are limited to 4096–65536 bytes.</p>
 
 </td>
 </tr>

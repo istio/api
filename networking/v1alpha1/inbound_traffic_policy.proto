@@ -159,7 +159,8 @@ message CompressionSettings {
   // +kubebuilder:validation:XValidation:message="compression algorithms must be unique",rule="self.filter(c, has(c.gzip)).size() <= 1 && self.filter(c, has(c.brotli)).size() <= 1 && self.filter(c, has(c.zstd)).size() <= 1"
   repeated Compressor compressors = 1;
 
-  // Skip responses with a strong ETag to preserve the validator. Defaults to false.
+  // Skip compression for responses containing an ETag header, including weak ETags.
+  // Defaults to false.
   google.protobuf.BoolValue disable_on_etag = 2;
 
   // Remove Accept-Encoding before forwarding to the application so Istio owns
@@ -178,8 +179,11 @@ message Compressor {
   google.protobuf.UInt32Value min_content_length = 1;
 
   // Eligible Content-Type values. An empty list uses Envoy's defaults:
-  // application/javascript, application/json, application/xhtml+xml,
-  // image/svg+xml, text/css, text/html, text/plain, text/xml.
+  // application/ecmascript, application/grpc-web, application/grpc-web+proto,
+  // application/javascript, application/json, application/x-javascript,
+  // application/x-json, application/xhtml+xml, application/xml, image/svg+xml,
+  // text/css, text/ecmascript, text/html, text/javascript, text/js, text/jscript,
+  // text/plain, text/x-javascript, text/x-js, text/xml.
   repeated string content_type = 2;
 
   // Exactly one compression algorithm must be configured.
@@ -239,7 +243,8 @@ message ZstdCompressor {
   // +kubebuilder:validation:Minimum=1
   // +kubebuilder:validation:Maximum=22
   google.protobuf.UInt32Value compression_level = 1;
-  // Output buffer size in bytes. Defaults to 4096.
+  // Output buffer size in bytes. If unset, uses zstd's recommended output buffer
+  // size (approximately 128 KiB). Explicit values are limited to 4096–65536 bytes.
   // +kubebuilder:validation:Minimum=4096
   // +kubebuilder:validation:Maximum=65536
   google.protobuf.UInt32Value chunk_size = 2;

@@ -317,7 +317,8 @@ type CompressionSettings struct {
 	// +kubebuilder:validation:MaxItems=3
 	// +kubebuilder:validation:XValidation:message="compression algorithms must be unique",rule="self.filter(c, has(c.gzip)).size() <= 1 && self.filter(c, has(c.brotli)).size() <= 1 && self.filter(c, has(c.zstd)).size() <= 1"
 	Compressors []*Compressor `protobuf:"bytes,1,rep,name=compressors,proto3" json:"compressors,omitempty"`
-	// Skip responses with a strong ETag to preserve the validator. Defaults to false.
+	// Skip compression for responses containing an ETag header, including weak ETags.
+	// Defaults to false.
 	DisableOnEtag *wrappers.BoolValue `protobuf:"bytes,2,opt,name=disable_on_etag,json=disableOnEtag,proto3" json:"disable_on_etag,omitempty"`
 	// Remove Accept-Encoding before forwarding to the application so Istio owns
 	// compression. Defaults to true.
@@ -388,8 +389,11 @@ type Compressor struct {
 	// +kubebuilder:validation:Maximum=4294967295
 	MinContentLength *wrappers.UInt32Value `protobuf:"bytes,1,opt,name=min_content_length,json=minContentLength,proto3" json:"min_content_length,omitempty"`
 	// Eligible Content-Type values. An empty list uses Envoy's defaults:
-	// application/javascript, application/json, application/xhtml+xml,
-	// image/svg+xml, text/css, text/html, text/plain, text/xml.
+	// application/ecmascript, application/grpc-web, application/grpc-web+proto,
+	// application/javascript, application/json, application/x-javascript,
+	// application/x-json, application/xhtml+xml, application/xml, image/svg+xml,
+	// text/css, text/ecmascript, text/html, text/javascript, text/js, text/jscript,
+	// text/plain, text/x-javascript, text/x-js, text/xml.
 	ContentType []string `protobuf:"bytes,2,rep,name=content_type,json=contentType,proto3" json:"content_type,omitempty"`
 	// Exactly one compression algorithm must be configured.
 	//
@@ -675,7 +679,8 @@ type ZstdCompressor struct {
 	// +kubebuilder:validation:Minimum=1
 	// +kubebuilder:validation:Maximum=22
 	CompressionLevel *wrappers.UInt32Value `protobuf:"bytes,1,opt,name=compression_level,json=compressionLevel,proto3" json:"compression_level,omitempty"`
-	// Output buffer size in bytes. Defaults to 4096.
+	// Output buffer size in bytes. If unset, uses zstd's recommended output buffer
+	// size (approximately 128 KiB). Explicit values are limited to 4096–65536 bytes.
 	// +kubebuilder:validation:Minimum=4096
 	// +kubebuilder:validation:Maximum=65536
 	ChunkSize     *wrappers.UInt32Value `protobuf:"bytes,2,opt,name=chunk_size,json=chunkSize,proto3" json:"chunk_size,omitempty"`
