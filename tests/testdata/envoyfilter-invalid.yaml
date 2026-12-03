@@ -44,3 +44,38 @@ spec:
         waypoint:
           portNumber: 65536
 ---
+_err: 'spec.configPatches[0].match.listener.portNumber: Invalid value: "integer": port must be between 1-65535'
+apiVersion: networking.istio.io/v1alpha3
+kind: EnvoyFilter
+metadata:
+  name: listener-zero-port
+spec:
+  configPatches:
+    - applyTo: LISTENER
+      match:
+        listener:
+          portNumber: 0
+---
+_err: 'spec.configPatches[0].match.cluster.portNumber: Invalid value: "integer": port must be between 1-65535'
+apiVersion: networking.istio.io/v1alpha3
+kind: EnvoyFilter
+metadata:
+  name: cluster-zero-port
+spec:
+  configPatches:
+    - applyTo: CLUSTER
+      match:
+        cluster:
+          portNumber: 0
+---
+_err: 'spec.configPatches[0].match.routeConfiguration.portNumber: Invalid value: "integer": port must be between 1-65535'
+apiVersion: networking.istio.io/v1alpha3
+kind: EnvoyFilter
+metadata:
+  name: route-configuration-zero-port
+spec:
+  configPatches:
+    - applyTo: ROUTE_CONFIGURATION
+      match:
+        routeConfiguration:
+          portNumber: 0

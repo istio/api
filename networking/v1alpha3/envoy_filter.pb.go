@@ -1051,6 +1051,8 @@ type EnvoyFilter_ClusterMatch struct {
 	// The service port for which this cluster was generated.  If
 	// omitted, applies to clusters for any port.
 	// **Note:** for inbound cluster, it is the service target port.
+	//
+	// +kubebuilder:validation:XValidation:message="port must be between 1-65535",rule="0 < self && self <= 65535"
 	PortNumber uint32 `protobuf:"varint,1,opt,name=port_number,json=portNumber,proto3" json:"port_number,omitempty"`
 	// The fully qualified service name for this cluster. If omitted,
 	// applies to clusters for any service. For services defined
@@ -1136,6 +1138,8 @@ type EnvoyFilter_RouteConfigurationMatch struct {
 	// The service port number or gateway server port number for which
 	// this route configuration was generated. If omitted, applies to
 	// route configurations for all ports.
+	//
+	// +kubebuilder:validation:XValidation:message="port must be between 1-65535",rule="0 < self && self <= 65535"
 	PortNumber uint32 `protobuf:"varint,1,opt,name=port_number,json=portNumber,proto3" json:"port_number,omitempty"`
 	// Applicable only for GATEWAY context. The gateway server port
 	// name for which this route configuration was generated.
@@ -1232,6 +1236,8 @@ type EnvoyFilter_ListenerMatch struct {
 	// sent/received. If not specified, matches all listeners. Even though
 	// inbound listeners are generated for the instance/pod ports, only
 	// service ports should be used to match listeners.
+	//
+	// +kubebuilder:validation:XValidation:message="port must be between 1-65535",rule="0 < self && self <= 65535"
 	PortNumber uint32 `protobuf:"varint,1,opt,name=port_number,json=portNumber,proto3" json:"port_number,omitempty"`
 	// Instead of using specific port numbers, a set of ports matching
 	// a given service's port name can be selected. Matching is case
