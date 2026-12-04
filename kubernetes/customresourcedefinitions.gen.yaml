@@ -8506,6 +8506,9 @@ spec:
                               maximum: 4294967295
                               minimum: 0
                               type: integer
+                              x-kubernetes-validations:
+                              - message: port must be between 1-65535
+                                rule: 0 < self && self <= 65535
                             service:
                               description: The fully qualified service name for this
                                 cluster.
@@ -8586,6 +8589,9 @@ spec:
                               maximum: 4294967295
                               minimum: 0
                               type: integer
+                              x-kubernetes-validations:
+                              - message: port must be between 1-65535
+                                rule: 0 < self && self <= 65535
                           type: object
                         proxy:
                           description: Match on properties associated with a proxy.
@@ -8622,6 +8628,9 @@ spec:
                               maximum: 4294967295
                               minimum: 0
                               type: integer
+                              x-kubernetes-validations:
+                              - message: port must be between 1-65535
+                                rule: 0 < self && self <= 65535
                             vhost:
                               description: Match a specific virtual host in a route
                                 configuration and apply the patch to the virtual host.
