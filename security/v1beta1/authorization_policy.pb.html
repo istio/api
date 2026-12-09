@@ -122,11 +122,13 @@ spec:
         paths: [&quot;/user/profile/*&quot;]
 </code></pre>
 <p>Authorization Policy scope (target) is determined by &ldquo;metadata/namespace&rdquo; and
-an optional <code>selector</code>.</p>
+an optional <code>selector</code> or <code>targetRefs</code>.</p>
 <ul>
-<li>&ldquo;metadata/namespace&rdquo; tells which namespace the policy applies. If set to root
-namespace, the policy applies to all namespaces in a mesh.</li>
+<li>&ldquo;metadata/namespace&rdquo; tells which namespace the policy applies to. For policies without <code>targetRefs</code>,
+setting this to the root namespace applies the policy to all namespaces in a mesh.</li>
 <li>workload <code>selector</code> can be used to further restrict where a policy applies.</li>
+<li><code>targetRefs</code> attaches the policy to specific resources, such as a <code>Gateway</code>, <code>Service</code>, or <code>HTTPRoute</code>.
+A policy cannot specify both <code>selector</code> and <code>targetRefs</code>.</li>
 </ul>
 <p>For example, the following authorization policy applies to all workloads in namespace <code>foo</code>. It allows nothing and effectively denies
 all requests to workloads in namespace <code>foo</code>.</p>
@@ -233,6 +235,8 @@ the policy applies to.</p>
 <li><code>kind: GatewayClass</code> with <code>group: gateway.networking.k8s.io</code> in the root namespace.</li>
 <li><code>kind: Service</code> with <code>group: &quot;&quot;</code> or <code>group: &quot;core&quot;</code> in the same namespace. This type is only supported for waypoints.</li>
 <li><code>kind: ServiceEntry</code> with <code>group: networking.istio.io</code> in the same namespace.</li>
+<li><code>kind: HTTPRoute</code> with <code>group: gateway.networking.k8s.io</code> in the same namespace. This type is supported for
+gateways and waypoints when the experimental feature <code>ENABLE_GATEWAY_API_HTTPROUTE_AUTH=true</code> is set on <code>istiod</code>.</li>
 </ul>
 <p>If not set, the policy is applied as defined by the selector.
 At most one of the selector and targetRefs can be set.</p>
@@ -241,6 +245,15 @@ it is highly recommended that you pin the policy to a revision running 1.22+ via
 This is to prevent proxies connected to older control planes (that don&rsquo;t know about the <code>targetRefs</code> field)
 from misinterpreting the policy as namespace-wide during the upgrade process.</p>
 <p>NOTE: Waypoint proxies are required to use this field for policies to apply; <code>selector</code> policies will be ignored.</p>
+<p>NOTE: An <code>HTTPRoute</code> target scopes the policy to requests matching that
+route, including all of its rules. Only <code>ALLOW</code> and <code>DENY</code> actions are
+currently supported. A policy targeting <code>HTTPRoute</code> resources cannot also
+target other kinds. The policy applies wherever the targeted route is
+attached and enforced by a supported gateway or waypoint; it does not
+select one of the route&rsquo;s parents.</p>
+<p>Route-scoped <code>ALLOW</code> and <code>DENY</code> policies do not override rules at a higher scope.
+Matching any applicable <code>ALLOW</code> policy satisfies the ALLOW check; a matching
+<code>DENY</code> policy at any scope denies the request.</p>
 
 </td>
 </tr>

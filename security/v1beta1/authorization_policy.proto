@@ -152,11 +152,13 @@ syntax = "proto3";
 // ```
 //
 // Authorization Policy scope (target) is determined by "metadata/namespace" and
-// an optional `selector`.
+// an optional `selector` or `targetRefs`.
 //
-// - "metadata/namespace" tells which namespace the policy applies. If set to root
-// namespace, the policy applies to all namespaces in a mesh.
+// - "metadata/namespace" tells which namespace the policy applies to. For policies without `targetRefs`,
+// setting this to the root namespace applies the policy to all namespaces in a mesh.
 // - workload `selector` can be used to further restrict where a policy applies.
+// - `targetRefs` attaches the policy to specific resources, such as a `Gateway`, `Service`, or `HTTPRoute`.
+// A policy cannot specify both `selector` and `targetRefs`.
 //
 // For example, the following authorization policy applies to all workloads in namespace `foo`. It allows nothing and effectively denies
 // all requests to workloads in namespace `foo`.
@@ -293,6 +295,8 @@ message AuthorizationPolicy {
   // * `kind: GatewayClass` with `group: gateway.networking.k8s.io` in the root namespace.
   // * `kind: Service` with `group: ""` or `group: "core"` in the same namespace. This type is only supported for waypoints.
   // * `kind: ServiceEntry` with `group: networking.istio.io` in the same namespace.
+  // * `kind: HTTPRoute` with `group: gateway.networking.k8s.io` in the same namespace. This type is supported for
+  //   gateways and waypoints when the experimental feature `ENABLE_GATEWAY_API_HTTPROUTE_AUTH=true` is set on `istiod`.
   //
   // If not set, the policy is applied as defined by the selector.
   // At most one of the selector and targetRefs can be set.
@@ -303,6 +307,17 @@ message AuthorizationPolicy {
   // from misinterpreting the policy as namespace-wide during the upgrade process.
   //
   // NOTE: Waypoint proxies are required to use this field for policies to apply; `selector` policies will be ignored.
+  //
+  // NOTE: An `HTTPRoute` target scopes the policy to requests matching that
+  // route, including all of its rules. Only `ALLOW` and `DENY` actions are
+  // currently supported. A policy targeting `HTTPRoute` resources cannot also
+  // target other kinds. The policy applies wherever the targeted route is
+  // attached and enforced by a supported gateway or waypoint; it does not
+  // select one of the route's parents.
+  //
+  // Route-scoped `ALLOW` and `DENY` policies do not override rules at a higher scope.
+  // Matching any applicable `ALLOW` policy satisfies the ALLOW check; a matching
+  // `DENY` policy at any scope denies the request.
   // +kubebuilder:validation:MaxItems=16
   repeated istio.type.v1beta1.PolicyTargetReference targetRefs = 6;
 
