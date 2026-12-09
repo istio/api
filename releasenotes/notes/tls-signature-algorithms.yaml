@@ -1,0 +1,10 @@
+apiVersion: release-notes/v2
+kind: feature
+area: security
+issue:
+  - https://github.com/istio/istio/issues/63221
+releaseNotes:
+  - |
+    **Added** `signatureAlgorithms` to `ServerTLSSettings` in `Gateway` and to `MeshConfig.tlsDefaults`.
+    This lets a gateway accept client certificates that need a signature algorithm outside
+    the Envoy default list, such as P-521 certificates over TLS 1.3.
