@@ -599,4 +599,14 @@ message ServerTLSSettings {
   // Note: Setting an ALPN list that is incompatible with the protocol
   // configured for the server port may break the traffic served by this port.
   repeated string alpn_protocols = 19;
+
+  // Optional: If specified, the TLS connection will only support the specified
+  // signature algorithms, in order of preference. This list replaces the
+  // default list, so it must contain every algorithm the server needs, for
+  // its own certificate and for the client certificates it verifies.
+  // For example, to accept P-521 client certificates over TLS 1.3, add
+  // `ecdsa_secp521r1_sha512` to the default algorithms.
+  // If not specified, the default list supported by Envoy is used,
+  // as specified [here](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/common.proto).
+  repeated string signature_algorithms = 20;
 }
