@@ -2941,8 +2941,9 @@ type MeshConfig_TLSConfig struct {
 	//
 	// Optional: If specified, the TLS connection will only support the specified signature algorithms,
 	// in order of preference. This list replaces the default list, so it must contain every algorithm needed.
-	// If not specified, the default signature algorithms enforced by Envoy will be used. For details, refer to
-	// [Signature Algorithms](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/common.proto).
+	// If not specified, the default signature algorithms enforced by Envoy will be used. For the default and
+	// supported values, refer to
+	// [Signature Algorithms](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/common.proto#envoy-v3-api-field-extensions-transport-sockets-tls-v3-tlsparameters-signature-algorithms).
 	SignatureAlgorithms []string `protobuf:"bytes,4,rep,name=signature_algorithms,json=signatureAlgorithms,proto3" json:"signature_algorithms,omitempty"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache

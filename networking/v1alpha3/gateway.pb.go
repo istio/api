@@ -862,8 +862,9 @@ type ServerTLSSettings struct {
 	// its own certificate and for the client certificates it verifies.
 	// For example, to accept P-521 client certificates over TLS 1.3, add
 	// `ecdsa_secp521r1_sha512` to the default algorithms.
-	// If not specified, the default list supported by Envoy is used,
-	// as specified [here](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/common.proto).
+	// If not specified, the default list supported by Envoy is used.
+	// For the default and supported values, see
+	// [signature_algorithms](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/common.proto#envoy-v3-api-field-extensions-transport-sockets-tls-v3-tlsparameters-signature-algorithms).
 	SignatureAlgorithms []string `protobuf:"bytes,20,rep,name=signature_algorithms,json=signatureAlgorithms,proto3" json:"signature_algorithms,omitempty"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
