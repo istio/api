@@ -254,6 +254,12 @@ select one of the route&rsquo;s parents.</p>
 <p>Route-scoped <code>ALLOW</code> and <code>DENY</code> policies do not override rules at a higher scope.
 Matching any applicable <code>ALLOW</code> policy satisfies the ALLOW check; a matching
 <code>DENY</code> policy at any scope denies the request.</p>
+<p>HTTP filters inserted by an <code>EnvoyFilter</code> after route-targeted
+authorization filters must not clear the route cache. Doing so can cause a
+request to select a different route without reevaluating authorization,
+potentially bypassing policies targeting that <code>HTTPRoute</code>. Use <code>istioctl analyze</code> to identify potentially unsafe configurations (warning
+<code>IST0178</code>). This warning does not establish whether a filter actually
+clears the route cache.</p>
 
 </td>
 </tr>

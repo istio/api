@@ -421,6 +421,14 @@ type AuthorizationPolicy struct {
 	// Route-scoped `ALLOW` and `DENY` policies do not override rules at a higher scope.
 	// Matching any applicable `ALLOW` policy satisfies the ALLOW check; a matching
 	// `DENY` policy at any scope denies the request.
+	//
+	// HTTP filters inserted by an `EnvoyFilter` after route-targeted
+	// authorization filters must not clear the route cache. Doing so can cause a
+	// request to select a different route without reevaluating authorization,
+	// potentially bypassing policies targeting that `HTTPRoute`. Use `istioctl
+	// analyze` to identify potentially unsafe configurations (warning
+	// `IST0178`). This warning does not establish whether a filter actually
+	// clears the route cache.
 	// +kubebuilder:validation:MaxItems=16
 	TargetRefs []*v1beta1.PolicyTargetReference `protobuf:"bytes,6,rep,name=targetRefs,proto3" json:"targetRefs,omitempty"`
 	// Optional. A list of rules to match the request. A match occurs when at least one rule matches the request.
