@@ -1,0 +1,11 @@
+apiVersion: release-notes/v2
+kind: feature
+area: security
+issue:
+  - https://github.com/istio/istio/issues/63221
+releaseNotes:
+  - |
+    **Added** `signatureAlgorithms` to `ServerTLSSettings` in `Gateway` and to `MeshConfig.tlsDefaults`.
+    The list replaces Envoy's default signature algorithms, for both what the proxy signs with and
+    what it accepts from the peer. Use it to add algorithms such as `ecdsa_secp521r1_sha512` for
+    P-521 client certificates over TLS 1.3, or to remove ones you do not want.
