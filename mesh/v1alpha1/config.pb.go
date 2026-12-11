@@ -3247,6 +3247,13 @@ type MeshConfig_ExtensionProvider_EnvoyExternalAuthorizationHttpProvider struct 
 	// If not specified, the original request will not be modified and forwarded to backend as-is.
 	// Note, any existing headers will be overridden.
 	//
+	// A header in this list is only added or overridden when the authorization service response
+	// includes it. If the authorization service allows a request without returning a listed header,
+	// a client-supplied header with the same name is forwarded to the backend unchanged. If the
+	// backend trusts such a header to carry an identity or a role, the authorization service must
+	// set it on every allowed response, or the deployment must strip it from client requests
+	// before the authorization check; otherwise a client can supply the header value directly.
+	//
 	// Exact, prefix and suffix matches are supported (similar to the
 	// [authorization policy rule syntax](https://istio.io/latest/docs/reference/config/security/authorization-policy/#Rule)
 	// except the presence match):
