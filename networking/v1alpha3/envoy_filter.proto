@@ -977,6 +977,7 @@ message EnvoyFilter {
   // instances in the same namespace. If the `EnvoyFilter` is present
   // in the config root namespace, it will be applied to all applicable
   // workloads in any namespace.
+  // +kubebuilder:validation:XValidation:message="matchExpressions is supported only by Sidecar",rule="!has(self.matchExpressions)"
   WorkloadSelector workload_selector = 3;
 
   // Optional. The targetRefs specifies a list of resources the policy should be

@@ -874,6 +874,7 @@ type EnvoyFilter struct {
 	// instances in the same namespace. If the `EnvoyFilter` is present
 	// in the config root namespace, it will be applied to all applicable
 	// workloads in any namespace.
+	// +kubebuilder:validation:XValidation:message="matchExpressions is supported only by Sidecar",rule="!has(self.matchExpressions)"
 	WorkloadSelector *WorkloadSelector `protobuf:"bytes,3,opt,name=workload_selector,json=workloadSelector,proto3" json:"workload_selector,omitempty"`
 	// Optional. The targetRefs specifies a list of resources the policy should be
 	// applied to. The targeted resources specified will determine which workloads

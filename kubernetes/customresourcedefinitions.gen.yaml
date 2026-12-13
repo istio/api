@@ -8787,7 +8787,38 @@ spec:
                       pods/VMs on which the configuration should be applied.
                     maxProperties: 256
                     type: object
+                  matchExpressions:
+                    description: Label requirements that must all match the workload,
+                      along with all entries in `labels`.
+                    items:
+                      properties:
+                        key:
+                          description: The label key that the requirement applies
+                            to.
+                          type: string
+                        operator:
+                          description: The relationship between the label key and
+                            values.
+                          enum:
+                          - In
+                          - NotIn
+                          - Exists
+                          - DoesNotExist
+                          type: string
+                        values:
+                          description: The values to match.
+                          items:
+                            type: string
+                          type: array
+                      required:
+                      - key
+                      - operator
+                      type: object
+                    type: array
                 type: object
+                x-kubernetes-validations:
+                - message: matchExpressions is supported only by Sidecar
+                  rule: '!has(self.matchExpressions)'
             type: object
             x-kubernetes-validations:
             - message: only one of targetRefs or workloadSelector can be set
@@ -10157,7 +10188,38 @@ spec:
                       pods/VMs on which the configuration should be applied.
                     maxProperties: 256
                     type: object
+                  matchExpressions:
+                    description: Label requirements that must all match the workload,
+                      along with all entries in `labels`.
+                    items:
+                      properties:
+                        key:
+                          description: The label key that the requirement applies
+                            to.
+                          type: string
+                        operator:
+                          description: The relationship between the label key and
+                            values.
+                          enum:
+                          - In
+                          - NotIn
+                          - Exists
+                          - DoesNotExist
+                          type: string
+                        values:
+                          description: The values to match.
+                          items:
+                            type: string
+                          type: array
+                      required:
+                      - key
+                      - operator
+                      type: object
+                    type: array
                 type: object
+                x-kubernetes-validations:
+                - message: matchExpressions is supported only by Sidecar
+                  rule: '!has(self.matchExpressions)'
             required:
             - hosts
             type: object
@@ -10456,7 +10518,38 @@ spec:
                       pods/VMs on which the configuration should be applied.
                     maxProperties: 256
                     type: object
+                  matchExpressions:
+                    description: Label requirements that must all match the workload,
+                      along with all entries in `labels`.
+                    items:
+                      properties:
+                        key:
+                          description: The label key that the requirement applies
+                            to.
+                          type: string
+                        operator:
+                          description: The relationship between the label key and
+                            values.
+                          enum:
+                          - In
+                          - NotIn
+                          - Exists
+                          - DoesNotExist
+                          type: string
+                        values:
+                          description: The values to match.
+                          items:
+                            type: string
+                          type: array
+                      required:
+                      - key
+                      - operator
+                      type: object
+                    type: array
                 type: object
+                x-kubernetes-validations:
+                - message: matchExpressions is supported only by Sidecar
+                  rule: '!has(self.matchExpressions)'
             required:
             - hosts
             type: object
@@ -10755,7 +10848,38 @@ spec:
                       pods/VMs on which the configuration should be applied.
                     maxProperties: 256
                     type: object
+                  matchExpressions:
+                    description: Label requirements that must all match the workload,
+                      along with all entries in `labels`.
+                    items:
+                      properties:
+                        key:
+                          description: The label key that the requirement applies
+                            to.
+                          type: string
+                        operator:
+                          description: The relationship between the label key and
+                            values.
+                          enum:
+                          - In
+                          - NotIn
+                          - Exists
+                          - DoesNotExist
+                          type: string
+                        values:
+                          description: The values to match.
+                          items:
+                            type: string
+                          type: array
+                      required:
+                      - key
+                      - operator
+                      type: object
+                    type: array
                 type: object
+                x-kubernetes-validations:
+                - message: matchExpressions is supported only by Sidecar
+                  rule: '!has(self.matchExpressions)'
             required:
             - hosts
             type: object
@@ -11432,6 +11556,34 @@ spec:
                       pods/VMs on which the configuration should be applied.
                     maxProperties: 256
                     type: object
+                  matchExpressions:
+                    description: Label requirements that must all match the workload,
+                      along with all entries in `labels`.
+                    items:
+                      properties:
+                        key:
+                          description: The label key that the requirement applies
+                            to.
+                          type: string
+                        operator:
+                          description: The relationship between the label key and
+                            values.
+                          enum:
+                          - In
+                          - NotIn
+                          - Exists
+                          - DoesNotExist
+                          type: string
+                        values:
+                          description: The values to match.
+                          items:
+                            type: string
+                          type: array
+                      required:
+                      - key
+                      - operator
+                      type: object
+                    type: array
                 type: object
             type: object
           status:
@@ -12066,6 +12218,34 @@ spec:
                       pods/VMs on which the configuration should be applied.
                     maxProperties: 256
                     type: object
+                  matchExpressions:
+                    description: Label requirements that must all match the workload,
+                      along with all entries in `labels`.
+                    items:
+                      properties:
+                        key:
+                          description: The label key that the requirement applies
+                            to.
+                          type: string
+                        operator:
+                          description: The relationship between the label key and
+                            values.
+                          enum:
+                          - In
+                          - NotIn
+                          - Exists
+                          - DoesNotExist
+                          type: string
+                        values:
+                          description: The values to match.
+                          items:
+                            type: string
+                          type: array
+                      required:
+                      - key
+                      - operator
+                      type: object
+                    type: array
                 type: object
             type: object
           status:
@@ -12700,6 +12880,34 @@ spec:
                       pods/VMs on which the configuration should be applied.
                     maxProperties: 256
                     type: object
+                  matchExpressions:
+                    description: Label requirements that must all match the workload,
+                      along with all entries in `labels`.
+                    items:
+                      properties:
+                        key:
+                          description: The label key that the requirement applies
+                            to.
+                          type: string
+                        operator:
+                          description: The relationship between the label key and
+                            values.
+                          enum:
+                          - In
+                          - NotIn
+                          - Exists
+                          - DoesNotExist
+                          type: string
+                        values:
+                          description: The values to match.
+                          items:
+                            type: string
+                          type: array
+                      required:
+                      - key
+                      - operator
+                      type: object
+                    type: array
                 type: object
             type: object
           status:

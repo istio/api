@@ -693,6 +693,7 @@ type ServiceEntry struct {
 	// `WorkloadEntry`) based on their labels. The `WorkloadEntry` object
 	// representing the VMs should be defined in the same namespace as
 	// the ServiceEntry.
+	// +kubebuilder:validation:XValidation:message="matchExpressions is supported only by Sidecar",rule="!has(self.matchExpressions)"
 	WorkloadSelector *WorkloadSelector `protobuf:"bytes,9,opt,name=workload_selector,json=workloadSelector,proto3" json:"workload_selector,omitempty"`
 	// A list of namespaces to which this service is exported. Exporting a service
 	// allows it to be used by sidecars, gateways and virtual services defined in

@@ -1,0 +1,53 @@
+apiVersion: networking.istio.io/v1
+kind: Sidecar
+metadata:
+  name: checkout
+spec:
+  workloadSelector:
+    labels:
+      app: checkout
+    matchExpressions:
+    - key: environment
+      operator: In
+      values: [prod, staging]
+  egress:
+  - hosts: ["./*"]
+---
+_err: 'Unsupported value: "Equals"'
+apiVersion: networking.istio.io/v1
+kind: Sidecar
+metadata:
+  name: invalid-operator
+spec:
+  workloadSelector:
+    matchExpressions:
+    - key: environment
+      operator: Equals
+      values: [prod]
+  egress:
+  - hosts: ["./*"]
+---
+_err: "matchExpressions is supported only by Sidecar"
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: expressions-on-service-entry
+spec:
+  hosts: [checkout.example.com]
+  location: MESH_INTERNAL
+  resolution: STATIC
+  workloadSelector:
+    matchExpressions:
+    - key: environment
+      operator: Exists
+---
+_err: "matchExpressions is supported only by Sidecar"
+apiVersion: networking.istio.io/v1alpha3
+kind: EnvoyFilter
+metadata:
+  name: expressions-on-envoy-filter
+spec:
+  workloadSelector:
+    matchExpressions:
+    - key: environment
+      operator: Exists
