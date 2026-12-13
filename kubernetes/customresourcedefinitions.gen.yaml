@@ -177,6 +177,34 @@ spec:
               selector:
                 description: Optional.
                 properties:
+                  matchExpressions:
+                    description: Label requirements that must all match the workload,
+                      along with all entries in `matchLabels`.
+                    items:
+                      properties:
+                        key:
+                          description: The label key that the requirement applies
+                            to.
+                          type: string
+                        operator:
+                          description: The relationship between the label key and
+                            values.
+                          enum:
+                          - In
+                          - NotIn
+                          - Exists
+                          - DoesNotExist
+                          type: string
+                        values:
+                          description: The values to match.
+                          items:
+                            type: string
+                          type: array
+                      required:
+                      - key
+                      - operator
+                      type: object
+                    type: array
                   matchLabels:
                     additionalProperties:
                       maxLength: 63
@@ -194,6 +222,9 @@ spec:
                     - message: key must not be empty
                       rule: self.all(key, key.size() != 0)
                 type: object
+                x-kubernetes-validations:
+                - message: matchExpressions is supported only by DestinationRule
+                  rule: '!has(self.matchExpressions)'
               targetRefs:
                 description: Optional.
                 items:
@@ -552,6 +583,34 @@ spec:
                 description: Criteria used to select the specific set of pods/VMs
                   on which this plugin configuration should be applied.
                 properties:
+                  matchExpressions:
+                    description: Label requirements that must all match the workload,
+                      along with all entries in `matchLabels`.
+                    items:
+                      properties:
+                        key:
+                          description: The label key that the requirement applies
+                            to.
+                          type: string
+                        operator:
+                          description: The relationship between the label key and
+                            values.
+                          enum:
+                          - In
+                          - NotIn
+                          - Exists
+                          - DoesNotExist
+                          type: string
+                        values:
+                          description: The values to match.
+                          items:
+                            type: string
+                          type: array
+                      required:
+                      - key
+                      - operator
+                      type: object
+                    type: array
                   matchLabels:
                     additionalProperties:
                       maxLength: 63
@@ -569,6 +628,9 @@ spec:
                     - message: key must not be empty
                       rule: self.all(key, key.size() != 0)
                 type: object
+                x-kubernetes-validations:
+                - message: matchExpressions is supported only by DestinationRule
+                  rule: '!has(self.matchExpressions)'
               sha256:
                 description: SHA256 checksum that will be used to verify Wasm module
                   or OCI container.
@@ -3245,6 +3307,34 @@ spec:
                 description: Criteria used to select the specific set of pods/VMs
                   on which this `DestinationRule` configuration should be applied.
                 properties:
+                  matchExpressions:
+                    description: Label requirements that must all match the workload,
+                      along with all entries in `matchLabels`.
+                    items:
+                      properties:
+                        key:
+                          description: The label key that the requirement applies
+                            to.
+                          type: string
+                        operator:
+                          description: The relationship between the label key and
+                            values.
+                          enum:
+                          - In
+                          - NotIn
+                          - Exists
+                          - DoesNotExist
+                          type: string
+                        values:
+                          description: The values to match.
+                          items:
+                            type: string
+                          type: array
+                      required:
+                      - key
+                      - operator
+                      type: object
+                    type: array
                   matchLabels:
                     additionalProperties:
                       maxLength: 63
@@ -5781,6 +5871,34 @@ spec:
                 description: Criteria used to select the specific set of pods/VMs
                   on which this `DestinationRule` configuration should be applied.
                 properties:
+                  matchExpressions:
+                    description: Label requirements that must all match the workload,
+                      along with all entries in `matchLabels`.
+                    items:
+                      properties:
+                        key:
+                          description: The label key that the requirement applies
+                            to.
+                          type: string
+                        operator:
+                          description: The relationship between the label key and
+                            values.
+                          enum:
+                          - In
+                          - NotIn
+                          - Exists
+                          - DoesNotExist
+                          type: string
+                        values:
+                          description: The values to match.
+                          items:
+                            type: string
+                          type: array
+                      required:
+                      - key
+                      - operator
+                      type: object
+                    type: array
                   matchLabels:
                     additionalProperties:
                       maxLength: 63
@@ -8317,6 +8435,34 @@ spec:
                 description: Criteria used to select the specific set of pods/VMs
                   on which this `DestinationRule` configuration should be applied.
                 properties:
+                  matchExpressions:
+                    description: Label requirements that must all match the workload,
+                      along with all entries in `matchLabels`.
+                    items:
+                      properties:
+                        key:
+                          description: The label key that the requirement applies
+                            to.
+                          type: string
+                        operator:
+                          description: The relationship between the label key and
+                            values.
+                          enum:
+                          - In
+                          - NotIn
+                          - Exists
+                          - DoesNotExist
+                          type: string
+                        values:
+                          description: The values to match.
+                          items:
+                            type: string
+                          type: array
+                      required:
+                      - key
+                      - operator
+                      type: object
+                    type: array
                   matchLabels:
                     additionalProperties:
                       maxLength: 63
@@ -9866,6 +10012,34 @@ spec:
               selector:
                 description: Optional.
                 properties:
+                  matchExpressions:
+                    description: Label requirements that must all match the workload,
+                      along with all entries in `matchLabels`.
+                    items:
+                      properties:
+                        key:
+                          description: The label key that the requirement applies
+                            to.
+                          type: string
+                        operator:
+                          description: The relationship between the label key and
+                            values.
+                          enum:
+                          - In
+                          - NotIn
+                          - Exists
+                          - DoesNotExist
+                          type: string
+                        values:
+                          description: The values to match.
+                          items:
+                            type: string
+                          type: array
+                      required:
+                      - key
+                      - operator
+                      type: object
+                    type: array
                   matchLabels:
                     additionalProperties:
                       maxLength: 63
@@ -9883,6 +10057,9 @@ spec:
                     - message: key must not be empty
                       rule: self.all(key, key.size() != 0)
                 type: object
+                x-kubernetes-validations:
+                - message: matchExpressions is supported only by DestinationRule
+                  rule: '!has(self.matchExpressions)'
             type: object
           status:
             properties:
@@ -17885,6 +18062,34 @@ spec:
               selector:
                 description: Optional.
                 properties:
+                  matchExpressions:
+                    description: Label requirements that must all match the workload,
+                      along with all entries in `matchLabels`.
+                    items:
+                      properties:
+                        key:
+                          description: The label key that the requirement applies
+                            to.
+                          type: string
+                        operator:
+                          description: The relationship between the label key and
+                            values.
+                          enum:
+                          - In
+                          - NotIn
+                          - Exists
+                          - DoesNotExist
+                          type: string
+                        values:
+                          description: The values to match.
+                          items:
+                            type: string
+                          type: array
+                      required:
+                      - key
+                      - operator
+                      type: object
+                    type: array
                   matchLabels:
                     additionalProperties:
                       maxLength: 63
@@ -17902,6 +18107,9 @@ spec:
                     - message: key must not be empty
                       rule: self.all(key, key.size() != 0)
                 type: object
+                x-kubernetes-validations:
+                - message: matchExpressions is supported only by DestinationRule
+                  rule: '!has(self.matchExpressions)'
               targetRef:
                 properties:
                   group:
@@ -18265,6 +18473,34 @@ spec:
               selector:
                 description: Optional.
                 properties:
+                  matchExpressions:
+                    description: Label requirements that must all match the workload,
+                      along with all entries in `matchLabels`.
+                    items:
+                      properties:
+                        key:
+                          description: The label key that the requirement applies
+                            to.
+                          type: string
+                        operator:
+                          description: The relationship between the label key and
+                            values.
+                          enum:
+                          - In
+                          - NotIn
+                          - Exists
+                          - DoesNotExist
+                          type: string
+                        values:
+                          description: The values to match.
+                          items:
+                            type: string
+                          type: array
+                      required:
+                      - key
+                      - operator
+                      type: object
+                    type: array
                   matchLabels:
                     additionalProperties:
                       maxLength: 63
@@ -18282,6 +18518,9 @@ spec:
                     - message: key must not be empty
                       rule: self.all(key, key.size() != 0)
                 type: object
+                x-kubernetes-validations:
+                - message: matchExpressions is supported only by DestinationRule
+                  rule: '!has(self.matchExpressions)'
               targetRef:
                 properties:
                   group:
@@ -18515,6 +18754,34 @@ spec:
                 description: The selector determines the workloads to apply the PeerAuthentication
                   on.
                 properties:
+                  matchExpressions:
+                    description: Label requirements that must all match the workload,
+                      along with all entries in `matchLabels`.
+                    items:
+                      properties:
+                        key:
+                          description: The label key that the requirement applies
+                            to.
+                          type: string
+                        operator:
+                          description: The relationship between the label key and
+                            values.
+                          enum:
+                          - In
+                          - NotIn
+                          - Exists
+                          - DoesNotExist
+                          type: string
+                        values:
+                          description: The values to match.
+                          items:
+                            type: string
+                          type: array
+                      required:
+                      - key
+                      - operator
+                      type: object
+                    type: array
                   matchLabels:
                     additionalProperties:
                       maxLength: 63
@@ -18532,6 +18799,9 @@ spec:
                     - message: key must not be empty
                       rule: self.all(key, key.size() != 0)
                 type: object
+                x-kubernetes-validations:
+                - message: matchExpressions is supported only by DestinationRule
+                  rule: '!has(self.matchExpressions)'
             type: object
             x-kubernetes-validations:
             - message: portLevelMtls requires selector
@@ -18678,6 +18948,34 @@ spec:
                 description: The selector determines the workloads to apply the PeerAuthentication
                   on.
                 properties:
+                  matchExpressions:
+                    description: Label requirements that must all match the workload,
+                      along with all entries in `matchLabels`.
+                    items:
+                      properties:
+                        key:
+                          description: The label key that the requirement applies
+                            to.
+                          type: string
+                        operator:
+                          description: The relationship between the label key and
+                            values.
+                          enum:
+                          - In
+                          - NotIn
+                          - Exists
+                          - DoesNotExist
+                          type: string
+                        values:
+                          description: The values to match.
+                          items:
+                            type: string
+                          type: array
+                      required:
+                      - key
+                      - operator
+                      type: object
+                    type: array
                   matchLabels:
                     additionalProperties:
                       maxLength: 63
@@ -18695,6 +18993,9 @@ spec:
                     - message: key must not be empty
                       rule: self.all(key, key.size() != 0)
                 type: object
+                x-kubernetes-validations:
+                - message: matchExpressions is supported only by DestinationRule
+                  rule: '!has(self.matchExpressions)'
             type: object
             x-kubernetes-validations:
             - message: portLevelMtls requires selector
@@ -18956,6 +19257,34 @@ spec:
               selector:
                 description: Optional.
                 properties:
+                  matchExpressions:
+                    description: Label requirements that must all match the workload,
+                      along with all entries in `matchLabels`.
+                    items:
+                      properties:
+                        key:
+                          description: The label key that the requirement applies
+                            to.
+                          type: string
+                        operator:
+                          description: The relationship between the label key and
+                            values.
+                          enum:
+                          - In
+                          - NotIn
+                          - Exists
+                          - DoesNotExist
+                          type: string
+                        values:
+                          description: The values to match.
+                          items:
+                            type: string
+                          type: array
+                      required:
+                      - key
+                      - operator
+                      type: object
+                    type: array
                   matchLabels:
                     additionalProperties:
                       maxLength: 63
@@ -18973,6 +19302,9 @@ spec:
                     - message: key must not be empty
                       rule: self.all(key, key.size() != 0)
                 type: object
+                x-kubernetes-validations:
+                - message: matchExpressions is supported only by DestinationRule
+                  rule: '!has(self.matchExpressions)'
               targetRef:
                 properties:
                   group:
@@ -19267,6 +19599,34 @@ spec:
               selector:
                 description: Optional.
                 properties:
+                  matchExpressions:
+                    description: Label requirements that must all match the workload,
+                      along with all entries in `matchLabels`.
+                    items:
+                      properties:
+                        key:
+                          description: The label key that the requirement applies
+                            to.
+                          type: string
+                        operator:
+                          description: The relationship between the label key and
+                            values.
+                          enum:
+                          - In
+                          - NotIn
+                          - Exists
+                          - DoesNotExist
+                          type: string
+                        values:
+                          description: The values to match.
+                          items:
+                            type: string
+                          type: array
+                      required:
+                      - key
+                      - operator
+                      type: object
+                    type: array
                   matchLabels:
                     additionalProperties:
                       maxLength: 63
@@ -19284,6 +19644,9 @@ spec:
                     - message: key must not be empty
                       rule: self.all(key, key.size() != 0)
                 type: object
+                x-kubernetes-validations:
+                - message: matchExpressions is supported only by DestinationRule
+                  rule: '!has(self.matchExpressions)'
               targetRef:
                 properties:
                   group:
@@ -19628,6 +19991,34 @@ spec:
               selector:
                 description: Optional.
                 properties:
+                  matchExpressions:
+                    description: Label requirements that must all match the workload,
+                      along with all entries in `matchLabels`.
+                    items:
+                      properties:
+                        key:
+                          description: The label key that the requirement applies
+                            to.
+                          type: string
+                        operator:
+                          description: The relationship between the label key and
+                            values.
+                          enum:
+                          - In
+                          - NotIn
+                          - Exists
+                          - DoesNotExist
+                          type: string
+                        values:
+                          description: The values to match.
+                          items:
+                            type: string
+                          type: array
+                      required:
+                      - key
+                      - operator
+                      type: object
+                    type: array
                   matchLabels:
                     additionalProperties:
                       maxLength: 63
@@ -19645,6 +20036,9 @@ spec:
                     - message: key must not be empty
                       rule: self.all(key, key.size() != 0)
                 type: object
+                x-kubernetes-validations:
+                - message: matchExpressions is supported only by DestinationRule
+                  rule: '!has(self.matchExpressions)'
               targetRef:
                 properties:
                   group:
@@ -20098,6 +20492,34 @@ spec:
               selector:
                 description: Optional.
                 properties:
+                  matchExpressions:
+                    description: Label requirements that must all match the workload,
+                      along with all entries in `matchLabels`.
+                    items:
+                      properties:
+                        key:
+                          description: The label key that the requirement applies
+                            to.
+                          type: string
+                        operator:
+                          description: The relationship between the label key and
+                            values.
+                          enum:
+                          - In
+                          - NotIn
+                          - Exists
+                          - DoesNotExist
+                          type: string
+                        values:
+                          description: The values to match.
+                          items:
+                            type: string
+                          type: array
+                      required:
+                      - key
+                      - operator
+                      type: object
+                    type: array
                   matchLabels:
                     additionalProperties:
                       maxLength: 63
@@ -20115,6 +20537,9 @@ spec:
                     - message: key must not be empty
                       rule: self.all(key, key.size() != 0)
                 type: object
+                x-kubernetes-validations:
+                - message: matchExpressions is supported only by DestinationRule
+                  rule: '!has(self.matchExpressions)'
               targetRef:
                 properties:
                   group:
