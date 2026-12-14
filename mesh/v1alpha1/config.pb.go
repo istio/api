@@ -1237,9 +1237,15 @@ type MeshConfig struct {
 	// that namespace when Istiod acts as a registration authority
 	// (EXTERNAL_CA=ISTIOD_RA_KUBERNETES_API). The full signer name passed to the
 	// Kubernetes API is CERT_SIGNER_DOMAIN + "/" + mapped_value.
-	// If the map is non-empty, any CreateCertificate request whose caller namespace
-	// is not present in the map, or whose requested signer does not match, is
-	// rejected. If the map is empty, no signer authorization is enforced (default,
+	// If the map is non-empty, a CreateCertificate request for a non-default signer
+	// (i.e. `ISTIO_META_CERT_SIGNER` is set) is rejected with `PermissionDenied`
+	// unless the namespace of every identity in the CSR is present in the map and
+	// mapped to the requested signer. Requests that do not set a signer use the
+	// default signer and are always allowed, so namespaces that are not present in
+	// the map are restricted to the default signer.
+	// Only the namespace of the SPIFFE identity is matched; the trust domain is
+	// ignored, so the same entry applies to that namespace in every trust domain.
+	// If the map is empty, no signer authorization is enforced (default,
 	// backward-compatible behavior).
 	CertSignerNamespaceMap map[string]string `protobuf:"bytes,75,rep,name=cert_signer_namespace_map,json=certSignerNamespaceMap,proto3" json:"cert_signer_namespace_map,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields          protoimpl.UnknownFields
