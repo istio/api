@@ -1644,6 +1644,13 @@ message MeshConfig {
     // AES128-GCM-SHA256
     // ```
     repeated string cipher_suites = 3;
+    //
+    // Optional: If specified, the TLS connection will only support the specified signature algorithms,
+    // in order of preference. This list replaces the default list, so it must contain every algorithm needed.
+    // If not specified, the default signature algorithms enforced by Envoy will be used. For the default and
+    // supported values, refer to
+    // [Signature Algorithms](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/common.proto#envoy-v3-api-field-extensions-transport-sockets-tls-v3-tlsparameters-signature-algorithms).
+    repeated string signature_algorithms = 4;
   }
 
   // The below configuration parameters can be used to specify TLSConfig for mesh traffic.
@@ -1660,7 +1667,7 @@ message MeshConfig {
   // ```
   // Configuration of mTLS for traffic between workloads with ISTIO_MUTUAL TLS traffic.
   //
-  // Note: Mesh mTLS does not respect ECDH curves.
+  // Note: Mesh mTLS does not respect ECDH curves or signature algorithms.
   TLSConfig mesh_mTLS = 63;
   //
   // Configuration of TLS for all traffic except for ISTIO_MUTUAL mode.
