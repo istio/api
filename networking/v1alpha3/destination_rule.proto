@@ -239,6 +239,10 @@ message TrafficPolicy {
 
     // Specifies a limit on concurrent retries in relation to the number of active requests.
     RetryBudget retry_budget = 6;
+
+    // Admission control based on the observed success rate of the upstream
+    // service, applied to this specific port.
+    AdmissionControlPolicy admission_control = 7;
   }
 
   // Traffic policies specific to individual ports. Note that port level
@@ -325,6 +329,14 @@ message TrafficPolicy {
 
   // Specifies a limit on concurrent retries in relation to the number of active requests.
   RetryBudget retry_budget = 8;
+
+  // Admission control based on the observed success rate of the upstream
+  // service. When the success rate drops below the configured threshold, the
+  // caller's sidecar probabilistically rejects requests locally (a local `503`,
+  // before network dispatch) to protect a degrading upstream. State is kept
+  // independently per upstream cluster. This is the client-side sibling of
+  // `outlierDetection`.
+  AdmissionControlPolicy admission_control = 9;
 }
 
 // A subset of endpoints of a service. Subsets can be used for scenarios
@@ -982,6 +994,135 @@ message OutlierDetection {
   // +kubebuilder:validation:Maximum=100
   // +kubebuilder:validation:Minimum=0
   google.protobuf.UInt32Value failure_percentage_threshold = 11;
+}
+
+// AdmissionControlPolicy configures success-rate-based admission control for
+// requests to an upstream service. It is a client-side, per-upstream resilience
+// control that runs in the caller's sidecar after upstream-cluster selection.
+// When the observed success rate of the selected cluster drops below a
+// threshold, the sidecar probabilistically rejects requests locally with a
+// `503` before dispatching them over the network, giving a degrading upstream
+// room to recover. State is tracked independently per upstream cluster.
+//
+// This is the client-side sibling of `OutlierDetection`: where outlier
+// detection ejects individual unhealthy endpoints from the load balancing pool,
+// admission control throttles the volume of requests the caller sends when
+// the upstream as a whole is failing.
+//
+// ```yaml
+// apiVersion: networking.istio.io/v1
+// kind: DestinationRule
+// metadata:
+//   name: checkout-to-payments
+// spec:
+//   host: payments.payments.svc.cluster.local
+//   trafficPolicy:
+//     admissionControl:
+//       successRate:
+//         samplingWindow: 30s
+//         threshold: 95
+//         aggression: 1
+//         minimumAttemptRate: 10
+//         maximumRejectionPercent: 80
+// ```
+message AdmissionControlPolicy {
+  // The admission control strategy. Exactly one strategy may be configured.
+  oneof strategy {
+    // Shed load based on the observed success rate of the upstream service.
+    SuccessRate success_rate = 1;
+  }
+}
+
+// SuccessRate configures admission control driven by the success rate observed
+// over a sliding time window. Each upstream attempt is classified as a success
+// or a failure according to `success_criteria`. If `success_criteria` (or its
+// `http`/`grpc` block) is omitted, Envoy's own default applies: for HTTP, any
+// status code below 500 is a success; for gRPC, OK, CANCELLED, UNKNOWN,
+// INVALID_ARGUMENT, NOT_FOUND, ALREADY_EXISTS, UNAUTHENTICATED,
+// FAILED_PRECONDITION, OUT_OF_RANGE, PERMISSION_DENIED, and UNIMPLEMENTED are
+// successes.
+message SuccessRate {
+  // The sliding time window over which the success rate is calculated. The
+  // window is rounded to the nearest second. Defaults to 30s.
+  //
+  // +protoc-gen-crd:duration-validation:none
+  google.protobuf.Duration sampling_window = 1;
+
+  // The success rate, as a percentage, at or below which requests begin to be
+  // rejected. Success rates above this threshold result in no shedding. Must be
+  // in the range [0, 100]. Leave unset to use Envoy's default of 95.
+  google.protobuf.DoubleValue threshold = 2;
+
+  // Controls how aggressively requests are shed as the success rate drops below
+  // `threshold`. A value of 1 produces a linear increase in rejection
+  // probability as the success rate falls; higher values shed more aggressively.
+  // Values below 1 are treated as 1. Leave unset to use Envoy's default of 1.
+  google.protobuf.DoubleValue aggression = 3;
+
+  // The minimum average request rate (requests per second) over the sampling
+  // window required before any shedding occurs. Below this rate nothing is shed,
+  // even if the success rate is below `threshold`. This avoids over-reacting
+  // to low-traffic noise. Leave unset to use Envoy's default of 0 (no minimum).
+  google.protobuf.UInt32Value minimum_attempt_rate = 4;
+
+  // The maximum percentage of requests that may be shed, even as the success
+  // rate keeps falling. Caps the rejection probability. Must be in the range
+  // [0, 100]. Leave unset to use Envoy's default of 80.
+  google.protobuf.DoubleValue maximum_rejection_percent = 5;
+
+  // Criteria that classify an upstream response as a success for the purpose of
+  // the success-rate signal. HTTP and gRPC criteria are independent; configuring
+  // one leaves the other at its default. If a block is omitted, Envoy's own
+  // default applies for that protocol:
+  //   - HTTP: any status code below 500 is a success.
+  //   - gRPC: OK, CANCELLED, UNKNOWN, INVALID_ARGUMENT, NOT_FOUND, ALREADY_EXISTS,
+  //     UNAUTHENTICATED, FAILED_PRECONDITION, OUT_OF_RANGE, PERMISSION_DENIED, and
+  //     UNIMPLEMENTED are successes.
+  SuccessCriteria success_criteria = 6;
+}
+
+// SuccessCriteria classifies which upstream responses count as a success when
+// computing the observed success rate. HTTP and gRPC are configured
+// independently, which matters for clusters that serve both protocols or whose
+// protocol is inferred.
+message SuccessCriteria {
+  // HttpCriteria defines the HTTP status codes that are treated as successful.
+  message HttpCriteria {
+    // StatusRange is a half-open range of HTTP status codes: `start` is
+    // inclusive and `end` is exclusive, i.e. `[start, end)`.
+    message StatusRange {
+      // Inclusive lower bound of the range. Must be in the range [100, 600].
+      //
+      // +kubebuilder:validation:Minimum=100
+      // +kubebuilder:validation:Maximum=600
+      uint32 start = 1;
+
+      // Exclusive upper bound of the range. Must be in the range [100, 600] and
+      // strictly greater than `start`.
+      //
+      // +kubebuilder:validation:Minimum=100
+      // +kubebuilder:validation:Maximum=600
+      uint32 end = 2;
+    }
+
+    // The set of HTTP status ranges considered successful. If present, it must
+    // contain at least one range.
+    repeated StatusRange status_ranges = 1;
+  }
+
+  // GrpcCriteria defines the gRPC status codes that are treated as successful.
+  message GrpcCriteria {
+    // Canonical gRPC status names such as `OK`, `NOT_FOUND`, or `UNAVAILABLE`.
+    // Istiod validates these names and translates them to Envoy numeric codes.
+    // If present, it must contain at least one valid name.
+    repeated string status_codes = 1;
+  }
+
+  // Success criteria for HTTP responses.
+  HttpCriteria http = 1;
+
+  // Success criteria for gRPC responses.
+  GrpcCriteria grpc = 2;
 }
 
 // SSL/TLS related settings for upstream connections. See Envoy's [TLS
