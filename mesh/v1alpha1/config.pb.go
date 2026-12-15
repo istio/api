@@ -1243,6 +1243,9 @@ type MeshConfig struct {
 	// mapped to the requested signer. Requests that do not set a signer use the
 	// default signer and are always allowed, so namespaces that are not present in
 	// the map are restricted to the default signer.
+	// A mapped namespace may still use the default signer: the map restricts which
+	// non-default signer a namespace may request, it does not lock a namespace to
+	// its mapped signer.
 	// Only the namespace of the SPIFFE identity is matched; the trust domain is
 	// ignored, so the same entry applies to that namespace in every trust domain.
 	// If the map is empty, no signer authorization is enforced (default,
