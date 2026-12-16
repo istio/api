@@ -717,10 +717,11 @@ type CompressionSettings_Response struct {
 	// +kubebuilder:validation:XValidation:message="compression algorithms must be unique",rule="self.filter(c, has(c.gzip)).size() <= 1 && self.filter(c, has(c.brotli)).size() <= 1 && self.filter(c, has(c.zstd)).size() <= 1"
 	Compressors []*Compressor `protobuf:"bytes,1,rep,name=compressors,proto3" json:"compressors,omitempty"`
 	// Skip compression for responses containing an ETag header, including weak ETags.
-	// Defaults to false.
+	// Applies uniformly to all configured compressors. Defaults to false.
 	DisableOnEtag *wrappers.BoolValue `protobuf:"bytes,2,opt,name=disable_on_etag,json=disableOnEtag,proto3" json:"disable_on_etag,omitempty"`
 	// Remove Accept-Encoding before forwarding to the application so Istio owns
-	// compression. Defaults to true.
+	// compression. Applies uniformly to all configured compressors and controls
+	// application negotiation for the request as a whole. Defaults to true.
 	RemoveAcceptEncodingHeader *wrappers.BoolValue `protobuf:"bytes,3,opt,name=remove_accept_encoding_header,json=removeAcceptEncodingHeader,proto3" json:"remove_accept_encoding_header,omitempty"`
 	unknownFields              protoimpl.UnknownFields
 	sizeCache                  protoimpl.SizeCache

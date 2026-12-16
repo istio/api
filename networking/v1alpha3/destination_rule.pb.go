@@ -558,7 +558,7 @@ type TrafficPolicy struct {
 	ProxyProtocol *TrafficPolicy_ProxyProtocol `protobuf:"bytes,7,opt,name=proxy_protocol,json=proxyProtocol,proto3" json:"proxy_protocol,omitempty"`
 	// Specifies a limit on concurrent retries in relation to the number of active requests.
 	RetryBudget *TrafficPolicy_RetryBudget `protobuf:"bytes,8,opt,name=retry_budget,json=retryBudget,proto3" json:"retry_budget,omitempty"`
-	// Explicit client-side response decompression. This is not inferred from the
+	// Client-side HTTP compression settings, configured independently of the
 	// server's InboundTrafficPolicy.
 	// Applies to upstream requests from outbound sidecars and waypoints.
 	// +cue-gen:DestinationRule:releaseChannel:extended
@@ -660,7 +660,8 @@ func (x *TrafficPolicy) GetCompression() *ClientCompressionSettings {
 	return nil
 }
 
-// ClientCompressionSettings configures upstream HTTP response decompression.
+// ClientCompressionSettings configures client-side HTTP compression handling
+// on upstream connections.
 //
 // Outbound sidecars negotiate compressed responses and decompress them before
 // delivery to the calling application. Waypoints do the same for backend responses,
@@ -2167,7 +2168,7 @@ type TrafficPolicy_PortTrafficPolicy struct {
 	Tls *ClientTLSSettings `protobuf:"bytes,5,opt,name=tls,proto3" json:"tls,omitempty"`
 	// Specifies a limit on concurrent retries in relation to the number of active requests.
 	RetryBudget *TrafficPolicy_RetryBudget `protobuf:"bytes,6,opt,name=retry_budget,json=retryBudget,proto3" json:"retry_budget,omitempty"`
-	// Response decompression for this destination port. Defaults to disabled.
+	// Client-side HTTP compression settings for this destination port.
 	// Applies to upstream requests from outbound sidecars and waypoints.
 	// +cue-gen:DestinationRule:releaseChannel:extended
 	Compression   *ClientCompressionSettings `protobuf:"bytes,7,opt,name=compression,proto3" json:"compression,omitempty"`

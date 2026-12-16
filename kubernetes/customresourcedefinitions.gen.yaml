@@ -794,7 +794,8 @@ spec:
                       description: Traffic policies that apply to this subset.
                       properties:
                         compression:
-                          description: Explicit client-side response decompression.
+                          description: Client-side HTTP compression settings, configured
+                            independently of the server's InboundTrafficPolicy.
                           properties:
                             response:
                               description: Response handling.
@@ -1306,8 +1307,8 @@ spec:
                           items:
                             properties:
                               compression:
-                                description: Response decompression for this destination
-                                  port.
+                                description: Client-side HTTP compression settings
+                                  for this destination port.
                                 properties:
                                   response:
                                     description: Response handling.
@@ -2056,7 +2057,8 @@ spec:
                   pool sizes, outlier detection).
                 properties:
                   compression:
-                    description: Explicit client-side response decompression.
+                    description: Client-side HTTP compression settings, configured
+                      independently of the server's InboundTrafficPolicy.
                     properties:
                       response:
                         description: Response handling.
@@ -2547,8 +2549,8 @@ spec:
                     items:
                       properties:
                         compression:
-                          description: Response decompression for this destination
-                            port.
+                          description: Client-side HTTP compression settings for this
+                            destination port.
                           properties:
                             response:
                               description: Response handling.
@@ -3418,7 +3420,8 @@ spec:
                       description: Traffic policies that apply to this subset.
                       properties:
                         compression:
-                          description: Explicit client-side response decompression.
+                          description: Client-side HTTP compression settings, configured
+                            independently of the server's InboundTrafficPolicy.
                           properties:
                             response:
                               description: Response handling.
@@ -3930,8 +3933,8 @@ spec:
                           items:
                             properties:
                               compression:
-                                description: Response decompression for this destination
-                                  port.
+                                description: Client-side HTTP compression settings
+                                  for this destination port.
                                 properties:
                                   response:
                                     description: Response handling.
@@ -4680,7 +4683,8 @@ spec:
                   pool sizes, outlier detection).
                 properties:
                   compression:
-                    description: Explicit client-side response decompression.
+                    description: Client-side HTTP compression settings, configured
+                      independently of the server's InboundTrafficPolicy.
                     properties:
                       response:
                         description: Response handling.
@@ -5171,8 +5175,8 @@ spec:
                     items:
                       properties:
                         compression:
-                          description: Response decompression for this destination
-                            port.
+                          description: Client-side HTTP compression settings for this
+                            destination port.
                           properties:
                             response:
                               description: Response handling.
@@ -6042,7 +6046,8 @@ spec:
                       description: Traffic policies that apply to this subset.
                       properties:
                         compression:
-                          description: Explicit client-side response decompression.
+                          description: Client-side HTTP compression settings, configured
+                            independently of the server's InboundTrafficPolicy.
                           properties:
                             response:
                               description: Response handling.
@@ -6554,8 +6559,8 @@ spec:
                           items:
                             properties:
                               compression:
-                                description: Response decompression for this destination
-                                  port.
+                                description: Client-side HTTP compression settings
+                                  for this destination port.
                                 properties:
                                   response:
                                     description: Response handling.
@@ -7304,7 +7309,8 @@ spec:
                   pool sizes, outlier detection).
                 properties:
                   compression:
-                    description: Explicit client-side response decompression.
+                    description: Client-side HTTP compression settings, configured
+                      independently of the server's InboundTrafficPolicy.
                     properties:
                       response:
                         description: Response handling.
@@ -7795,8 +7801,8 @@ spec:
                     items:
                       properties:
                         compression:
-                          description: Response decompression for this destination
-                            port.
+                          description: Client-side HTTP compression settings for this
+                            destination port.
                           properties:
                             response:
                               description: Response handling.

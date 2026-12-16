@@ -240,7 +240,7 @@ message TrafficPolicy {
     // Specifies a limit on concurrent retries in relation to the number of active requests.
     RetryBudget retry_budget = 6;
 
-    // Response decompression for this destination port. Defaults to disabled.
+    // Client-side HTTP compression settings for this destination port.
     // Applies to upstream requests from outbound sidecars and waypoints.
     // +cue-gen:DestinationRule:releaseChannel:extended
     ClientCompressionSettings compression = 7;
@@ -331,14 +331,15 @@ message TrafficPolicy {
   // Specifies a limit on concurrent retries in relation to the number of active requests.
   RetryBudget retry_budget = 8;
 
-  // Explicit client-side response decompression. This is not inferred from the
+  // Client-side HTTP compression settings, configured independently of the
   // server's InboundTrafficPolicy.
   // Applies to upstream requests from outbound sidecars and waypoints.
   // +cue-gen:DestinationRule:releaseChannel:extended
   ClientCompressionSettings compression = 9;
 }
 
-// ClientCompressionSettings configures upstream HTTP response decompression.
+// ClientCompressionSettings configures client-side HTTP compression handling
+// on upstream connections.
 //
 // Outbound sidecars negotiate compressed responses and decompress them before
 // delivery to the calling application. Waypoints do the same for backend responses,

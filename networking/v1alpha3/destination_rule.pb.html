@@ -283,7 +283,7 @@ Tunnel settings can be applied to TCP or TLS routes and can&rsquo;t be applied t
 <div class="type"><a href="#ClientCompressionSettings">ClientCompressionSettings</a></div>
 </div></td>
 <td>
-<p>Explicit client-side response decompression. This is not inferred from the
+<p>Client-side HTTP compression settings, configured independently of the
 server&rsquo;s InboundTrafficPolicy.
 Applies to upstream requests from outbound sidecars and waypoints.</p>
 
@@ -364,7 +364,7 @@ on which this policy is being applied.</p>
 <div class="type"><a href="#ClientCompressionSettings">ClientCompressionSettings</a></div>
 </div></td>
 <td>
-<p>Response decompression for this destination port. Defaults to disabled.
+<p>Client-side HTTP compression settings for this destination port.
 Applies to upstream requests from outbound sidecars and waypoints.</p>
 
 </td>
@@ -529,7 +529,8 @@ the retry budget.</p>
 </section>
 <h2 id="ClientCompressionSettings">ClientCompressionSettings</h2>
 <section>
-<p>ClientCompressionSettings configures upstream HTTP response decompression.</p>
+<p>ClientCompressionSettings configures client-side HTTP compression handling
+on upstream connections.</p>
 <p>Outbound sidecars negotiate compressed responses and decompress them before
 delivery to the calling application. Waypoints do the same for backend responses,
 before downstream response processing.</p>

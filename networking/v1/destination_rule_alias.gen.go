@@ -48,7 +48,8 @@ const TrafficPolicy_ProxyProtocol_V2 TrafficPolicy_ProxyProtocol_VERSION = v1alp
 
 type TrafficPolicy_RetryBudget = v1alpha3.TrafficPolicy_RetryBudget
 
-// ClientCompressionSettings configures upstream HTTP response decompression.
+// ClientCompressionSettings configures client-side HTTP compression handling
+// on upstream connections.
 //
 // Outbound sidecars negotiate compressed responses and decompress them before
 // delivery to the calling application. Waypoints do the same for backend responses,
