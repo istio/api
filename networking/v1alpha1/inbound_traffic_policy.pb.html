@@ -5,7 +5,7 @@ location: https://istio.io/docs/reference/config/networking/inbound-traffic-poli
 layout: protoc-gen-docs
 generator: protoc-gen-docs
 schema: istio.networking.v1alpha1.InboundTrafficPolicy
-number_of_entries: 12
+number_of_entries: 10
 ---
 <p>InboundTrafficPolicy configures the inbound listener or filter chain of a sidecar,
 gateway, or waypoint.</p>
@@ -39,11 +39,12 @@ spec:
     name: ingressgateway
   http:
     compression:
-      compressors:
-      - brotli:
-          quality: 4
-        minContentLength: 1024
-      - gzip: {}
+      response:
+        compressors:
+        - brotli:
+            quality: 4
+          minContentLength: 1024
+        - gzip: {}
 </code></pre>
 
 <h2 id="InboundTrafficPolicy">InboundTrafficPolicy</h2>
@@ -169,6 +170,30 @@ or listener port for Gateway attachment. All listeners on this port are affected
 </section>
 <h2 id="CompressionSettings">CompressionSettings</h2>
 <section>
+<p>Inbound HTTP compression settings.</p>
+
+<table class="message-fields">
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="CompressionSettings-response">
+<td><div class="field"><div class="name"><code><a href="#CompressionSettings-response">response</a></code></div>
+<div class="type"><a href="#CompressionSettings-Response">Response</a></div>
+</div></td>
+<td>
+<p>Response compression. If absent or empty, compression is disabled.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h3 id="CompressionSettings-Response">Response</h3>
+<section>
 <p>HTTP response compression settings. Responses already carrying Content-Encoding
 are not compressed again. Vary: Accept-Encoding is added to compressible responses.
 Responses without a matching Accept-Encoding or eligible type, or with a declared
@@ -184,8 +209,8 @@ occur in the same response.</p>
 </tr>
 </thead>
 <tbody>
-<tr id="CompressionSettings-compressors">
-<td><div class="field"><div class="name"><code><a href="#CompressionSettings-compressors">compressors</a></code></div>
+<tr id="CompressionSettings-Response-compressors">
+<td><div class="field"><div class="name"><code><a href="#CompressionSettings-Response-compressors">compressors</a></code></div>
 <div class="type"><a href="#Compressor">Compressor[]</a></div>
 </div></td>
 <td>
@@ -199,8 +224,8 @@ Each algorithm may appear once. An empty list disables compression.</p>
 
 </td>
 </tr>
-<tr id="CompressionSettings-disable_on_etag">
-<td><div class="field"><div class="name"><code><a href="#CompressionSettings-disable_on_etag">disableOnEtag</a></code></div>
+<tr id="CompressionSettings-Response-disable_on_etag">
+<td><div class="field"><div class="name"><code><a href="#CompressionSettings-Response-disable_on_etag">disableOnEtag</a></code></div>
 <div class="type"><a href="https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#boolvalue">BoolValue</a></div>
 </div></td>
 <td>
@@ -209,8 +234,8 @@ Defaults to false.</p>
 
 </td>
 </tr>
-<tr id="CompressionSettings-remove_accept_encoding_header">
-<td><div class="field"><div class="name"><code><a href="#CompressionSettings-remove_accept_encoding_header">removeAcceptEncodingHeader</a></code></div>
+<tr id="CompressionSettings-Response-remove_accept_encoding_header">
+<td><div class="field"><div class="name"><code><a href="#CompressionSettings-Response-remove_accept_encoding_header">removeAcceptEncodingHeader</a></code></div>
 <div class="type"><a href="https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#boolvalue">BoolValue</a></div>
 </div></td>
 <td>
@@ -419,168 +444,6 @@ text/plain, text/x-javascript, text/x-js, text/xml.</p>
 <td>
 <p>Output buffer size in bytes. If unset, uses zstd&rsquo;s recommended output buffer
 size (approximately 128 KiB). Explicit values are limited to 4096–65536 bytes.</p>
-
-</td>
-</tr>
-</tbody>
-</table>
-</section>
-<h2 id="InboundTrafficPolicyStatus">InboundTrafficPolicyStatus</h2>
-<section>
-<p>Aggregate desired-policy selection, not evidence of Envoy acknowledgment or
-compressed traffic. There is no per-workload or per-resource targets list.
-Existing Service/Gateway references remain valid at zero replicas, subject to
-waypoint enrollment. Selectors matching no workloads report zero counts.</p>
-
-<table class="message-fields">
-<thead>
-<tr>
-<th>Field</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr id="InboundTrafficPolicyStatus-conditions">
-<td><div class="field"><div class="name"><code><a href="#InboundTrafficPolicyStatus-conditions">conditions</a></code></div>
-<div class="type"><a href="https://istio.io/docs/reference/config/meta/v1beta1/istio-status.html#IstioCondition">IstioCondition[]</a></div>
-</div></td>
-<td>
-<p>Aggregate conditions distinguish selection, partial/full shadowing, missing
-targets, unsupported attachments, and no applicable HTTP listener. Ordinary
-TCP ports on a mixed-protocol target are not errors. Conditions and diagnostics
-may describe partial success while other applicable targets/ports still work.</p>
-
-</td>
-</tr>
-<tr id="InboundTrafficPolicyStatus-workloads">
-<td><div class="field"><div class="name"><code><a href="#InboundTrafficPolicyStatus-workloads">workloads</a></code></div>
-<div class="type"><a href="#InboundTrafficPolicySelectionCounts">InboundTrafficPolicySelectionCounts</a></div>
-</div></td>
-<td>
-<p>Workload outcomes for sidecar/selector policies and namespace/mesh defaults
-applied directly to workloads. Waypoint Service outcomes are counted separately.</p>
-
-</td>
-</tr>
-<tr id="InboundTrafficPolicyStatus-services">
-<td><div class="field"><div class="name"><code><a href="#InboundTrafficPolicyStatus-services">services</a></code></div>
-<div class="type"><a href="#InboundTrafficPolicySelectionCounts">InboundTrafficPolicySelectionCounts</a></div>
-</div></td>
-<td>
-<p>Outcomes for referenced Services and Service-scoped namespace/mesh defaults.</p>
-
-</td>
-</tr>
-<tr id="InboundTrafficPolicyStatus-gateways">
-<td><div class="field"><div class="name"><code><a href="#InboundTrafficPolicyStatus-gateways">gateways</a></code></div>
-<div class="type"><a href="#InboundTrafficPolicySelectionCounts">InboundTrafficPolicySelectionCounts</a></div>
-</div></td>
-<td>
-<p>Outcomes for explicitly referenced Kubernetes ingress Gateways.</p>
-
-</td>
-</tr>
-<tr id="InboundTrafficPolicyStatus-diagnostics">
-<td><div class="field"><div class="name"><code><a href="#InboundTrafficPolicyStatus-diagnostics">diagnostics</a></code></div>
-<div class="type"><a href="#InboundTrafficPolicyDiagnostic">InboundTrafficPolicyDiagnostic[]</a></div>
-</div></td>
-<td>
-<p>Bounded aggregate explanations for unsupported or inapplicable configuration,
-including port overrides matching no target port. Normal precedence overrides
-are reported through the overridden counts, without individual diagnostics.</p>
-
-</td>
-</tr>
-</tbody>
-</table>
-</section>
-<h2 id="InboundTrafficPolicySelectionCounts">InboundTrafficPolicySelectionCounts</h2>
-<section>
-<p>Selection outcomes for one explicitly named category. Counts describe the
-controller&rsquo;s desired configuration, independent of connected proxies or xDS ACKs.
-Each counted item is selected, overridden, or invalid; counts are not combined
-across workload, Service, and Gateway categories.</p>
-
-<table class="message-fields">
-<thead>
-<tr>
-<th>Field</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr id="InboundTrafficPolicySelectionCounts-total">
-<td><div class="field"><div class="name"><code><a href="#InboundTrafficPolicySelectionCounts-total">total</a></code></div>
-<div class="type">uint32</div>
-</div></td>
-<td>
-<p>Number of candidate workloads or resource references in this category.</p>
-
-</td>
-</tr>
-<tr id="InboundTrafficPolicySelectionCounts-selected">
-<td><div class="field"><div class="name"><code><a href="#InboundTrafficPolicySelectionCounts-selected">selected</a></code></div>
-<div class="type">uint32</div>
-</div></td>
-<td>
-<p>Candidates selected for at least one applicable port. Port-level diagnostics
-can still be present, so selected does not imply every setting applies.</p>
-
-</td>
-</tr>
-<tr id="InboundTrafficPolicySelectionCounts-overridden">
-<td><div class="field"><div class="name"><code><a href="#InboundTrafficPolicySelectionCounts-overridden">overridden</a></code></div>
-<div class="type">uint32</div>
-</div></td>
-<td>
-<p>Candidates for which another InboundTrafficPolicy wins in full.</p>
-
-</td>
-</tr>
-<tr id="InboundTrafficPolicySelectionCounts-invalid">
-<td><div class="field"><div class="name"><code><a href="#InboundTrafficPolicySelectionCounts-invalid">invalid</a></code></div>
-<div class="type">uint32</div>
-</div></td>
-<td>
-<p>Missing, unsupported, or inapplicable candidates. A selector matching nothing
-has total zero, rather than one invalid resource reference.</p>
-
-</td>
-</tr>
-</tbody>
-</table>
-</section>
-<h2 id="InboundTrafficPolicyDiagnostic">InboundTrafficPolicyDiagnostic</h2>
-<section>
-<p>One bounded policy-level diagnostic. Several targets may contribute to one
-diagnostic; this message is not a per-target status entry.</p>
-
-<table class="message-fields">
-<thead>
-<tr>
-<th>Field</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr id="InboundTrafficPolicyDiagnostic-reason">
-<td><div class="field"><div class="name"><code><a href="#InboundTrafficPolicyDiagnostic-reason">reason</a></code></div>
-<div class="type">string</div>
-<div class="required">Required</div>
-</div></td>
-<td>
-<p>Machine-readable reason, such as TargetNotFound,
-UnsupportedTarget, NoApplicableHTTPListener, or PortNotFound.</p>
-
-</td>
-</tr>
-<tr id="InboundTrafficPolicyDiagnostic-message">
-<td><div class="field"><div class="name"><code><a href="#InboundTrafficPolicyDiagnostic-message">message</a></code></div>
-<div class="type">string</div>
-<div class="required">Required</div>
-</div></td>
-<td>
-<p>Human-readable aggregate explanation.</p>
 
 </td>
 </tr>

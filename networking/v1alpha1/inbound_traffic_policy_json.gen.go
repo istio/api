@@ -50,6 +50,17 @@ func (this *CompressionSettings) UnmarshalJSON(b []byte) error {
 	return InboundTrafficPolicyUnmarshaler.Unmarshal(bytes.NewReader(b), this)
 }
 
+// MarshalJSON is a custom marshaler for CompressionSettings_Response
+func (this *CompressionSettings_Response) MarshalJSON() ([]byte, error) {
+	str, err := InboundTrafficPolicyMarshaler.MarshalToString(this)
+	return []byte(str), err
+}
+
+// UnmarshalJSON is a custom unmarshaler for CompressionSettings_Response
+func (this *CompressionSettings_Response) UnmarshalJSON(b []byte) error {
+	return InboundTrafficPolicyUnmarshaler.Unmarshal(bytes.NewReader(b), this)
+}
+
 // MarshalJSON is a custom marshaler for Compressor
 func (this *Compressor) MarshalJSON() ([]byte, error) {
 	str, err := InboundTrafficPolicyMarshaler.MarshalToString(this)
@@ -91,39 +102,6 @@ func (this *ZstdCompressor) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON is a custom unmarshaler for ZstdCompressor
 func (this *ZstdCompressor) UnmarshalJSON(b []byte) error {
-	return InboundTrafficPolicyUnmarshaler.Unmarshal(bytes.NewReader(b), this)
-}
-
-// MarshalJSON is a custom marshaler for InboundTrafficPolicyStatus
-func (this *InboundTrafficPolicyStatus) MarshalJSON() ([]byte, error) {
-	str, err := InboundTrafficPolicyMarshaler.MarshalToString(this)
-	return []byte(str), err
-}
-
-// UnmarshalJSON is a custom unmarshaler for InboundTrafficPolicyStatus
-func (this *InboundTrafficPolicyStatus) UnmarshalJSON(b []byte) error {
-	return InboundTrafficPolicyUnmarshaler.Unmarshal(bytes.NewReader(b), this)
-}
-
-// MarshalJSON is a custom marshaler for InboundTrafficPolicySelectionCounts
-func (this *InboundTrafficPolicySelectionCounts) MarshalJSON() ([]byte, error) {
-	str, err := InboundTrafficPolicyMarshaler.MarshalToString(this)
-	return []byte(str), err
-}
-
-// UnmarshalJSON is a custom unmarshaler for InboundTrafficPolicySelectionCounts
-func (this *InboundTrafficPolicySelectionCounts) UnmarshalJSON(b []byte) error {
-	return InboundTrafficPolicyUnmarshaler.Unmarshal(bytes.NewReader(b), this)
-}
-
-// MarshalJSON is a custom marshaler for InboundTrafficPolicyDiagnostic
-func (this *InboundTrafficPolicyDiagnostic) MarshalJSON() ([]byte, error) {
-	str, err := InboundTrafficPolicyMarshaler.MarshalToString(this)
-	return []byte(str), err
-}
-
-// UnmarshalJSON is a custom unmarshaler for InboundTrafficPolicyDiagnostic
-func (this *InboundTrafficPolicyDiagnostic) UnmarshalJSON(b []byte) error {
 	return InboundTrafficPolicyUnmarshaler.Unmarshal(bytes.NewReader(b), this)
 }
 

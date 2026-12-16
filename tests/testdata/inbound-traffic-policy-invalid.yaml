@@ -90,8 +90,9 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - {}
+      response:
+        compressors:
+        - {}
 ---
 _err: must validate one and only one schema
 apiVersion: networking.istio.io/v1alpha1
@@ -101,9 +102,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - brotli: {}
-        gzip: {}
+      response:
+        compressors:
+        - brotli: {}
+          gzip: {}
 ---
 _err: in body should be
 apiVersion: networking.istio.io/v1alpha1
@@ -113,9 +115,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - gzip:
-          compressionLevel: 0
+      response:
+        compressors:
+        - gzip:
+            compressionLevel: 0
 ---
 _err: in body should be
 apiVersion: networking.istio.io/v1alpha1
@@ -125,9 +128,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - gzip:
-          compressionLevel: 10
+      response:
+        compressors:
+        - gzip:
+            compressionLevel: 10
 ---
 _err: in body should be
 apiVersion: networking.istio.io/v1alpha1
@@ -137,9 +141,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - gzip:
-          windowBits: 8
+      response:
+        compressors:
+        - gzip:
+            windowBits: 8
 ---
 _err: in body should be
 apiVersion: networking.istio.io/v1alpha1
@@ -149,9 +154,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - gzip:
-          windowBits: 16
+      response:
+        compressors:
+        - gzip:
+            windowBits: 16
 ---
 _err: in body should be
 apiVersion: networking.istio.io/v1alpha1
@@ -161,9 +167,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - gzip:
-          memoryLevel: 0
+      response:
+        compressors:
+        - gzip:
+            memoryLevel: 0
 ---
 _err: in body should be
 apiVersion: networking.istio.io/v1alpha1
@@ -173,9 +180,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - gzip:
-          memoryLevel: 10
+      response:
+        compressors:
+        - gzip:
+            memoryLevel: 10
 ---
 _err: in body should be
 apiVersion: networking.istio.io/v1alpha1
@@ -185,9 +193,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - gzip:
-          chunkSize: 4095
+      response:
+        compressors:
+        - gzip:
+            chunkSize: 4095
 ---
 _err: in body should be
 apiVersion: networking.istio.io/v1alpha1
@@ -197,9 +206,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - gzip:
-          chunkSize: 65537
+      response:
+        compressors:
+        - gzip:
+            chunkSize: 65537
 ---
 _err: in body should be
 apiVersion: networking.istio.io/v1alpha1
@@ -209,9 +219,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - brotli:
-          quality: -1
+      response:
+        compressors:
+        - brotli:
+            quality: -1
 ---
 _err: in body should be
 apiVersion: networking.istio.io/v1alpha1
@@ -221,9 +232,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - brotli:
-          quality: 12
+      response:
+        compressors:
+        - brotli:
+            quality: 12
 ---
 _err: in body should be
 apiVersion: networking.istio.io/v1alpha1
@@ -233,9 +245,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - brotli:
-          windowBits: 9
+      response:
+        compressors:
+        - brotli:
+            windowBits: 9
 ---
 _err: in body should be
 apiVersion: networking.istio.io/v1alpha1
@@ -245,9 +258,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - brotli:
-          windowBits: 25
+      response:
+        compressors:
+        - brotli:
+            windowBits: 25
 ---
 _err: in body should be
 apiVersion: networking.istio.io/v1alpha1
@@ -257,9 +271,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - brotli:
-          inputBlockBits: 15
+      response:
+        compressors:
+        - brotli:
+            inputBlockBits: 15
 ---
 _err: in body should be
 apiVersion: networking.istio.io/v1alpha1
@@ -269,9 +284,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - brotli:
-          inputBlockBits: 25
+      response:
+        compressors:
+        - brotli:
+            inputBlockBits: 25
 ---
 _err: in body should be
 apiVersion: networking.istio.io/v1alpha1
@@ -281,9 +297,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - brotli:
-          chunkSize: 4095
+      response:
+        compressors:
+        - brotli:
+            chunkSize: 4095
 ---
 _err: in body should be
 apiVersion: networking.istio.io/v1alpha1
@@ -293,9 +310,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - brotli:
-          chunkSize: 65537
+      response:
+        compressors:
+        - brotli:
+            chunkSize: 65537
 ---
 _err: in body should be
 apiVersion: networking.istio.io/v1alpha1
@@ -305,9 +323,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - zstd:
-          compressionLevel: 0
+      response:
+        compressors:
+        - zstd:
+            compressionLevel: 0
 ---
 _err: in body should be
 apiVersion: networking.istio.io/v1alpha1
@@ -317,9 +336,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - zstd:
-          compressionLevel: 23
+      response:
+        compressors:
+        - zstd:
+            compressionLevel: 23
 ---
 _err: in body should be
 apiVersion: networking.istio.io/v1alpha1
@@ -329,9 +349,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - zstd:
-          chunkSize: 4095
+      response:
+        compressors:
+        - zstd:
+            chunkSize: 4095
 ---
 _err: in body should be
 apiVersion: networking.istio.io/v1alpha1
@@ -341,9 +362,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - zstd:
-          chunkSize: 65537
+      response:
+        compressors:
+        - zstd:
+            chunkSize: 65537
 ---
 _err: minContentLength in body should be
 apiVersion: networking.istio.io/v1alpha1
@@ -353,9 +375,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - gzip: {}
-        minContentLength: -1
+      response:
+        compressors:
+        - gzip: {}
+          minContentLength: -1
 ---
 _err: minContentLength in body should be
 apiVersion: networking.istio.io/v1alpha1
@@ -365,9 +388,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - gzip: {}
-        minContentLength: 4294967296
+      response:
+        compressors:
+        - gzip: {}
+          minContentLength: 4294967296
 ---
 _err: unique port numbers
 apiVersion: networking.istio.io/v1alpha1
@@ -382,8 +406,9 @@ spec:
       number: 80
     http:
       compression:
-        compressors:
-        - gzip: {}
+        response:
+          compressors:
+          - gzip: {}
 ---
 _err: compression algorithms must be unique
 apiVersion: networking.istio.io/v1alpha1
@@ -393,9 +418,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - gzip: {}
-      - gzip: {}
+      response:
+        compressors:
+        - gzip: {}
+        - gzip: {}
 ---
 _err: compression algorithms must be unique
 apiVersion: networking.istio.io/v1alpha1
@@ -408,9 +434,10 @@ spec:
       number: 8080
     http:
       compression:
-        compressors:
-        - gzip: {}
-        - gzip: {}
+        response:
+          compressors:
+          - gzip: {}
+          - gzip: {}
 ---
 _err: compression algorithms must be unique
 apiVersion: networking.istio.io/v1alpha1
@@ -420,9 +447,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - brotli: {}
-      - brotli: {}
+      response:
+        compressors:
+        - brotli: {}
+        - brotli: {}
 ---
 _err: compression algorithms must be unique
 apiVersion: networking.istio.io/v1alpha1
@@ -435,9 +463,10 @@ spec:
       number: 8080
     http:
       compression:
-        compressors:
-        - brotli: {}
-        - brotli: {}
+        response:
+          compressors:
+          - brotli: {}
+          - brotli: {}
 ---
 _err: compression algorithms must be unique
 apiVersion: networking.istio.io/v1alpha1
@@ -447,9 +476,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - zstd: {}
-      - zstd: {}
+      response:
+        compressors:
+        - zstd: {}
+        - zstd: {}
 ---
 _err: compression algorithms must be unique
 apiVersion: networking.istio.io/v1alpha1
@@ -462,16 +492,7 @@ spec:
       number: 8080
     http:
       compression:
-        compressors:
-        - zstd: {}
-        - zstd: {}
----
-_err: 'reason: Required value'
-apiVersion: networking.istio.io/v1alpha1
-kind: InboundTrafficPolicy
-metadata:
-  name: missing-diagnostic-reason
-spec: {}
-status:
-  diagnostics:
-  - message: A diagnostic requires a reason
+        response:
+          compressors:
+          - zstd: {}
+          - zstd: {}

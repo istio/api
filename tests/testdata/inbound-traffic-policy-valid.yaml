@@ -74,7 +74,8 @@ metadata:
 spec:
   http:
     compression:
-      compressors: []
+      response:
+        compressors: []
 ---
 apiVersion: networking.istio.io/v1alpha1
 kind: InboundTrafficPolicy
@@ -83,16 +84,17 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - brotli:
-          quality: 0
-        contentType:
-        - application/json
-        minContentLength: 0
-      - gzip: {}
-      - zstd: {}
-      disableOnEtag: false
-      removeAcceptEncodingHeader: false
+      response:
+        compressors:
+        - brotli:
+            quality: 0
+          contentType:
+          - application/json
+          minContentLength: 0
+        - gzip: {}
+        - zstd: {}
+        disableOnEtag: false
+        removeAcceptEncodingHeader: false
 ---
 apiVersion: networking.istio.io/v1alpha1
 kind: InboundTrafficPolicy
@@ -101,8 +103,9 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - gzip: {}
+      response:
+        compressors:
+        - gzip: {}
   portLevelSettings:
   - port:
       number: 1
@@ -118,8 +121,9 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - gzip: {}
+      response:
+        compressors:
+        - gzip: {}
 ---
 apiVersion: networking.istio.io/v1alpha1
 kind: InboundTrafficPolicy
@@ -128,9 +132,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - gzip:
-          compressionLevel: 1
+      response:
+        compressors:
+        - gzip:
+            compressionLevel: 1
 ---
 apiVersion: networking.istio.io/v1alpha1
 kind: InboundTrafficPolicy
@@ -139,9 +144,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - gzip:
-          compressionLevel: 9
+      response:
+        compressors:
+        - gzip:
+            compressionLevel: 9
 ---
 apiVersion: networking.istio.io/v1alpha1
 kind: InboundTrafficPolicy
@@ -150,9 +156,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - gzip:
-          windowBits: 9
+      response:
+        compressors:
+        - gzip:
+            windowBits: 9
 ---
 apiVersion: networking.istio.io/v1alpha1
 kind: InboundTrafficPolicy
@@ -161,9 +168,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - gzip:
-          windowBits: 15
+      response:
+        compressors:
+        - gzip:
+            windowBits: 15
 ---
 apiVersion: networking.istio.io/v1alpha1
 kind: InboundTrafficPolicy
@@ -172,9 +180,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - gzip:
-          memoryLevel: 1
+      response:
+        compressors:
+        - gzip:
+            memoryLevel: 1
 ---
 apiVersion: networking.istio.io/v1alpha1
 kind: InboundTrafficPolicy
@@ -183,9 +192,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - gzip:
-          memoryLevel: 9
+      response:
+        compressors:
+        - gzip:
+            memoryLevel: 9
 ---
 apiVersion: networking.istio.io/v1alpha1
 kind: InboundTrafficPolicy
@@ -194,9 +204,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - gzip:
-          chunkSize: 4096
+      response:
+        compressors:
+        - gzip:
+            chunkSize: 4096
 ---
 apiVersion: networking.istio.io/v1alpha1
 kind: InboundTrafficPolicy
@@ -205,9 +216,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - gzip:
-          chunkSize: 65536
+      response:
+        compressors:
+        - gzip:
+            chunkSize: 65536
 ---
 apiVersion: networking.istio.io/v1alpha1
 kind: InboundTrafficPolicy
@@ -216,8 +228,9 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - brotli: {}
+      response:
+        compressors:
+        - brotli: {}
 ---
 apiVersion: networking.istio.io/v1alpha1
 kind: InboundTrafficPolicy
@@ -226,9 +239,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - brotli:
-          quality: 0
+      response:
+        compressors:
+        - brotli:
+            quality: 0
 ---
 apiVersion: networking.istio.io/v1alpha1
 kind: InboundTrafficPolicy
@@ -237,9 +251,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - brotli:
-          quality: 11
+      response:
+        compressors:
+        - brotli:
+            quality: 11
 ---
 apiVersion: networking.istio.io/v1alpha1
 kind: InboundTrafficPolicy
@@ -248,9 +263,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - brotli:
-          windowBits: 10
+      response:
+        compressors:
+        - brotli:
+            windowBits: 10
 ---
 apiVersion: networking.istio.io/v1alpha1
 kind: InboundTrafficPolicy
@@ -259,9 +275,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - brotli:
-          windowBits: 24
+      response:
+        compressors:
+        - brotli:
+            windowBits: 24
 ---
 apiVersion: networking.istio.io/v1alpha1
 kind: InboundTrafficPolicy
@@ -270,9 +287,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - brotli:
-          inputBlockBits: 16
+      response:
+        compressors:
+        - brotli:
+            inputBlockBits: 16
 ---
 apiVersion: networking.istio.io/v1alpha1
 kind: InboundTrafficPolicy
@@ -281,9 +299,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - brotli:
-          inputBlockBits: 24
+      response:
+        compressors:
+        - brotli:
+            inputBlockBits: 24
 ---
 apiVersion: networking.istio.io/v1alpha1
 kind: InboundTrafficPolicy
@@ -292,9 +311,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - brotli:
-          chunkSize: 4096
+      response:
+        compressors:
+        - brotli:
+            chunkSize: 4096
 ---
 apiVersion: networking.istio.io/v1alpha1
 kind: InboundTrafficPolicy
@@ -303,9 +323,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - brotli:
-          chunkSize: 65536
+      response:
+        compressors:
+        - brotli:
+            chunkSize: 65536
 ---
 apiVersion: networking.istio.io/v1alpha1
 kind: InboundTrafficPolicy
@@ -314,8 +335,9 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - zstd: {}
+      response:
+        compressors:
+        - zstd: {}
 ---
 apiVersion: networking.istio.io/v1alpha1
 kind: InboundTrafficPolicy
@@ -324,9 +346,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - zstd:
-          compressionLevel: 1
+      response:
+        compressors:
+        - zstd:
+            compressionLevel: 1
 ---
 apiVersion: networking.istio.io/v1alpha1
 kind: InboundTrafficPolicy
@@ -335,9 +358,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - zstd:
-          compressionLevel: 22
+      response:
+        compressors:
+        - zstd:
+            compressionLevel: 22
 ---
 apiVersion: networking.istio.io/v1alpha1
 kind: InboundTrafficPolicy
@@ -346,9 +370,10 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - zstd:
-          chunkSize: 4096
+      response:
+        compressors:
+        - zstd:
+            chunkSize: 4096
 ---
 apiVersion: networking.istio.io/v1alpha1
 kind: InboundTrafficPolicy
@@ -357,42 +382,7 @@ metadata:
 spec:
   http:
     compression:
-      compressors:
-      - zstd:
-          chunkSize: 65536
----
-apiVersion: networking.istio.io/v1alpha1
-kind: InboundTrafficPolicy
-metadata:
-  name: summary-status
-spec: {}
-status:
-  conditions:
-  - observedGeneration: 2
-    status: "True"
-    type: Selected
-  workloads:
-    total: 100000
-    selected: 99998
-    overridden: 2
-  services:
-    total: 2
-    selected: 1
-    invalid: 1
-  gateways:
-    total: 1
-    selected: 1
-  diagnostics:
-  - reason: UnsupportedTarget
-    message: Waypoint Gateway attachment is unsupported
----
-apiVersion: networking.istio.io/v1alpha1
-kind: InboundTrafficPolicy
-metadata:
-  name: zero-match-status
-spec:
-  selector:
-    matchLabels:
-      app: absent
-status:
-  workloads: {}
+      response:
+        compressors:
+        - zstd:
+            chunkSize: 65536

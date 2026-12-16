@@ -10021,131 +10021,136 @@ spec:
                   compression:
                     description: HTTP response compression.
                     properties:
-                      compressors:
-                        description: Compressors use native Envoy negotiation.
-                        items:
-                          oneOf:
-                          - not:
-                              anyOf:
+                      response:
+                        description: Response compression.
+                        properties:
+                          compressors:
+                            description: Compressors use native Envoy negotiation.
+                            items:
+                              oneOf:
+                              - not:
+                                  anyOf:
+                                  - required:
+                                    - gzip
+                                  - required:
+                                    - brotli
+                                  - required:
+                                    - zstd
                               - required:
                                 - gzip
                               - required:
                                 - brotli
                               - required:
                                 - zstd
-                          - required:
-                            - gzip
-                          - required:
-                            - brotli
-                          - required:
-                            - zstd
-                          properties:
-                            brotli:
-                              description: Brotli compression.
                               properties:
-                                chunkSize:
-                                  description: Output buffer size in bytes.
-                                  maximum: 65536
-                                  minimum: 4096
-                                  nullable: true
-                                  type: integer
-                                inputBlockBits:
-                                  description: Input block size in bits.
-                                  maximum: 24
-                                  minimum: 16
-                                  nullable: true
-                                  type: integer
-                                quality:
-                                  description: Quality level.
-                                  maximum: 11
+                                brotli:
+                                  description: Brotli compression.
+                                  properties:
+                                    chunkSize:
+                                      description: Output buffer size in bytes.
+                                      maximum: 65536
+                                      minimum: 4096
+                                      nullable: true
+                                      type: integer
+                                    inputBlockBits:
+                                      description: Input block size in bits.
+                                      maximum: 24
+                                      minimum: 16
+                                      nullable: true
+                                      type: integer
+                                    quality:
+                                      description: Quality level.
+                                      maximum: 11
+                                      minimum: 0
+                                      nullable: true
+                                      type: integer
+                                    windowBits:
+                                      description: Sliding window size in bits.
+                                      maximum: 24
+                                      minimum: 10
+                                      nullable: true
+                                      type: integer
+                                  type: object
+                                contentType:
+                                  description: Eligible Content-Type values.
+                                  items:
+                                    type: string
+                                  type: array
+                                gzip:
+                                  description: Gzip compression.
+                                  properties:
+                                    chunkSize:
+                                      description: Output buffer size in bytes.
+                                      maximum: 65536
+                                      minimum: 4096
+                                      nullable: true
+                                      type: integer
+                                    compressionLevel:
+                                      description: Compression level.
+                                      maximum: 9
+                                      minimum: 1
+                                      nullable: true
+                                      type: integer
+                                    memoryLevel:
+                                      description: Zlib memory level.
+                                      maximum: 9
+                                      minimum: 1
+                                      nullable: true
+                                      type: integer
+                                    windowBits:
+                                      description: Zlib window size in bits.
+                                      maximum: 15
+                                      minimum: 9
+                                      nullable: true
+                                      type: integer
+                                  type: object
+                                minContentLength:
+                                  description: Minimum Content-Length header value,
+                                    in bytes, for compression.
+                                  maximum: 4294967295
                                   minimum: 0
                                   nullable: true
                                   type: integer
-                                windowBits:
-                                  description: Sliding window size in bits.
-                                  maximum: 24
-                                  minimum: 10
-                                  nullable: true
-                                  type: integer
+                                zstd:
+                                  description: Zstandard compression.
+                                  properties:
+                                    chunkSize:
+                                      description: Output buffer size in bytes.
+                                      maximum: 65536
+                                      minimum: 4096
+                                      nullable: true
+                                      type: integer
+                                    compressionLevel:
+                                      description: Compression level.
+                                      maximum: 22
+                                      minimum: 1
+                                      nullable: true
+                                      type: integer
+                                  type: object
                               type: object
-                            contentType:
-                              description: Eligible Content-Type values.
-                              items:
-                                type: string
-                              type: array
-                            gzip:
-                              description: Gzip compression.
-                              properties:
-                                chunkSize:
-                                  description: Output buffer size in bytes.
-                                  maximum: 65536
-                                  minimum: 4096
-                                  nullable: true
-                                  type: integer
-                                compressionLevel:
-                                  description: Compression level.
-                                  maximum: 9
-                                  minimum: 1
-                                  nullable: true
-                                  type: integer
-                                memoryLevel:
-                                  description: Zlib memory level.
-                                  maximum: 9
-                                  minimum: 1
-                                  nullable: true
-                                  type: integer
-                                windowBits:
-                                  description: Zlib window size in bits.
-                                  maximum: 15
-                                  minimum: 9
-                                  nullable: true
-                                  type: integer
-                              type: object
-                            minContentLength:
-                              description: Minimum Content-Length header value, in
-                                bytes, for compression.
-                              maximum: 4294967295
-                              minimum: 0
-                              nullable: true
-                              type: integer
-                            zstd:
-                              description: Zstandard compression.
-                              properties:
-                                chunkSize:
-                                  description: Output buffer size in bytes.
-                                  maximum: 65536
-                                  minimum: 4096
-                                  nullable: true
-                                  type: integer
-                                compressionLevel:
-                                  description: Compression level.
-                                  maximum: 22
-                                  minimum: 1
-                                  nullable: true
-                                  type: integer
-                              type: object
-                          type: object
-                          x-kubernetes-validations:
-                          - message: exactly one of gzip, brotli or zstd must be set
-                            rule: '(has(self.gzip) ? 1 : 0) + (has(self.brotli) ?
-                              1 : 0) + (has(self.zstd) ? 1 : 0) == 1'
-                        maxItems: 3
-                        type: array
-                        x-kubernetes-validations:
-                        - message: compression algorithms must be unique
-                          rule: |-
-                            self.filter(c, has(c.gzip)).size() <= 1 && self.filter(c, has(c.brotli)).size() <= 1 &&
-                            self.filter(c, has(c.zstd)).size() <= 1
-                      disableOnEtag:
-                        description: Skip compression for responses containing an
-                          ETag header, including weak ETags.
-                        nullable: true
-                        type: boolean
-                      removeAcceptEncodingHeader:
-                        description: Remove Accept-Encoding before forwarding to the
-                          application so Istio owns compression.
-                        nullable: true
-                        type: boolean
+                              x-kubernetes-validations:
+                              - message: exactly one of gzip, brotli or zstd must
+                                  be set
+                                rule: '(has(self.gzip) ? 1 : 0) + (has(self.brotli)
+                                  ? 1 : 0) + (has(self.zstd) ? 1 : 0) == 1'
+                            maxItems: 3
+                            type: array
+                            x-kubernetes-validations:
+                            - message: compression algorithms must be unique
+                              rule: |-
+                                self.filter(c, has(c.gzip)).size() <= 1 && self.filter(c, has(c.brotli)).size() <= 1 &&
+                                self.filter(c, has(c.zstd)).size() <= 1
+                          disableOnEtag:
+                            description: Skip compression for responses containing
+                              an ETag header, including weak ETags.
+                            nullable: true
+                            type: boolean
+                          removeAcceptEncodingHeader:
+                            description: Remove Accept-Encoding before forwarding
+                              to the application so Istio owns compression.
+                            nullable: true
+                            type: boolean
+                        type: object
                     type: object
                 type: object
               portLevelSettings:
@@ -10159,132 +10164,136 @@ spec:
                         compression:
                           description: HTTP response compression.
                           properties:
-                            compressors:
-                              description: Compressors use native Envoy negotiation.
-                              items:
-                                oneOf:
-                                - not:
-                                    anyOf:
+                            response:
+                              description: Response compression.
+                              properties:
+                                compressors:
+                                  description: Compressors use native Envoy negotiation.
+                                  items:
+                                    oneOf:
+                                    - not:
+                                        anyOf:
+                                        - required:
+                                          - gzip
+                                        - required:
+                                          - brotli
+                                        - required:
+                                          - zstd
                                     - required:
                                       - gzip
                                     - required:
                                       - brotli
                                     - required:
                                       - zstd
-                                - required:
-                                  - gzip
-                                - required:
-                                  - brotli
-                                - required:
-                                  - zstd
-                                properties:
-                                  brotli:
-                                    description: Brotli compression.
                                     properties:
-                                      chunkSize:
-                                        description: Output buffer size in bytes.
-                                        maximum: 65536
-                                        minimum: 4096
-                                        nullable: true
-                                        type: integer
-                                      inputBlockBits:
-                                        description: Input block size in bits.
-                                        maximum: 24
-                                        minimum: 16
-                                        nullable: true
-                                        type: integer
-                                      quality:
-                                        description: Quality level.
-                                        maximum: 11
+                                      brotli:
+                                        description: Brotli compression.
+                                        properties:
+                                          chunkSize:
+                                            description: Output buffer size in bytes.
+                                            maximum: 65536
+                                            minimum: 4096
+                                            nullable: true
+                                            type: integer
+                                          inputBlockBits:
+                                            description: Input block size in bits.
+                                            maximum: 24
+                                            minimum: 16
+                                            nullable: true
+                                            type: integer
+                                          quality:
+                                            description: Quality level.
+                                            maximum: 11
+                                            minimum: 0
+                                            nullable: true
+                                            type: integer
+                                          windowBits:
+                                            description: Sliding window size in bits.
+                                            maximum: 24
+                                            minimum: 10
+                                            nullable: true
+                                            type: integer
+                                        type: object
+                                      contentType:
+                                        description: Eligible Content-Type values.
+                                        items:
+                                          type: string
+                                        type: array
+                                      gzip:
+                                        description: Gzip compression.
+                                        properties:
+                                          chunkSize:
+                                            description: Output buffer size in bytes.
+                                            maximum: 65536
+                                            minimum: 4096
+                                            nullable: true
+                                            type: integer
+                                          compressionLevel:
+                                            description: Compression level.
+                                            maximum: 9
+                                            minimum: 1
+                                            nullable: true
+                                            type: integer
+                                          memoryLevel:
+                                            description: Zlib memory level.
+                                            maximum: 9
+                                            minimum: 1
+                                            nullable: true
+                                            type: integer
+                                          windowBits:
+                                            description: Zlib window size in bits.
+                                            maximum: 15
+                                            minimum: 9
+                                            nullable: true
+                                            type: integer
+                                        type: object
+                                      minContentLength:
+                                        description: Minimum Content-Length header
+                                          value, in bytes, for compression.
+                                        maximum: 4294967295
                                         minimum: 0
                                         nullable: true
                                         type: integer
-                                      windowBits:
-                                        description: Sliding window size in bits.
-                                        maximum: 24
-                                        minimum: 10
-                                        nullable: true
-                                        type: integer
+                                      zstd:
+                                        description: Zstandard compression.
+                                        properties:
+                                          chunkSize:
+                                            description: Output buffer size in bytes.
+                                            maximum: 65536
+                                            minimum: 4096
+                                            nullable: true
+                                            type: integer
+                                          compressionLevel:
+                                            description: Compression level.
+                                            maximum: 22
+                                            minimum: 1
+                                            nullable: true
+                                            type: integer
+                                        type: object
                                     type: object
-                                  contentType:
-                                    description: Eligible Content-Type values.
-                                    items:
-                                      type: string
-                                    type: array
-                                  gzip:
-                                    description: Gzip compression.
-                                    properties:
-                                      chunkSize:
-                                        description: Output buffer size in bytes.
-                                        maximum: 65536
-                                        minimum: 4096
-                                        nullable: true
-                                        type: integer
-                                      compressionLevel:
-                                        description: Compression level.
-                                        maximum: 9
-                                        minimum: 1
-                                        nullable: true
-                                        type: integer
-                                      memoryLevel:
-                                        description: Zlib memory level.
-                                        maximum: 9
-                                        minimum: 1
-                                        nullable: true
-                                        type: integer
-                                      windowBits:
-                                        description: Zlib window size in bits.
-                                        maximum: 15
-                                        minimum: 9
-                                        nullable: true
-                                        type: integer
-                                    type: object
-                                  minContentLength:
-                                    description: Minimum Content-Length header value,
-                                      in bytes, for compression.
-                                    maximum: 4294967295
-                                    minimum: 0
-                                    nullable: true
-                                    type: integer
-                                  zstd:
-                                    description: Zstandard compression.
-                                    properties:
-                                      chunkSize:
-                                        description: Output buffer size in bytes.
-                                        maximum: 65536
-                                        minimum: 4096
-                                        nullable: true
-                                        type: integer
-                                      compressionLevel:
-                                        description: Compression level.
-                                        maximum: 22
-                                        minimum: 1
-                                        nullable: true
-                                        type: integer
-                                    type: object
-                                type: object
-                                x-kubernetes-validations:
-                                - message: exactly one of gzip, brotli or zstd must
-                                    be set
-                                  rule: '(has(self.gzip) ? 1 : 0) + (has(self.brotli)
-                                    ? 1 : 0) + (has(self.zstd) ? 1 : 0) == 1'
-                              maxItems: 3
-                              type: array
-                              x-kubernetes-validations:
-                              - message: compression algorithms must be unique
-                                rule: |-
-                                  self.filter(c, has(c.gzip)).size() <= 1 && self.filter(c, has(c.brotli)).size() <= 1 &&
-                                  self.filter(c, has(c.zstd)).size() <= 1
-                            disableOnEtag:
-                              description: Skip compression for responses containing
-                                an ETag header, including weak ETags.
-                              nullable: true
-                              type: boolean
-                            removeAcceptEncodingHeader:
-                              description: Remove Accept-Encoding before forwarding
-                                to the application so Istio owns compression.
-                              nullable: true
-                              type: boolean
+                                    x-kubernetes-validations:
+                                    - message: exactly one of gzip, brotli or zstd
+                                        must be set
+                                      rule: '(has(self.gzip) ? 1 : 0) + (has(self.brotli)
+                                        ? 1 : 0) + (has(self.zstd) ? 1 : 0) == 1'
+                                  maxItems: 3
+                                  type: array
+                                  x-kubernetes-validations:
+                                  - message: compression algorithms must be unique
+                                    rule: |-
+                                      self.filter(c, has(c.gzip)).size() <= 1 && self.filter(c, has(c.brotli)).size() <= 1 &&
+                                      self.filter(c, has(c.zstd)).size() <= 1
+                                disableOnEtag:
+                                  description: Skip compression for responses containing
+                                    an ETag header, including weak ETags.
+                                  nullable: true
+                                  type: boolean
+                                removeAcceptEncodingHeader:
+                                  description: Remove Accept-Encoding before forwarding
+                                    to the application so Istio owns compression.
+                                  nullable: true
+                                  type: boolean
+                              type: object
                           type: object
                       type: object
                     port:
@@ -10372,13 +10381,9 @@ spec:
             - message: only one of targetRefs or selector can be set
               rule: '!(has(self.selector) && has(self.targetRefs))'
           status:
-            description: Aggregate desired-policy selection, not evidence of Envoy
-              acknowledgment or compressed traffic.
             properties:
               conditions:
-                description: Aggregate conditions distinguish selection, partial/full
-                  shadowing, missing targets, unsupported attachments, and no applicable
-                  HTTP listener.
+                description: Current service state of the resource.
                 items:
                   properties:
                     lastProbeTime:
@@ -10411,126 +10416,43 @@ spec:
                       description: Type is the type of the condition.
                       type: string
                   type: object
-                maxItems: 8
                 type: array
-              diagnostics:
-                description: Bounded aggregate explanations for unsupported or inapplicable
-                  configuration, including port overrides matching no target port.
+              observedGeneration:
+                anyOf:
+                - type: integer
+                - type: string
+                x-kubernetes-int-or-string: true
+              validationMessages:
+                description: Includes any errors or warnings detected by Istio's analyzers.
                 items:
                   properties:
-                    message:
-                      description: Human-readable aggregate explanation.
-                      maxLength: 1024
-                      minLength: 1
+                    documentationUrl:
+                      description: A url pointing to the Istio documentation for this
+                        specific error type.
                       type: string
-                    reason:
-                      description: Machine-readable reason, such as TargetNotFound,
-                        UnsupportedTarget, NoApplicableHTTPListener, or PortNotFound.
-                      maxLength: 63
-                      minLength: 1
+                    level:
+                      description: |-
+                        Represents how severe a message is.
+
+                        Valid Options: UNKNOWN, ERROR, WARNING, INFO
+                      enum:
+                      - UNKNOWN
+                      - ERROR
+                      - WARNING
+                      - INFO
                       type: string
-                  required:
-                  - reason
-                  - message
+                    type:
+                      properties:
+                        code:
+                          description: A 7 character code matching `^IST[0-9]{4}$`
+                            intended to uniquely identify the message type.
+                          type: string
+                        name:
+                          description: A human-readable name for the message type.
+                          type: string
+                      type: object
                   type: object
-                maxItems: 16
                 type: array
-              gateways:
-                description: Outcomes for explicitly referenced Kubernetes ingress
-                  Gateways.
-                properties:
-                  invalid:
-                    description: Missing, unsupported, or inapplicable candidates.
-                    maximum: 4294967295
-                    minimum: 0
-                    type: integer
-                  overridden:
-                    description: Candidates for which another InboundTrafficPolicy
-                      wins in full.
-                    maximum: 4294967295
-                    minimum: 0
-                    type: integer
-                  selected:
-                    description: Candidates selected for at least one applicable port.
-                    maximum: 4294967295
-                    minimum: 0
-                    type: integer
-                  total:
-                    description: Number of candidate workloads or resource references
-                      in this category.
-                    maximum: 4294967295
-                    minimum: 0
-                    type: integer
-                type: object
-                x-kubernetes-validations:
-                - message: selected, overridden and invalid counts must sum to total
-                  rule: '(has(self.selected) ? self.selected : 0) + (has(self.overridden)
-                    ? self.overridden : 0) + (has(self.invalid) ? self.invalid : 0)
-                    == (has(self.total) ? self.total : 0)'
-              services:
-                description: Outcomes for referenced Services and Service-scoped namespace/mesh
-                  defaults.
-                properties:
-                  invalid:
-                    description: Missing, unsupported, or inapplicable candidates.
-                    maximum: 4294967295
-                    minimum: 0
-                    type: integer
-                  overridden:
-                    description: Candidates for which another InboundTrafficPolicy
-                      wins in full.
-                    maximum: 4294967295
-                    minimum: 0
-                    type: integer
-                  selected:
-                    description: Candidates selected for at least one applicable port.
-                    maximum: 4294967295
-                    minimum: 0
-                    type: integer
-                  total:
-                    description: Number of candidate workloads or resource references
-                      in this category.
-                    maximum: 4294967295
-                    minimum: 0
-                    type: integer
-                type: object
-                x-kubernetes-validations:
-                - message: selected, overridden and invalid counts must sum to total
-                  rule: '(has(self.selected) ? self.selected : 0) + (has(self.overridden)
-                    ? self.overridden : 0) + (has(self.invalid) ? self.invalid : 0)
-                    == (has(self.total) ? self.total : 0)'
-              workloads:
-                description: Workload outcomes for sidecar/selector policies and namespace/mesh
-                  defaults applied directly to workloads.
-                properties:
-                  invalid:
-                    description: Missing, unsupported, or inapplicable candidates.
-                    maximum: 4294967295
-                    minimum: 0
-                    type: integer
-                  overridden:
-                    description: Candidates for which another InboundTrafficPolicy
-                      wins in full.
-                    maximum: 4294967295
-                    minimum: 0
-                    type: integer
-                  selected:
-                    description: Candidates selected for at least one applicable port.
-                    maximum: 4294967295
-                    minimum: 0
-                    type: integer
-                  total:
-                    description: Number of candidate workloads or resource references
-                      in this category.
-                    maximum: 4294967295
-                    minimum: 0
-                    type: integer
-                type: object
-                x-kubernetes-validations:
-                - message: selected, overridden and invalid counts must sum to total
-                  rule: '(has(self.selected) ? self.selected : 0) + (has(self.overridden)
-                    ? self.overridden : 0) + (has(self.invalid) ? self.invalid : 0)
-                    == (has(self.total) ? self.total : 0)'
             type: object
             x-kubernetes-preserve-unknown-fields: true
         required:

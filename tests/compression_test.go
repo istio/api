@@ -38,7 +38,7 @@ func TestCompressionListLimits(t *testing.T) {
 			for i := range compressors {
 				compressors[i] = map[string]any{[]string{"gzip", "brotli", "zstd"}[i%3]: map[string]any{}}
 			}
-			http := map[string]any{"compression": map[string]any{"compressors": compressors}}
+			http := map[string]any{"compression": map[string]any{"response": map[string]any{"compressors": compressors}}}
 			ports := make([]any, tt.ports)
 			for i := range ports {
 				ports[i] = map[string]any{"port": map[string]any{"number": int64(i + 1)}, "http": http}

@@ -56,17 +56,17 @@ syntax = "proto3";
 //     name: ingressgateway
 //   http:
 //     compression:
-//       compressors:
-//       - brotli:
-//           quality: 4
-//         minContentLength: 1024
-//       - gzip: {}
+//       response:
+//         compressors:
+//         - brotli:
+//             quality: 4
+//           minContentLength: 1024
+//         - gzip: {}
 // ```
 package istio.networking.v1alpha1;
 
 import "google/api/field_behavior.proto";
 import "google/protobuf/wrappers.proto";
-import "meta/v1alpha1/status.proto";
 import "type/v1beta1/selector.proto";
 
 option go_package = "istio.io/api/networking/v1alpha1";
@@ -77,7 +77,7 @@ option go_package = "istio.io/api/networking/v1alpha1";
 // +cue-gen:InboundTrafficPolicy:storageVersion
 // +cue-gen:InboundTrafficPolicy:annotations:helm.sh/resource-policy=keep
 // +cue-gen:InboundTrafficPolicy:labels:app=istio-pilot,chart=istio,heritage=Tiller,release=istio
-// +cue-gen:InboundTrafficPolicy:subresource:status=istio.networking.v1alpha1.InboundTrafficPolicyStatus
+// +cue-gen:InboundTrafficPolicy:subresource:status
 // +cue-gen:InboundTrafficPolicy:spec:required
 // +cue-gen:InboundTrafficPolicy:scope:Namespaced
 // +cue-gen:InboundTrafficPolicy:releaseChannel:extended
@@ -86,7 +86,6 @@ option go_package = "istio.io/api/networking/v1alpha1";
 //
 // <!-- go code generation tags
 // +kubetype-gen
-// istiostatus-override: InboundTrafficPolicyStatus: istio.io/api/networking/v1alpha1
 // +kubetype-gen:groupVersion=networking.istio.io/v1alpha1
 // +genclient
 // +k8s:deepcopy-gen=true
@@ -112,8 +111,6 @@ message InboundTrafficPolicy {
   // HTTP settings for all ports unless replaced by a port-level entry.
   HTTPSettings http = 3;
 
-  reserved 4;
-
   // Port-specific settings replace the top-level settings in full. Unset fields
   // use built-in defaults, not the top-level settings. A port entry without HTTP
   // compression disables compression for that port.
@@ -138,34 +135,39 @@ message PortTrafficPolicy {
 
   // HTTP settings for this port. Unset fields use built-in defaults.
   HTTPSettings http = 2;
-  reserved 3;
 }
 
-// HTTP response compression settings. Responses already carrying Content-Encoding
-// are not compressed again. Vary: Accept-Encoding is added to compressible responses.
-// Responses without a matching Accept-Encoding or eligible type, or with a declared
-// Content-Length below the minimum, are served unchanged. Compression can expose
-// secrets through response sizes when secret data and attacker-controlled input
-// occur in the same response.
+// Inbound HTTP compression settings.
 message CompressionSettings {
-  // Compressors use native Envoy negotiation. Client Accept-Encoding q-values
-  // govern selection. Equal-q explicit encodings follow client-header order;
-  // wildcard preference follows list order. At most one compressor applies.
-  // Content types participate in negotiation, but a selected codec failing its
-  // minimum-size check does not guarantee fallback to another codec. Missing
-  // Content-Length retains native streaming behavior without buffering the body.
-  // Each algorithm may appear once. An empty list disables compression.
-  // +kubebuilder:validation:MaxItems=3
-  // +kubebuilder:validation:XValidation:message="compression algorithms must be unique",rule="self.filter(c, has(c.gzip)).size() <= 1 && self.filter(c, has(c.brotli)).size() <= 1 && self.filter(c, has(c.zstd)).size() <= 1"
-  repeated Compressor compressors = 1;
+  // Response compression. If absent or empty, compression is disabled.
+  Response response = 1;
 
-  // Skip compression for responses containing an ETag header, including weak ETags.
-  // Defaults to false.
-  google.protobuf.BoolValue disable_on_etag = 2;
+  // HTTP response compression settings. Responses already carrying Content-Encoding
+  // are not compressed again. Vary: Accept-Encoding is added to compressible responses.
+  // Responses without a matching Accept-Encoding or eligible type, or with a declared
+  // Content-Length below the minimum, are served unchanged. Compression can expose
+  // secrets through response sizes when secret data and attacker-controlled input
+  // occur in the same response.
+  message Response {
+    // Compressors use native Envoy negotiation. Client Accept-Encoding q-values
+    // govern selection. Equal-q explicit encodings follow client-header order;
+    // wildcard preference follows list order. At most one compressor applies.
+    // Content types participate in negotiation, but a selected codec failing its
+    // minimum-size check does not guarantee fallback to another codec. Missing
+    // Content-Length retains native streaming behavior without buffering the body.
+    // Each algorithm may appear once. An empty list disables compression.
+    // +kubebuilder:validation:MaxItems=3
+    // +kubebuilder:validation:XValidation:message="compression algorithms must be unique",rule="self.filter(c, has(c.gzip)).size() <= 1 && self.filter(c, has(c.brotli)).size() <= 1 && self.filter(c, has(c.zstd)).size() <= 1"
+    repeated Compressor compressors = 1;
 
-  // Remove Accept-Encoding before forwarding to the application so Istio owns
-  // compression. Defaults to true.
-  google.protobuf.BoolValue remove_accept_encoding_header = 3;
+    // Skip compression for responses containing an ETag header, including weak ETags.
+    // Defaults to false.
+    google.protobuf.BoolValue disable_on_etag = 2;
+
+    // Remove Accept-Encoding before forwarding to the application so Istio owns
+    // compression. Defaults to true.
+    google.protobuf.BoolValue remove_accept_encoding_header = 3;
+  }
 }
 
 // A response compressor with its own eligibility settings.
@@ -248,73 +250,4 @@ message ZstdCompressor {
   // +kubebuilder:validation:Minimum=4096
   // +kubebuilder:validation:Maximum=65536
   google.protobuf.UInt32Value chunk_size = 2;
-}
-
-// Aggregate desired-policy selection, not evidence of Envoy acknowledgment or
-// compressed traffic. There is no per-workload or per-resource targets list.
-// Existing Service/Gateway references remain valid at zero replicas, subject to
-// waypoint enrollment. Selectors matching no workloads report zero counts.
-message InboundTrafficPolicyStatus {
-  // Aggregate conditions distinguish selection, partial/full shadowing, missing
-  // targets, unsupported attachments, and no applicable HTTP listener. Ordinary
-  // TCP ports on a mixed-protocol target are not errors. Conditions and diagnostics
-  // may describe partial success while other applicable targets/ports still work.
-  // +kubebuilder:validation:MaxItems=8
-  repeated istio.meta.v1alpha1.IstioCondition conditions = 1;
-
-  // Workload outcomes for sidecar/selector policies and namespace/mesh defaults
-  // applied directly to workloads. Waypoint Service outcomes are counted separately.
-  InboundTrafficPolicySelectionCounts workloads = 2;
-
-  // Outcomes for referenced Services and Service-scoped namespace/mesh defaults.
-  InboundTrafficPolicySelectionCounts services = 3;
-
-  // Outcomes for explicitly referenced Kubernetes ingress Gateways.
-  InboundTrafficPolicySelectionCounts gateways = 4;
-
-  // Bounded aggregate explanations for unsupported or inapplicable configuration,
-  // including port overrides matching no target port. Normal precedence overrides
-  // are reported through the overridden counts, without individual diagnostics.
-  // +kubebuilder:validation:MaxItems=16
-  repeated InboundTrafficPolicyDiagnostic diagnostics = 5;
-}
-
-// Selection outcomes for one explicitly named category. Counts describe the
-// controller's desired configuration, independent of connected proxies or xDS ACKs.
-// Each counted item is selected, overridden, or invalid; counts are not combined
-// across workload, Service, and Gateway categories.
-// +kubebuilder:validation:XValidation:message="selected, overridden and invalid counts must sum to total",rule="default(self.selected, 0) + default(self.overridden, 0) + default(self.invalid, 0) == default(self.total, 0)"
-message InboundTrafficPolicySelectionCounts {
-  // Number of candidate workloads or resource references in this category.
-  // +kubebuilder:validation:Minimum=0
-  // +kubebuilder:validation:Maximum=4294967295
-  uint32 total = 1;
-  // Candidates selected for at least one applicable port. Port-level diagnostics
-  // can still be present, so selected does not imply every setting applies.
-  // +kubebuilder:validation:Minimum=0
-  // +kubebuilder:validation:Maximum=4294967295
-  uint32 selected = 2;
-  // Candidates for which another InboundTrafficPolicy wins in full.
-  // +kubebuilder:validation:Minimum=0
-  // +kubebuilder:validation:Maximum=4294967295
-  uint32 overridden = 3;
-  // Missing, unsupported, or inapplicable candidates. A selector matching nothing
-  // has total zero, rather than one invalid resource reference.
-  // +kubebuilder:validation:Minimum=0
-  // +kubebuilder:validation:Maximum=4294967295
-  uint32 invalid = 4;
-}
-
-// One bounded policy-level diagnostic. Several targets may contribute to one
-// diagnostic; this message is not a per-target status entry.
-message InboundTrafficPolicyDiagnostic {
-  // Machine-readable reason, such as TargetNotFound,
-  // UnsupportedTarget, NoApplicableHTTPListener, or PortNotFound.
-  // +kubebuilder:validation:MinLength=1
-  // +kubebuilder:validation:MaxLength=63
-  string reason = 1 [(google.api.field_behavior) = REQUIRED];
-  // Human-readable aggregate explanation.
-  // +kubebuilder:validation:MinLength=1
-  // +kubebuilder:validation:MaxLength=1024
-  string message = 2 [(google.api.field_behavior) = REQUIRED];
 }

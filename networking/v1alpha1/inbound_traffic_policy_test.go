@@ -27,14 +27,14 @@ import (
 )
 
 func TestCompressionRoundTrip(t *testing.T) {
-	inbound := &api.InboundTrafficPolicy{Http: &api.HTTPSettings{Compression: &api.CompressionSettings{
+	inbound := &api.InboundTrafficPolicy{Http: &api.HTTPSettings{Compression: &api.CompressionSettings{Response: &api.CompressionSettings_Response{
 		RemoveAcceptEncodingHeader: wrapperspb.Bool(false),
 		Compressors: []*api.Compressor{
 			{MinContentLength: wrapperspb.UInt32(0), CompressorConfig: &api.Compressor_Brotli{Brotli: &api.BrotliCompressor{Quality: wrapperspb.UInt32(0)}}},
 			{CompressorConfig: &api.Compressor_Gzip{Gzip: &api.GzipCompressor{}}},
 			{CompressorConfig: &api.Compressor_Zstd{Zstd: &api.ZstdCompressor{}}},
 		},
-	}}}
+	}}}}
 	for _, enabled := range []*wrapperspb.BoolValue{nil, wrapperspb.Bool(false), wrapperspb.Bool(true)} {
 		dr := &outbound.DestinationRule{Host: "reviews", TrafficPolicy: &outbound.TrafficPolicy{
 			Compression: &outbound.ClientCompressionSettings{Response: &outbound.ClientCompressionSettings_Response{
@@ -72,54 +72,12 @@ func TestCompressionRoundTrip(t *testing.T) {
 	}
 	// Deep copies must not share codec tuning, wrapper values, or list entries.
 	copied := inbound.DeepCopy()
-	copied.Http.Compression.Compressors[0].GetBrotli().Quality.Value = 5
-	copied.Http.Compression.Compressors[0].MinContentLength.Value = 1024
-	copied.Http.Compression.RemoveAcceptEncodingHeader.Value = true
-	if inbound.Http.Compression.Compressors[0].GetBrotli().Quality.Value != 0 ||
-		inbound.Http.Compression.Compressors[0].MinContentLength.Value != 0 ||
-		inbound.Http.Compression.RemoveAcceptEncodingHeader.Value {
+	copied.Http.Compression.Response.Compressors[0].GetBrotli().Quality.Value = 5
+	copied.Http.Compression.Response.Compressors[0].MinContentLength.Value = 1024
+	copied.Http.Compression.Response.RemoveAcceptEncodingHeader.Value = true
+	if inbound.Http.Compression.Response.Compressors[0].GetBrotli().Quality.Value != 0 ||
+		inbound.Http.Compression.Response.Compressors[0].MinContentLength.Value != 0 ||
+		inbound.Http.Compression.Response.RemoveAcceptEncodingHeader.Value {
 		t.Fatal("deep copy aliases original compression settings")
-	}
-}
-
-func TestSelectionStatusRoundTrip(t *testing.T) {
-	original := &api.InboundTrafficPolicyStatus{
-		Workloads: &api.InboundTrafficPolicySelectionCounts{Total: 100000, Selected: 99998, Overridden: 2},
-		Services:  &api.InboundTrafficPolicySelectionCounts{Total: 2, Selected: 1, Invalid: 1},
-		Gateways:  &api.InboundTrafficPolicySelectionCounts{Total: 1, Selected: 1},
-		Diagnostics: []*api.InboundTrafficPolicyDiagnostic{{
-			Reason: "UnsupportedTarget", Message: "Waypoint Gateway attachment is unsupported",
-		}},
-	}
-	for name, codec := range map[string]struct {
-		marshal   func(proto.Message) ([]byte, error)
-		unmarshal func([]byte, proto.Message) error
-	}{
-		"protobuf":  {proto.Marshal, proto.Unmarshal},
-		"protojson": {protojson.Marshal, protojson.Unmarshal},
-		"jsonshim":  {func(m proto.Message) ([]byte, error) { return json.Marshal(m) }, func(b []byte, m proto.Message) error { return json.Unmarshal(b, m) }},
-	} {
-		t.Run(name, func(t *testing.T) {
-			data, err := codec.marshal(original)
-			if err != nil {
-				t.Fatal(err)
-			}
-			decoded := &api.InboundTrafficPolicyStatus{}
-			if err := codec.unmarshal(data, decoded); err != nil {
-				t.Fatal(err)
-			}
-			if !proto.Equal(original, decoded) {
-				t.Fatalf("round trip changed count categories or diagnostic: %s", data)
-			}
-		})
-	}
-	copied := original.DeepCopy()
-	copied.Workloads.Selected = 0
-	copied.Diagnostics[0].Message = "changed"
-	if original.Workloads.Selected != 99998 || original.Diagnostics[0].Message != "Waypoint Gateway attachment is unsupported" {
-		t.Fatal("deep copy aliases original status")
-	}
-	if original.ProtoReflect().Descriptor().Fields().ByName("targets") != nil {
-		t.Fatal("status must not expose a per-target list")
 	}
 }

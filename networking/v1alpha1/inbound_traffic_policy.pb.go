@@ -60,11 +60,12 @@
 //     name: ingressgateway
 //   http:
 //     compression:
-//       compressors:
-//       - brotli:
-//           quality: 4
-//         minContentLength: 1024
-//       - gzip: {}
+//       response:
+//         compressors:
+//         - brotli:
+//             quality: 4
+//           minContentLength: 1024
+//         - gzip: {}
 // ```
 
 package v1alpha1
@@ -74,7 +75,6 @@ import (
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
-	v1alpha1 "istio.io/api/meta/v1alpha1"
 	v1beta1 "istio.io/api/type/v1beta1"
 	reflect "reflect"
 	sync "sync"
@@ -94,7 +94,7 @@ const (
 // +cue-gen:InboundTrafficPolicy:storageVersion
 // +cue-gen:InboundTrafficPolicy:annotations:helm.sh/resource-policy=keep
 // +cue-gen:InboundTrafficPolicy:labels:app=istio-pilot,chart=istio,heritage=Tiller,release=istio
-// +cue-gen:InboundTrafficPolicy:subresource:status=istio.networking.v1alpha1.InboundTrafficPolicyStatus
+// +cue-gen:InboundTrafficPolicy:subresource:status
 // +cue-gen:InboundTrafficPolicy:spec:required
 // +cue-gen:InboundTrafficPolicy:scope:Namespaced
 // +cue-gen:InboundTrafficPolicy:releaseChannel:extended
@@ -103,7 +103,6 @@ const (
 //
 // <!-- go code generation tags
 // +kubetype-gen
-// istiostatus-override: InboundTrafficPolicyStatus: istio.io/api/networking/v1alpha1
 // +kubetype-gen:groupVersion=networking.istio.io/v1alpha1
 // +genclient
 // +k8s:deepcopy-gen=true
@@ -299,32 +298,13 @@ func (x *PortTrafficPolicy) GetHttp() *HTTPSettings {
 	return nil
 }
 
-// HTTP response compression settings. Responses already carrying Content-Encoding
-// are not compressed again. Vary: Accept-Encoding is added to compressible responses.
-// Responses without a matching Accept-Encoding or eligible type, or with a declared
-// Content-Length below the minimum, are served unchanged. Compression can expose
-// secrets through response sizes when secret data and attacker-controlled input
-// occur in the same response.
+// Inbound HTTP compression settings.
 type CompressionSettings struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Compressors use native Envoy negotiation. Client Accept-Encoding q-values
-	// govern selection. Equal-q explicit encodings follow client-header order;
-	// wildcard preference follows list order. At most one compressor applies.
-	// Content types participate in negotiation, but a selected codec failing its
-	// minimum-size check does not guarantee fallback to another codec. Missing
-	// Content-Length retains native streaming behavior without buffering the body.
-	// Each algorithm may appear once. An empty list disables compression.
-	// +kubebuilder:validation:MaxItems=3
-	// +kubebuilder:validation:XValidation:message="compression algorithms must be unique",rule="self.filter(c, has(c.gzip)).size() <= 1 && self.filter(c, has(c.brotli)).size() <= 1 && self.filter(c, has(c.zstd)).size() <= 1"
-	Compressors []*Compressor `protobuf:"bytes,1,rep,name=compressors,proto3" json:"compressors,omitempty"`
-	// Skip compression for responses containing an ETag header, including weak ETags.
-	// Defaults to false.
-	DisableOnEtag *wrappers.BoolValue `protobuf:"bytes,2,opt,name=disable_on_etag,json=disableOnEtag,proto3" json:"disable_on_etag,omitempty"`
-	// Remove Accept-Encoding before forwarding to the application so Istio owns
-	// compression. Defaults to true.
-	RemoveAcceptEncodingHeader *wrappers.BoolValue `protobuf:"bytes,3,opt,name=remove_accept_encoding_header,json=removeAcceptEncodingHeader,proto3" json:"remove_accept_encoding_header,omitempty"`
-	unknownFields              protoimpl.UnknownFields
-	sizeCache                  protoimpl.SizeCache
+	// Response compression. If absent or empty, compression is disabled.
+	Response      *CompressionSettings_Response `protobuf:"bytes,1,opt,name=response,proto3" json:"response,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CompressionSettings) Reset() {
@@ -357,23 +337,9 @@ func (*CompressionSettings) Descriptor() ([]byte, []int) {
 	return file_networking_v1alpha1_inbound_traffic_policy_proto_rawDescGZIP(), []int{3}
 }
 
-func (x *CompressionSettings) GetCompressors() []*Compressor {
+func (x *CompressionSettings) GetResponse() *CompressionSettings_Response {
 	if x != nil {
-		return x.Compressors
-	}
-	return nil
-}
-
-func (x *CompressionSettings) GetDisableOnEtag() *wrappers.BoolValue {
-	if x != nil {
-		return x.DisableOnEtag
-	}
-	return nil
-}
-
-func (x *CompressionSettings) GetRemoveAcceptEncodingHeader() *wrappers.BoolValue {
-	if x != nil {
-		return x.RemoveAcceptEncodingHeader
+		return x.Response
 	}
 	return nil
 }
@@ -732,48 +698,48 @@ func (x *ZstdCompressor) GetChunkSize() *wrappers.UInt32Value {
 	return nil
 }
 
-// Aggregate desired-policy selection, not evidence of Envoy acknowledgment or
-// compressed traffic. There is no per-workload or per-resource targets list.
-// Existing Service/Gateway references remain valid at zero replicas, subject to
-// waypoint enrollment. Selectors matching no workloads report zero counts.
-type InboundTrafficPolicyStatus struct {
+// HTTP response compression settings. Responses already carrying Content-Encoding
+// are not compressed again. Vary: Accept-Encoding is added to compressible responses.
+// Responses without a matching Accept-Encoding or eligible type, or with a declared
+// Content-Length below the minimum, are served unchanged. Compression can expose
+// secrets through response sizes when secret data and attacker-controlled input
+// occur in the same response.
+type CompressionSettings_Response struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Aggregate conditions distinguish selection, partial/full shadowing, missing
-	// targets, unsupported attachments, and no applicable HTTP listener. Ordinary
-	// TCP ports on a mixed-protocol target are not errors. Conditions and diagnostics
-	// may describe partial success while other applicable targets/ports still work.
-	// +kubebuilder:validation:MaxItems=8
-	Conditions []*v1alpha1.IstioCondition `protobuf:"bytes,1,rep,name=conditions,proto3" json:"conditions,omitempty"`
-	// Workload outcomes for sidecar/selector policies and namespace/mesh defaults
-	// applied directly to workloads. Waypoint Service outcomes are counted separately.
-	Workloads *InboundTrafficPolicySelectionCounts `protobuf:"bytes,2,opt,name=workloads,proto3" json:"workloads,omitempty"`
-	// Outcomes for referenced Services and Service-scoped namespace/mesh defaults.
-	Services *InboundTrafficPolicySelectionCounts `protobuf:"bytes,3,opt,name=services,proto3" json:"services,omitempty"`
-	// Outcomes for explicitly referenced Kubernetes ingress Gateways.
-	Gateways *InboundTrafficPolicySelectionCounts `protobuf:"bytes,4,opt,name=gateways,proto3" json:"gateways,omitempty"`
-	// Bounded aggregate explanations for unsupported or inapplicable configuration,
-	// including port overrides matching no target port. Normal precedence overrides
-	// are reported through the overridden counts, without individual diagnostics.
-	// +kubebuilder:validation:MaxItems=16
-	Diagnostics   []*InboundTrafficPolicyDiagnostic `protobuf:"bytes,5,rep,name=diagnostics,proto3" json:"diagnostics,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// Compressors use native Envoy negotiation. Client Accept-Encoding q-values
+	// govern selection. Equal-q explicit encodings follow client-header order;
+	// wildcard preference follows list order. At most one compressor applies.
+	// Content types participate in negotiation, but a selected codec failing its
+	// minimum-size check does not guarantee fallback to another codec. Missing
+	// Content-Length retains native streaming behavior without buffering the body.
+	// Each algorithm may appear once. An empty list disables compression.
+	// +kubebuilder:validation:MaxItems=3
+	// +kubebuilder:validation:XValidation:message="compression algorithms must be unique",rule="self.filter(c, has(c.gzip)).size() <= 1 && self.filter(c, has(c.brotli)).size() <= 1 && self.filter(c, has(c.zstd)).size() <= 1"
+	Compressors []*Compressor `protobuf:"bytes,1,rep,name=compressors,proto3" json:"compressors,omitempty"`
+	// Skip compression for responses containing an ETag header, including weak ETags.
+	// Defaults to false.
+	DisableOnEtag *wrappers.BoolValue `protobuf:"bytes,2,opt,name=disable_on_etag,json=disableOnEtag,proto3" json:"disable_on_etag,omitempty"`
+	// Remove Accept-Encoding before forwarding to the application so Istio owns
+	// compression. Defaults to true.
+	RemoveAcceptEncodingHeader *wrappers.BoolValue `protobuf:"bytes,3,opt,name=remove_accept_encoding_header,json=removeAcceptEncodingHeader,proto3" json:"remove_accept_encoding_header,omitempty"`
+	unknownFields              protoimpl.UnknownFields
+	sizeCache                  protoimpl.SizeCache
 }
 
-func (x *InboundTrafficPolicyStatus) Reset() {
-	*x = InboundTrafficPolicyStatus{}
+func (x *CompressionSettings_Response) Reset() {
+	*x = CompressionSettings_Response{}
 	mi := &file_networking_v1alpha1_inbound_traffic_policy_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *InboundTrafficPolicyStatus) String() string {
+func (x *CompressionSettings_Response) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*InboundTrafficPolicyStatus) ProtoMessage() {}
+func (*CompressionSettings_Response) ProtoMessage() {}
 
-func (x *InboundTrafficPolicyStatus) ProtoReflect() protoreflect.Message {
+func (x *CompressionSettings_Response) ProtoReflect() protoreflect.Message {
 	mi := &file_networking_v1alpha1_inbound_traffic_policy_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -785,211 +751,51 @@ func (x *InboundTrafficPolicyStatus) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use InboundTrafficPolicyStatus.ProtoReflect.Descriptor instead.
-func (*InboundTrafficPolicyStatus) Descriptor() ([]byte, []int) {
-	return file_networking_v1alpha1_inbound_traffic_policy_proto_rawDescGZIP(), []int{8}
+// Deprecated: Use CompressionSettings_Response.ProtoReflect.Descriptor instead.
+func (*CompressionSettings_Response) Descriptor() ([]byte, []int) {
+	return file_networking_v1alpha1_inbound_traffic_policy_proto_rawDescGZIP(), []int{3, 0}
 }
 
-func (x *InboundTrafficPolicyStatus) GetConditions() []*v1alpha1.IstioCondition {
+func (x *CompressionSettings_Response) GetCompressors() []*Compressor {
 	if x != nil {
-		return x.Conditions
+		return x.Compressors
 	}
 	return nil
 }
 
-func (x *InboundTrafficPolicyStatus) GetWorkloads() *InboundTrafficPolicySelectionCounts {
+func (x *CompressionSettings_Response) GetDisableOnEtag() *wrappers.BoolValue {
 	if x != nil {
-		return x.Workloads
+		return x.DisableOnEtag
 	}
 	return nil
 }
 
-func (x *InboundTrafficPolicyStatus) GetServices() *InboundTrafficPolicySelectionCounts {
+func (x *CompressionSettings_Response) GetRemoveAcceptEncodingHeader() *wrappers.BoolValue {
 	if x != nil {
-		return x.Services
+		return x.RemoveAcceptEncodingHeader
 	}
 	return nil
-}
-
-func (x *InboundTrafficPolicyStatus) GetGateways() *InboundTrafficPolicySelectionCounts {
-	if x != nil {
-		return x.Gateways
-	}
-	return nil
-}
-
-func (x *InboundTrafficPolicyStatus) GetDiagnostics() []*InboundTrafficPolicyDiagnostic {
-	if x != nil {
-		return x.Diagnostics
-	}
-	return nil
-}
-
-// Selection outcomes for one explicitly named category. Counts describe the
-// controller's desired configuration, independent of connected proxies or xDS ACKs.
-// Each counted item is selected, overridden, or invalid; counts are not combined
-// across workload, Service, and Gateway categories.
-// +kubebuilder:validation:XValidation:message="selected, overridden and invalid counts must sum to total",rule="default(self.selected, 0) + default(self.overridden, 0) + default(self.invalid, 0) == default(self.total, 0)"
-type InboundTrafficPolicySelectionCounts struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Number of candidate workloads or resource references in this category.
-	// +kubebuilder:validation:Minimum=0
-	// +kubebuilder:validation:Maximum=4294967295
-	Total uint32 `protobuf:"varint,1,opt,name=total,proto3" json:"total,omitempty"`
-	// Candidates selected for at least one applicable port. Port-level diagnostics
-	// can still be present, so selected does not imply every setting applies.
-	// +kubebuilder:validation:Minimum=0
-	// +kubebuilder:validation:Maximum=4294967295
-	Selected uint32 `protobuf:"varint,2,opt,name=selected,proto3" json:"selected,omitempty"`
-	// Candidates for which another InboundTrafficPolicy wins in full.
-	// +kubebuilder:validation:Minimum=0
-	// +kubebuilder:validation:Maximum=4294967295
-	Overridden uint32 `protobuf:"varint,3,opt,name=overridden,proto3" json:"overridden,omitempty"`
-	// Missing, unsupported, or inapplicable candidates. A selector matching nothing
-	// has total zero, rather than one invalid resource reference.
-	// +kubebuilder:validation:Minimum=0
-	// +kubebuilder:validation:Maximum=4294967295
-	Invalid       uint32 `protobuf:"varint,4,opt,name=invalid,proto3" json:"invalid,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *InboundTrafficPolicySelectionCounts) Reset() {
-	*x = InboundTrafficPolicySelectionCounts{}
-	mi := &file_networking_v1alpha1_inbound_traffic_policy_proto_msgTypes[9]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *InboundTrafficPolicySelectionCounts) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*InboundTrafficPolicySelectionCounts) ProtoMessage() {}
-
-func (x *InboundTrafficPolicySelectionCounts) ProtoReflect() protoreflect.Message {
-	mi := &file_networking_v1alpha1_inbound_traffic_policy_proto_msgTypes[9]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use InboundTrafficPolicySelectionCounts.ProtoReflect.Descriptor instead.
-func (*InboundTrafficPolicySelectionCounts) Descriptor() ([]byte, []int) {
-	return file_networking_v1alpha1_inbound_traffic_policy_proto_rawDescGZIP(), []int{9}
-}
-
-func (x *InboundTrafficPolicySelectionCounts) GetTotal() uint32 {
-	if x != nil {
-		return x.Total
-	}
-	return 0
-}
-
-func (x *InboundTrafficPolicySelectionCounts) GetSelected() uint32 {
-	if x != nil {
-		return x.Selected
-	}
-	return 0
-}
-
-func (x *InboundTrafficPolicySelectionCounts) GetOverridden() uint32 {
-	if x != nil {
-		return x.Overridden
-	}
-	return 0
-}
-
-func (x *InboundTrafficPolicySelectionCounts) GetInvalid() uint32 {
-	if x != nil {
-		return x.Invalid
-	}
-	return 0
-}
-
-// One bounded policy-level diagnostic. Several targets may contribute to one
-// diagnostic; this message is not a per-target status entry.
-type InboundTrafficPolicyDiagnostic struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Machine-readable reason, such as TargetNotFound,
-	// UnsupportedTarget, NoApplicableHTTPListener, or PortNotFound.
-	// +kubebuilder:validation:MinLength=1
-	// +kubebuilder:validation:MaxLength=63
-	Reason string `protobuf:"bytes,1,opt,name=reason,proto3" json:"reason,omitempty"`
-	// Human-readable aggregate explanation.
-	// +kubebuilder:validation:MinLength=1
-	// +kubebuilder:validation:MaxLength=1024
-	Message       string `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *InboundTrafficPolicyDiagnostic) Reset() {
-	*x = InboundTrafficPolicyDiagnostic{}
-	mi := &file_networking_v1alpha1_inbound_traffic_policy_proto_msgTypes[10]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *InboundTrafficPolicyDiagnostic) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*InboundTrafficPolicyDiagnostic) ProtoMessage() {}
-
-func (x *InboundTrafficPolicyDiagnostic) ProtoReflect() protoreflect.Message {
-	mi := &file_networking_v1alpha1_inbound_traffic_policy_proto_msgTypes[10]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use InboundTrafficPolicyDiagnostic.ProtoReflect.Descriptor instead.
-func (*InboundTrafficPolicyDiagnostic) Descriptor() ([]byte, []int) {
-	return file_networking_v1alpha1_inbound_traffic_policy_proto_rawDescGZIP(), []int{10}
-}
-
-func (x *InboundTrafficPolicyDiagnostic) GetReason() string {
-	if x != nil {
-		return x.Reason
-	}
-	return ""
-}
-
-func (x *InboundTrafficPolicyDiagnostic) GetMessage() string {
-	if x != nil {
-		return x.Message
-	}
-	return ""
 }
 
 var File_networking_v1alpha1_inbound_traffic_policy_proto protoreflect.FileDescriptor
 
 const file_networking_v1alpha1_inbound_traffic_policy_proto_rawDesc = "" +
 	"\n" +
-	"0networking/v1alpha1/inbound_traffic_policy.proto\x12\x19istio.networking.v1alpha1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x1ameta/v1alpha1/status.proto\x1a\x1btype/v1beta1/selector.proto\"\xc5\x02\n" +
+	"0networking/v1alpha1/inbound_traffic_policy.proto\x12\x19istio.networking.v1alpha1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x1btype/v1beta1/selector.proto\"\xbf\x02\n" +
 	"\x14InboundTrafficPolicy\x12@\n" +
 	"\bselector\x18\x01 \x01(\v2$.istio.type.v1beta1.WorkloadSelectorR\bselector\x12J\n" +
 	"\vtarget_refs\x18\x02 \x03(\v2).istio.type.v1beta1.PolicyTargetReferenceR\n" +
 	"targetRefs\x12;\n" +
 	"\x04http\x18\x03 \x01(\v2'.istio.networking.v1alpha1.HTTPSettingsR\x04http\x12\\\n" +
-	"\x13port_level_settings\x18\x05 \x03(\v2,.istio.networking.v1alpha1.PortTrafficPolicyR\x11portLevelSettingsJ\x04\b\x04\x10\x05\"`\n" +
+	"\x13port_level_settings\x18\x05 \x03(\v2,.istio.networking.v1alpha1.PortTrafficPolicyR\x11portLevelSettings\"`\n" +
 	"\fHTTPSettings\x12P\n" +
-	"\vcompression\x18\x01 \x01(\v2..istio.networking.v1alpha1.CompressionSettingsR\vcompression\"\x92\x01\n" +
+	"\vcompression\x18\x01 \x01(\v2..istio.networking.v1alpha1.CompressionSettingsR\vcompression\"\x8c\x01\n" +
 	"\x11PortTrafficPolicy\x12:\n" +
 	"\x04port\x18\x01 \x01(\v2 .istio.type.v1beta1.PortSelectorB\x04\xe2A\x01\x02R\x04port\x12;\n" +
-	"\x04http\x18\x02 \x01(\v2'.istio.networking.v1alpha1.HTTPSettingsR\x04httpJ\x04\b\x03\x10\x04\"\x81\x02\n" +
-	"\x13CompressionSettings\x12G\n" +
+	"\x04http\x18\x02 \x01(\v2'.istio.networking.v1alpha1.HTTPSettingsR\x04http\"\xe3\x02\n" +
+	"\x13CompressionSettings\x12S\n" +
+	"\bresponse\x18\x01 \x01(\v27.istio.networking.v1alpha1.CompressionSettings.ResponseR\bresponse\x1a\xf6\x01\n" +
+	"\bResponse\x12G\n" +
 	"\vcompressors\x18\x01 \x03(\v2%.istio.networking.v1alpha1.CompressorR\vcompressors\x12B\n" +
 	"\x0fdisable_on_etag\x18\x02 \x01(\v2\x1a.google.protobuf.BoolValueR\rdisableOnEtag\x12]\n" +
 	"\x1dremove_accept_encoding_header\x18\x03 \x01(\v2\x1a.google.protobuf.BoolValueR\x1aremoveAcceptEncodingHeader\"\xd9\x02\n" +
@@ -1018,25 +824,7 @@ const file_networking_v1alpha1_inbound_traffic_policy_proto_rawDesc = "" +
 	"\x0eZstdCompressor\x12I\n" +
 	"\x11compression_level\x18\x01 \x01(\v2\x1c.google.protobuf.UInt32ValueR\x10compressionLevel\x12;\n" +
 	"\n" +
-	"chunk_size\x18\x02 \x01(\v2\x1c.google.protobuf.UInt32ValueR\tchunkSize\"\xd4\x03\n" +
-	"\x1aInboundTrafficPolicyStatus\x12C\n" +
-	"\n" +
-	"conditions\x18\x01 \x03(\v2#.istio.meta.v1alpha1.IstioConditionR\n" +
-	"conditions\x12\\\n" +
-	"\tworkloads\x18\x02 \x01(\v2>.istio.networking.v1alpha1.InboundTrafficPolicySelectionCountsR\tworkloads\x12Z\n" +
-	"\bservices\x18\x03 \x01(\v2>.istio.networking.v1alpha1.InboundTrafficPolicySelectionCountsR\bservices\x12Z\n" +
-	"\bgateways\x18\x04 \x01(\v2>.istio.networking.v1alpha1.InboundTrafficPolicySelectionCountsR\bgateways\x12[\n" +
-	"\vdiagnostics\x18\x05 \x03(\v29.istio.networking.v1alpha1.InboundTrafficPolicyDiagnosticR\vdiagnostics\"\x91\x01\n" +
-	"#InboundTrafficPolicySelectionCounts\x12\x14\n" +
-	"\x05total\x18\x01 \x01(\rR\x05total\x12\x1a\n" +
-	"\bselected\x18\x02 \x01(\rR\bselected\x12\x1e\n" +
-	"\n" +
-	"overridden\x18\x03 \x01(\rR\n" +
-	"overridden\x12\x18\n" +
-	"\ainvalid\x18\x04 \x01(\rR\ainvalid\"^\n" +
-	"\x1eInboundTrafficPolicyDiagnostic\x12\x1c\n" +
-	"\x06reason\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x06reason\x12\x1e\n" +
-	"\amessage\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\amessageB\"Z istio.io/api/networking/v1alpha1b\x06proto3"
+	"chunk_size\x18\x02 \x01(\v2\x1c.google.protobuf.UInt32ValueR\tchunkSizeB\"Z istio.io/api/networking/v1alpha1b\x06proto3"
 
 var (
 	file_networking_v1alpha1_inbound_traffic_policy_proto_rawDescOnce sync.Once
@@ -1050,61 +838,54 @@ func file_networking_v1alpha1_inbound_traffic_policy_proto_rawDescGZIP() []byte 
 	return file_networking_v1alpha1_inbound_traffic_policy_proto_rawDescData
 }
 
-var file_networking_v1alpha1_inbound_traffic_policy_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_networking_v1alpha1_inbound_traffic_policy_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_networking_v1alpha1_inbound_traffic_policy_proto_goTypes = []any{
-	(*InboundTrafficPolicy)(nil),                // 0: istio.networking.v1alpha1.InboundTrafficPolicy
-	(*HTTPSettings)(nil),                        // 1: istio.networking.v1alpha1.HTTPSettings
-	(*PortTrafficPolicy)(nil),                   // 2: istio.networking.v1alpha1.PortTrafficPolicy
-	(*CompressionSettings)(nil),                 // 3: istio.networking.v1alpha1.CompressionSettings
-	(*Compressor)(nil),                          // 4: istio.networking.v1alpha1.Compressor
-	(*GzipCompressor)(nil),                      // 5: istio.networking.v1alpha1.GzipCompressor
-	(*BrotliCompressor)(nil),                    // 6: istio.networking.v1alpha1.BrotliCompressor
-	(*ZstdCompressor)(nil),                      // 7: istio.networking.v1alpha1.ZstdCompressor
-	(*InboundTrafficPolicyStatus)(nil),          // 8: istio.networking.v1alpha1.InboundTrafficPolicyStatus
-	(*InboundTrafficPolicySelectionCounts)(nil), // 9: istio.networking.v1alpha1.InboundTrafficPolicySelectionCounts
-	(*InboundTrafficPolicyDiagnostic)(nil),      // 10: istio.networking.v1alpha1.InboundTrafficPolicyDiagnostic
-	(*v1beta1.WorkloadSelector)(nil),            // 11: istio.type.v1beta1.WorkloadSelector
-	(*v1beta1.PolicyTargetReference)(nil),       // 12: istio.type.v1beta1.PolicyTargetReference
-	(*v1beta1.PortSelector)(nil),                // 13: istio.type.v1beta1.PortSelector
-	(*wrappers.BoolValue)(nil),                  // 14: google.protobuf.BoolValue
-	(*wrappers.UInt32Value)(nil),                // 15: google.protobuf.UInt32Value
-	(*v1alpha1.IstioCondition)(nil),             // 16: istio.meta.v1alpha1.IstioCondition
+	(*InboundTrafficPolicy)(nil),          // 0: istio.networking.v1alpha1.InboundTrafficPolicy
+	(*HTTPSettings)(nil),                  // 1: istio.networking.v1alpha1.HTTPSettings
+	(*PortTrafficPolicy)(nil),             // 2: istio.networking.v1alpha1.PortTrafficPolicy
+	(*CompressionSettings)(nil),           // 3: istio.networking.v1alpha1.CompressionSettings
+	(*Compressor)(nil),                    // 4: istio.networking.v1alpha1.Compressor
+	(*GzipCompressor)(nil),                // 5: istio.networking.v1alpha1.GzipCompressor
+	(*BrotliCompressor)(nil),              // 6: istio.networking.v1alpha1.BrotliCompressor
+	(*ZstdCompressor)(nil),                // 7: istio.networking.v1alpha1.ZstdCompressor
+	(*CompressionSettings_Response)(nil),  // 8: istio.networking.v1alpha1.CompressionSettings.Response
+	(*v1beta1.WorkloadSelector)(nil),      // 9: istio.type.v1beta1.WorkloadSelector
+	(*v1beta1.PolicyTargetReference)(nil), // 10: istio.type.v1beta1.PolicyTargetReference
+	(*v1beta1.PortSelector)(nil),          // 11: istio.type.v1beta1.PortSelector
+	(*wrappers.UInt32Value)(nil),          // 12: google.protobuf.UInt32Value
+	(*wrappers.BoolValue)(nil),            // 13: google.protobuf.BoolValue
 }
 var file_networking_v1alpha1_inbound_traffic_policy_proto_depIdxs = []int32{
-	11, // 0: istio.networking.v1alpha1.InboundTrafficPolicy.selector:type_name -> istio.type.v1beta1.WorkloadSelector
-	12, // 1: istio.networking.v1alpha1.InboundTrafficPolicy.target_refs:type_name -> istio.type.v1beta1.PolicyTargetReference
+	9,  // 0: istio.networking.v1alpha1.InboundTrafficPolicy.selector:type_name -> istio.type.v1beta1.WorkloadSelector
+	10, // 1: istio.networking.v1alpha1.InboundTrafficPolicy.target_refs:type_name -> istio.type.v1beta1.PolicyTargetReference
 	1,  // 2: istio.networking.v1alpha1.InboundTrafficPolicy.http:type_name -> istio.networking.v1alpha1.HTTPSettings
 	2,  // 3: istio.networking.v1alpha1.InboundTrafficPolicy.port_level_settings:type_name -> istio.networking.v1alpha1.PortTrafficPolicy
 	3,  // 4: istio.networking.v1alpha1.HTTPSettings.compression:type_name -> istio.networking.v1alpha1.CompressionSettings
-	13, // 5: istio.networking.v1alpha1.PortTrafficPolicy.port:type_name -> istio.type.v1beta1.PortSelector
+	11, // 5: istio.networking.v1alpha1.PortTrafficPolicy.port:type_name -> istio.type.v1beta1.PortSelector
 	1,  // 6: istio.networking.v1alpha1.PortTrafficPolicy.http:type_name -> istio.networking.v1alpha1.HTTPSettings
-	4,  // 7: istio.networking.v1alpha1.CompressionSettings.compressors:type_name -> istio.networking.v1alpha1.Compressor
-	14, // 8: istio.networking.v1alpha1.CompressionSettings.disable_on_etag:type_name -> google.protobuf.BoolValue
-	14, // 9: istio.networking.v1alpha1.CompressionSettings.remove_accept_encoding_header:type_name -> google.protobuf.BoolValue
-	15, // 10: istio.networking.v1alpha1.Compressor.min_content_length:type_name -> google.protobuf.UInt32Value
-	5,  // 11: istio.networking.v1alpha1.Compressor.gzip:type_name -> istio.networking.v1alpha1.GzipCompressor
-	6,  // 12: istio.networking.v1alpha1.Compressor.brotli:type_name -> istio.networking.v1alpha1.BrotliCompressor
-	7,  // 13: istio.networking.v1alpha1.Compressor.zstd:type_name -> istio.networking.v1alpha1.ZstdCompressor
-	15, // 14: istio.networking.v1alpha1.GzipCompressor.compression_level:type_name -> google.protobuf.UInt32Value
-	15, // 15: istio.networking.v1alpha1.GzipCompressor.window_bits:type_name -> google.protobuf.UInt32Value
-	15, // 16: istio.networking.v1alpha1.GzipCompressor.memory_level:type_name -> google.protobuf.UInt32Value
-	15, // 17: istio.networking.v1alpha1.GzipCompressor.chunk_size:type_name -> google.protobuf.UInt32Value
-	15, // 18: istio.networking.v1alpha1.BrotliCompressor.quality:type_name -> google.protobuf.UInt32Value
-	15, // 19: istio.networking.v1alpha1.BrotliCompressor.window_bits:type_name -> google.protobuf.UInt32Value
-	15, // 20: istio.networking.v1alpha1.BrotliCompressor.input_block_bits:type_name -> google.protobuf.UInt32Value
-	15, // 21: istio.networking.v1alpha1.BrotliCompressor.chunk_size:type_name -> google.protobuf.UInt32Value
-	15, // 22: istio.networking.v1alpha1.ZstdCompressor.compression_level:type_name -> google.protobuf.UInt32Value
-	15, // 23: istio.networking.v1alpha1.ZstdCompressor.chunk_size:type_name -> google.protobuf.UInt32Value
-	16, // 24: istio.networking.v1alpha1.InboundTrafficPolicyStatus.conditions:type_name -> istio.meta.v1alpha1.IstioCondition
-	9,  // 25: istio.networking.v1alpha1.InboundTrafficPolicyStatus.workloads:type_name -> istio.networking.v1alpha1.InboundTrafficPolicySelectionCounts
-	9,  // 26: istio.networking.v1alpha1.InboundTrafficPolicyStatus.services:type_name -> istio.networking.v1alpha1.InboundTrafficPolicySelectionCounts
-	9,  // 27: istio.networking.v1alpha1.InboundTrafficPolicyStatus.gateways:type_name -> istio.networking.v1alpha1.InboundTrafficPolicySelectionCounts
-	10, // 28: istio.networking.v1alpha1.InboundTrafficPolicyStatus.diagnostics:type_name -> istio.networking.v1alpha1.InboundTrafficPolicyDiagnostic
-	29, // [29:29] is the sub-list for method output_type
-	29, // [29:29] is the sub-list for method input_type
-	29, // [29:29] is the sub-list for extension type_name
-	29, // [29:29] is the sub-list for extension extendee
-	0,  // [0:29] is the sub-list for field type_name
+	8,  // 7: istio.networking.v1alpha1.CompressionSettings.response:type_name -> istio.networking.v1alpha1.CompressionSettings.Response
+	12, // 8: istio.networking.v1alpha1.Compressor.min_content_length:type_name -> google.protobuf.UInt32Value
+	5,  // 9: istio.networking.v1alpha1.Compressor.gzip:type_name -> istio.networking.v1alpha1.GzipCompressor
+	6,  // 10: istio.networking.v1alpha1.Compressor.brotli:type_name -> istio.networking.v1alpha1.BrotliCompressor
+	7,  // 11: istio.networking.v1alpha1.Compressor.zstd:type_name -> istio.networking.v1alpha1.ZstdCompressor
+	12, // 12: istio.networking.v1alpha1.GzipCompressor.compression_level:type_name -> google.protobuf.UInt32Value
+	12, // 13: istio.networking.v1alpha1.GzipCompressor.window_bits:type_name -> google.protobuf.UInt32Value
+	12, // 14: istio.networking.v1alpha1.GzipCompressor.memory_level:type_name -> google.protobuf.UInt32Value
+	12, // 15: istio.networking.v1alpha1.GzipCompressor.chunk_size:type_name -> google.protobuf.UInt32Value
+	12, // 16: istio.networking.v1alpha1.BrotliCompressor.quality:type_name -> google.protobuf.UInt32Value
+	12, // 17: istio.networking.v1alpha1.BrotliCompressor.window_bits:type_name -> google.protobuf.UInt32Value
+	12, // 18: istio.networking.v1alpha1.BrotliCompressor.input_block_bits:type_name -> google.protobuf.UInt32Value
+	12, // 19: istio.networking.v1alpha1.BrotliCompressor.chunk_size:type_name -> google.protobuf.UInt32Value
+	12, // 20: istio.networking.v1alpha1.ZstdCompressor.compression_level:type_name -> google.protobuf.UInt32Value
+	12, // 21: istio.networking.v1alpha1.ZstdCompressor.chunk_size:type_name -> google.protobuf.UInt32Value
+	4,  // 22: istio.networking.v1alpha1.CompressionSettings.Response.compressors:type_name -> istio.networking.v1alpha1.Compressor
+	13, // 23: istio.networking.v1alpha1.CompressionSettings.Response.disable_on_etag:type_name -> google.protobuf.BoolValue
+	13, // 24: istio.networking.v1alpha1.CompressionSettings.Response.remove_accept_encoding_header:type_name -> google.protobuf.BoolValue
+	25, // [25:25] is the sub-list for method output_type
+	25, // [25:25] is the sub-list for method input_type
+	25, // [25:25] is the sub-list for extension type_name
+	25, // [25:25] is the sub-list for extension extendee
+	0,  // [0:25] is the sub-list for field type_name
 }
 
 func init() { file_networking_v1alpha1_inbound_traffic_policy_proto_init() }
@@ -1123,7 +904,7 @@ func file_networking_v1alpha1_inbound_traffic_policy_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_networking_v1alpha1_inbound_traffic_policy_proto_rawDesc), len(file_networking_v1alpha1_inbound_traffic_policy_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   11,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
