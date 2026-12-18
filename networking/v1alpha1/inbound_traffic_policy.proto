@@ -1,0 +1,254 @@
+// Copyright Istio Authors
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+syntax = "proto3";
+
+// $schema: istio.networking.v1alpha1.InboundTrafficPolicy
+// $title: Inbound Traffic Policy
+// $description: Configure inbound listener and filter-chain settings.
+// $location: https://istio.io/docs/reference/config/networking/inbound-traffic-policy.html
+
+// InboundTrafficPolicy configures the inbound listener or filter chain of a sidecar,
+// gateway, or waypoint.
+//
+// For sidecars and Istio gateway Pods, the first matching policy in this order wins:
+//
+// 1. A policy whose selector.matchLabels matches the workload's labels.
+// 2. A namespace-wide policy in the workload's namespace.
+// 3. The mesh-wide default in the configuration root namespace.
+//
+// For Gateway API ingress Gateways and waypoint Services, the order is:
+//
+// 1. A policy attached to the Gateway or Service through targetRefs.
+// 2. A namespace-wide policy in the target resource's namespace.
+// 3. The mesh-wide default in the configuration root namespace.
+//
+// Policies with nonempty selector.matchLabels do not apply to these targets.
+// For Istio Gateways (networking.istio.io), select the gateway Pods instead.
+//
+// The winning policy supplies all settings. Missing settings do not inherit from
+// lower-priority policies. If multiple policies match at the same priority, the
+// oldest creationTimestamp wins; equal timestamps are broken by lexicographic name order.
+//
+// For example, compress responses at a Kubernetes ingress Gateway:
+//
+// ```yaml
+// apiVersion: networking.istio.io/v1alpha1
+// kind: InboundTrafficPolicy
+// metadata:
+//   name: ingress-compression
+//   namespace: istio-system
+// spec:
+//   targetRefs:
+//   - group: gateway.networking.k8s.io
+//     kind: Gateway
+//     name: ingressgateway
+//   http:
+//     compression:
+//       response:
+//         compressors:
+//         - brotli:
+//             quality: 4
+//           minContentLength: 1024
+//         - gzip: {}
+// ```
+package istio.networking.v1alpha1;
+
+import "google/api/field_behavior.proto";
+import "google/protobuf/wrappers.proto";
+import "type/v1beta1/selector.proto";
+
+option go_package = "istio.io/api/networking/v1alpha1";
+
+// <!-- crd generation tags
+// +cue-gen:InboundTrafficPolicy:groupName:networking.istio.io
+// +cue-gen:InboundTrafficPolicy:versions:v1alpha1
+// +cue-gen:InboundTrafficPolicy:storageVersion
+// +cue-gen:InboundTrafficPolicy:annotations:helm.sh/resource-policy=keep
+// +cue-gen:InboundTrafficPolicy:labels:app=istio-pilot,chart=istio,heritage=Tiller,release=istio
+// +cue-gen:InboundTrafficPolicy:subresource:status
+// +cue-gen:InboundTrafficPolicy:spec:required
+// +cue-gen:InboundTrafficPolicy:scope:Namespaced
+// +cue-gen:InboundTrafficPolicy:releaseChannel:extended
+// +cue-gen:InboundTrafficPolicy:resource:categories=istio-io,networking-istio-io,plural=inboundtrafficpolicies
+// -->
+//
+// <!-- go code generation tags
+// +kubetype-gen
+// +kubetype-gen:groupVersion=networking.istio.io/v1alpha1
+// +genclient
+// +k8s:deepcopy-gen=true
+// -->
+// +kubebuilder:validation:XValidation:message="only one of targetRefs or selector can be set",rule="!(has(self.selector) && has(self.targetRefs))"
+message InboundTrafficPolicy {
+  // Select sidecar or Istio gateway workloads by label only in this policy's namespace.
+  // Policies with nonempty selectors do not attach to Gateway API Gateways or waypoints.
+  // An absent or empty selector selects the namespace; in the configuration
+  // root namespace it defines the mesh-wide default. Mutually exclusive with targetRefs.
+  istio.type.v1beta1.WorkloadSelector selector = 1;
+
+  // Attach to Kubernetes ingress Gateways (group gateway.networking.k8s.io) or Services
+  // (empty group or core), in this policy's namespace. Service attachment is for
+  // waypoints and requires a waypoint bound via istio.io/use-waypoint.
+  // Waypoint Gateway references are unsupported and reported during reconciliation;
+  // they do not affect that target. Other supported references can still apply.
+  // HTTPRoute attachment is not supported. Mutually exclusive with selector.
+  // +kubebuilder:validation:MaxItems=16
+  // +kubebuilder:validation:XValidation:message="targetRefs must reference a Gateway or Service",rule="self.all(t, (t.kind == 'Gateway' && has(t.group) && t.group == 'gateway.networking.k8s.io') || (t.kind == 'Service' && (!has(t.group) || t.group == '' || t.group == 'core')))"
+  repeated istio.type.v1beta1.PolicyTargetReference target_refs = 2;
+
+  // HTTP settings for all ports unless replaced by a port-level entry.
+  HTTPSettings http = 3;
+
+  // Port-specific settings replace the top-level settings in full. Unset fields
+  // use built-in defaults, not the top-level settings. A port entry without HTTP
+  // compression disables compression for that port.
+  // Duplicate numeric ports are rejected. An unmatched override port is diagnosed
+  // during reconciliation without preventing other applicable ports from working.
+  // +kubebuilder:validation:MaxItems=256
+  // +kubebuilder:validation:XValidation:message="portLevelSettings must have unique port numbers",rule="self.all(p, self.filter(q, q.port.number == p.port.number).size() == 1)"
+  repeated PortTrafficPolicy port_level_settings = 5;
+}
+
+// HTTP settings on the inbound listener or filter chain.
+message HTTPSettings {
+  // HTTP response compression. If absent or empty, compression is disabled.
+  CompressionSettings compression = 1;
+}
+
+// Settings for a specific inbound port.
+message PortTrafficPolicy {
+  // Workload port for selector attachment, Service port for Service attachment,
+  // or listener port for Gateway attachment. All listeners on this port are affected.
+  istio.type.v1beta1.PortSelector port = 1 [(google.api.field_behavior) = REQUIRED];
+
+  // HTTP settings for this port. Unset fields use built-in defaults.
+  HTTPSettings http = 2;
+}
+
+// Inbound HTTP compression settings.
+message CompressionSettings {
+  // Response compression. If absent or empty, compression is disabled.
+  Response response = 1;
+
+  // HTTP response compression settings. Responses already carrying Content-Encoding
+  // are not compressed again. Vary: Accept-Encoding is added to compressible responses.
+  // Responses without a matching Accept-Encoding or eligible type, or with a declared
+  // Content-Length below the minimum, are served unchanged. Compression can expose
+  // secrets through response sizes when secret data and attacker-controlled input
+  // occur in the same response.
+  message Response {
+    // Compressors use native Envoy negotiation. Client Accept-Encoding q-values
+    // govern selection. Equal-q explicit encodings follow client-header order;
+    // wildcard preference follows list order. At most one compressor applies.
+    // Content types participate in negotiation, but a selected codec failing its
+    // minimum-size check does not guarantee fallback to another codec. Missing
+    // Content-Length retains native streaming behavior without buffering the body.
+    // Each algorithm may appear once. An empty list disables compression.
+    // +kubebuilder:validation:MaxItems=3
+    // +kubebuilder:validation:XValidation:message="compression algorithms must be unique",rule="self.filter(c, has(c.gzip)).size() <= 1 && self.filter(c, has(c.brotli)).size() <= 1 && self.filter(c, has(c.zstd)).size() <= 1"
+    repeated Compressor compressors = 1;
+
+    // Skip compression for responses containing an ETag header, including weak ETags.
+    // Applies uniformly to all configured compressors. Defaults to false.
+    google.protobuf.BoolValue disable_on_etag = 2;
+
+    // Remove Accept-Encoding before forwarding to the application so Istio owns
+    // compression. Applies uniformly to all configured compressors and controls
+    // application negotiation for the request as a whole. Defaults to true.
+    google.protobuf.BoolValue remove_accept_encoding_header = 3;
+  }
+}
+
+// A response compressor with its own eligibility settings.
+// +kubebuilder:validation:XValidation:message="exactly one of gzip, brotli or zstd must be set",rule="(has(self.gzip)?1:0)+(has(self.brotli)?1:0)+(has(self.zstd)?1:0)==1"
+message Compressor {
+  // Minimum Content-Length header value, in bytes, for compression. Defaults to 500.
+  // Responses without Content-Length remain eligible regardless of their actual size;
+  // the proxy does not buffer the body to measure its length.
+  // +kubebuilder:validation:Minimum=0
+  // +kubebuilder:validation:Maximum=4294967295
+  google.protobuf.UInt32Value min_content_length = 1;
+
+  // Eligible Content-Type values. An empty list uses Envoy's defaults:
+  // application/ecmascript, application/grpc-web, application/grpc-web+proto,
+  // application/javascript, application/json, application/x-javascript,
+  // application/x-json, application/xhtml+xml, application/xml, image/svg+xml,
+  // text/css, text/ecmascript, text/html, text/javascript, text/js, text/jscript,
+  // text/plain, text/x-javascript, text/x-js, text/xml.
+  repeated string content_type = 2;
+
+  // Exactly one compression algorithm must be configured.
+  oneof compressor_config {
+    // Gzip compression.
+    GzipCompressor gzip = 3;
+    // Brotli compression.
+    BrotliCompressor brotli = 4;
+    // Zstandard compression.
+    ZstdCompressor zstd = 5;
+  }
+}
+
+// Gzip compression tuning. Higher levels consume more CPU.
+message GzipCompressor {
+  // Compression level. Defaults to 6.
+  // +kubebuilder:validation:Minimum=1
+  // +kubebuilder:validation:Maximum=9
+  google.protobuf.UInt32Value compression_level = 1;
+  // Zlib window size in bits. Defaults to 12.
+  // +kubebuilder:validation:Minimum=9
+  // +kubebuilder:validation:Maximum=15
+  google.protobuf.UInt32Value window_bits = 2;
+  // Zlib memory level. Defaults to 5.
+  // +kubebuilder:validation:Minimum=1
+  // +kubebuilder:validation:Maximum=9
+  google.protobuf.UInt32Value memory_level = 3;
+  // Output buffer size in bytes. Defaults to 4096.
+  // +kubebuilder:validation:Minimum=4096
+  // +kubebuilder:validation:Maximum=65536
+  google.protobuf.UInt32Value chunk_size = 4;
+}
+
+// Brotli compression tuning. Higher quality levels consume more CPU.
+message BrotliCompressor {
+  // Quality level. Defaults to 3.
+  // +kubebuilder:validation:Minimum=0
+  // +kubebuilder:validation:Maximum=11
+  google.protobuf.UInt32Value quality = 1;
+  // Sliding window size in bits. Defaults to 18.
+  // +kubebuilder:validation:Minimum=10
+  // +kubebuilder:validation:Maximum=24
+  google.protobuf.UInt32Value window_bits = 2;
+  // Input block size in bits. Defaults to 24.
+  // +kubebuilder:validation:Minimum=16
+  // +kubebuilder:validation:Maximum=24
+  google.protobuf.UInt32Value input_block_bits = 3;
+  // Output buffer size in bytes. Defaults to 4096.
+  // +kubebuilder:validation:Minimum=4096
+  // +kubebuilder:validation:Maximum=65536
+  google.protobuf.UInt32Value chunk_size = 4;
+}
+
+// Zstandard compression tuning. Higher levels consume more CPU.
+message ZstdCompressor {
+  // Compression level. Defaults to 3.
+  // +kubebuilder:validation:Minimum=1
+  // +kubebuilder:validation:Maximum=22
+  google.protobuf.UInt32Value compression_level = 1;
+  // Output buffer size in bytes. If unset, uses zstd's recommended output buffer
+  // size (approximately 128 KiB). Explicit values are limited to 4096–65536 bytes.
+  // +kubebuilder:validation:Minimum=4096
+  // +kubebuilder:validation:Maximum=65536
+  google.protobuf.UInt32Value chunk_size = 2;
+}
