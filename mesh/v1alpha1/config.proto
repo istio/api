@@ -1667,7 +1667,8 @@ message MeshConfig {
   // ```
   // Configuration of mTLS for traffic between workloads with ISTIO_MUTUAL TLS traffic.
   //
-  // Note: Mesh mTLS does not respect ECDH curves or signature algorithms.
+  // The `ecdhCurves` and `signatureAlgorithms` settings apply to Envoy proxies.
+  // These settings are not applied by ztunnel.
   TLSConfig mesh_mTLS = 63;
   //
   // Configuration of TLS for all traffic except for ISTIO_MUTUAL mode.
