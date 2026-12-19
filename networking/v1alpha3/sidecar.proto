@@ -586,6 +586,26 @@ message WorkloadSelector {
   // +protoc-gen-crd:map-value-validation:XValidation:message="wildcard is not supported in selector",rule="!self.contains('*')"
   map<string, string> labels = 1;
 
+  // Label requirements that must all match the workload, along with all
+  // entries in `labels`. Currently supported only by `Sidecar`.
+  repeated LabelSelectorRequirement match_expressions = 2;
+
+  // A set-based requirement on a workload label.
+  message LabelSelectorRequirement {
+    // The label key that the requirement applies to.
+    string key = 1 [(google.api.field_behavior) = REQUIRED];
+
+    // The relationship between the label key and values.
+    // Supported operators are `In`, `NotIn`, `Exists`, and `DoesNotExist`.
+    // `NotIn` also matches workloads without the label key.
+    // +kubebuilder:validation:Enum=In;NotIn;Exists;DoesNotExist
+    string operator = 2 [(google.api.field_behavior) = REQUIRED];
+
+    // The values to match. `In` and `NotIn` require at least one value.
+    // `Exists` and `DoesNotExist` require an empty list.
+    repeated string values = 3;
+  }
+
   // $hide_from_docs
   // other forms of identification supplied by the proxy
   // when connecting to istiod, such as X509 fields, tenant IDs, JWT,

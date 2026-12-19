@@ -50,6 +50,17 @@ func (this *WorkloadSelector) UnmarshalJSON(b []byte) error {
 	return SidecarUnmarshaler.Unmarshal(bytes.NewReader(b), this)
 }
 
+// MarshalJSON is a custom marshaler for WorkloadSelector_LabelSelectorRequirement
+func (this *WorkloadSelector_LabelSelectorRequirement) MarshalJSON() ([]byte, error) {
+	str, err := SidecarMarshaler.MarshalToString(this)
+	return []byte(str), err
+}
+
+// UnmarshalJSON is a custom unmarshaler for WorkloadSelector_LabelSelectorRequirement
+func (this *WorkloadSelector_LabelSelectorRequirement) UnmarshalJSON(b []byte) error {
+	return SidecarUnmarshaler.Unmarshal(bytes.NewReader(b), this)
+}
+
 // MarshalJSON is a custom marshaler for OutboundTrafficPolicy
 func (this *OutboundTrafficPolicy) MarshalJSON() ([]byte, error) {
 	str, err := SidecarMarshaler.MarshalToString(this)
