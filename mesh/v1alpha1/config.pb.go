@@ -2932,11 +2932,13 @@ type MeshConfig_TLSConfig struct {
 	MinProtocolVersion MeshConfig_TLSConfig_TLSProtocol `protobuf:"varint,1,opt,name=min_protocol_version,json=minProtocolVersion,proto3,enum=istio.mesh.v1alpha1.MeshConfig_TLSConfig_TLSProtocol" json:"min_protocol_version,omitempty"`
 	//
 	// Optional: If specified, the TLS connection will only support the specified ECDH curves for the DH key exchange.
+	// An `ecdhCurves` list in a Gateway server or Sidecar ingress TLS setting overrides this list.
 	// If not specified, the default curves enforced by Envoy will be used. For details about the default curves, refer to
 	// [Ecdh Curves](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/common.proto).
 	EcdhCurves []string `protobuf:"bytes,2,rep,name=ecdh_curves,json=ecdhCurves,proto3" json:"ecdh_curves,omitempty"`
 	//
 	// Optional: If specified, the TLS connection will only support the specified cipher list when negotiating TLS 1.0-1.2.
+	// A `cipherSuites` list in a Gateway server or Sidecar ingress TLS setting overrides this list.
 	// If not specified, the following cipher suites will be used:
 	// ```
 	// ECDHE-ECDSA-AES256-GCM-SHA384
@@ -2950,6 +2952,7 @@ type MeshConfig_TLSConfig struct {
 	//
 	// Optional: If specified, the TLS connection will only support the specified signature algorithms,
 	// in order of preference. This list replaces the default list, so it must contain every algorithm needed.
+	// A `signatureAlgorithms` list in a Gateway server or Sidecar ingress TLS setting overrides this list.
 	// If not specified, the default signature algorithms enforced by Envoy will be used. For the default and
 	// supported values, refer to
 	// [Signature Algorithms](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/common.proto#envoy-v3-api-field-extensions-transport-sockets-tls-v3-tlsparameters-signature-algorithms).
