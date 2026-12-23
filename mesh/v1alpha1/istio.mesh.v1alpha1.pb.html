@@ -5,7 +5,7 @@ location: https://istio.io/docs/reference/config/istio.mesh.v1alpha1.html
 layout: protoc-gen-docs
 generator: protoc-gen-docs
 weight: 20
-number_of_entries: 94
+number_of_entries: 102
 ---
 <p>Configuration affecting the service mesh as a whole.</p>
 
@@ -1150,6 +1150,27 @@ The secret should be configured with sds://provider-name format.</p>
 
 </td>
 </tr>
+<tr id="MeshConfig-ExtensionProvider-envoy_rate_limit" class="oneof">
+<td><div class="field"><div class="name"><code><a href="#MeshConfig-ExtensionProvider-envoy_rate_limit">envoyRateLimit</a></code></div>
+<div class="type"><a href="#MeshConfig-ExtensionProvider-EnvoyRateLimitProvider">EnvoyRateLimitProvider (oneof)</a></div>
+</div></td>
+<td>
+<p>Configures an external rate limit service that implements the Envoy rate limit service
+protocol (envoyproxy/ratelimit), which is asked for a decision on each request.</p>
+
+</td>
+</tr>
+<tr id="MeshConfig-ExtensionProvider-envoy_rate_limit_quota" class="oneof">
+<td><div class="field"><div class="name"><code><a href="#MeshConfig-ExtensionProvider-envoy_rate_limit_quota">envoyRateLimitQuota</a></code></div>
+<div class="type"><a href="#MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider">EnvoyRateLimitQuotaProvider (oneof)</a></div>
+</div></td>
+<td>
+<p>Configures an external quota server that implements the Envoy Rate Limit Quota Service (RLQS)
+protocol. Proxies report usage per bucket over a stream and decide requests locally using
+the assignments the server returns.</p>
+
+</td>
+</tr>
 </tbody>
 </table>
 </section>
@@ -1489,6 +1510,338 @@ The default status is &ldquo;403&rdquo; (HTTP Forbidden).</p>
 </div></td>
 <td>
 <p>If set, the client request body will be included in the authorization request sent to the authorization service.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h4 id="MeshConfig-ExtensionProvider-EnvoyRateLimitProvider">EnvoyRateLimitProvider</h4>
+<section>
+<table class="message-fields">
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="MeshConfig-ExtensionProvider-EnvoyRateLimitProvider-service">
+<td><div class="field"><div class="name"><code><a href="#MeshConfig-ExtensionProvider-EnvoyRateLimitProvider-service">service</a></code></div>
+<div class="type">string</div>
+</div></td>
+<td>
+<p>REQUIRED. Specifies the service that implements the Envoy rate limit service (gRPC).
+The format is <code>[&lt;Namespace&gt;/]&lt;Hostname&gt;</code>. The specification of <code>&lt;Namespace&gt;</code> is required only when it is insufficient
+to unambiguously resolve a service in the service registry. The <code>&lt;Hostname&gt;</code> is a fully qualified host name of a
+service defined by the Kubernetes service or ServiceEntry.</p>
+<p>Example: &ldquo;ratelimit.rate-limit.svc.cluster.local&rdquo; or &ldquo;bar/ratelimit.example.com&rdquo;.</p>
+
+</td>
+</tr>
+<tr id="MeshConfig-ExtensionProvider-EnvoyRateLimitProvider-port">
+<td><div class="field"><div class="name"><code><a href="#MeshConfig-ExtensionProvider-EnvoyRateLimitProvider-port">port</a></code></div>
+<div class="type">uint32</div>
+</div></td>
+<td>
+<p>REQUIRED. Specifies the port of the service.</p>
+
+</td>
+</tr>
+<tr id="MeshConfig-ExtensionProvider-EnvoyRateLimitProvider-timeout">
+<td><div class="field"><div class="name"><code><a href="#MeshConfig-ExtensionProvider-EnvoyRateLimitProvider-timeout">timeout</a></code></div>
+<div class="type"><a href="https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#duration">Duration</a></div>
+</div></td>
+<td>
+<p>The maximum duration that the proxy will wait for a response from the service, used when a
+rule does not set its own timeout (default timeout: 20ms).
+When this timeout condition is met, the request is allowed or rejected according to the <code>failOpen</code>
+field of the rule.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h4 id="MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider">EnvoyRateLimitQuotaProvider</h4>
+<section>
+<table class="message-fields">
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-service">
+<td><div class="field"><div class="name"><code><a href="#MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-service">service</a></code></div>
+<div class="type">string</div>
+</div></td>
+<td>
+<p>REQUIRED. Specifies the service that implements the Envoy rate limit quota service (gRPC).
+The format is <code>[&lt;Namespace&gt;/]&lt;Hostname&gt;</code>. The specification of <code>&lt;Namespace&gt;</code> is required only when it is insufficient
+to unambiguously resolve a service in the service registry. The <code>&lt;Hostname&gt;</code> is a fully qualified host name of a
+service defined by the Kubernetes service or ServiceEntry.</p>
+<p>Example: &ldquo;quota.rate-limit.svc.cluster.local&rdquo; or &ldquo;bar/quota.example.com&rdquo;.</p>
+
+</td>
+</tr>
+<tr id="MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-port">
+<td><div class="field"><div class="name"><code><a href="#MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-port">port</a></code></div>
+<div class="type">uint32</div>
+</div></td>
+<td>
+<p>REQUIRED. Specifies the port of the service.</p>
+
+</td>
+</tr>
+<tr id="MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-domain">
+<td><div class="field"><div class="name"><code><a href="#MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-domain">domain</a></code></div>
+<div class="type">string</div>
+</div></td>
+<td>
+<p>REQUIRED. The domain sent to the quota server. It scopes the buckets of the proxies that use this provider.</p>
+
+</td>
+</tr>
+<tr id="MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-no_assignment_behavior">
+<td><div class="field"><div class="name"><code><a href="#MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-no_assignment_behavior">noAssignmentBehavior</a></code></div>
+<div class="type"><a href="#MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-NoAssignmentBehavior">NoAssignmentBehavior</a></div>
+</div></td>
+<td>
+<p>Behavior before the first assignment for a bucket arrives. Defaults to allowing requests.</p>
+
+</td>
+</tr>
+<tr id="MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-expired_assignment_behavior">
+<td><div class="field"><div class="name"><code><a href="#MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-expired_assignment_behavior">expiredAssignmentBehavior</a></code></div>
+<div class="type"><a href="#MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-ExpiredAssignmentBehavior">ExpiredAssignmentBehavior</a></div>
+</div></td>
+<td>
+<p>Behavior after an assignment has expired. Defaults to allowing requests, and abandoning the bucket immediately.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h5 id="MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-FallbackLimit">FallbackLimit</h5>
+<section>
+<p>A fixed local limit, used as a fallback while there is no usable assignment from the server.</p>
+
+<table class="message-fields">
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-FallbackLimit-requests">
+<td><div class="field"><div class="name"><code><a href="#MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-FallbackLimit-requests">requests</a></code></div>
+<div class="type">uint64</div>
+</div></td>
+<td>
+<p>REQUIRED. The number of requests allowed per <code>per</code>, for each bucket.</p>
+
+</td>
+</tr>
+<tr id="MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-FallbackLimit-per">
+<td><div class="field"><div class="name"><code><a href="#MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-FallbackLimit-per">per</a></code></div>
+<div class="type"><a href="#MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-FallbackLimit-Unit">Unit</a></div>
+</div></td>
+<td>
+<p>REQUIRED. The period <code>requests</code> refers to.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h6 id="MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-FallbackLimit-Unit">Unit</h6>
+<section>
+<p>Unit is the period the <code>requests</code> count refers to.</p>
+
+<table class="enum-values">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-FallbackLimit-Unit-UNIT_UNSPECIFIED">
+<td><code><a href="#MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-FallbackLimit-Unit-UNIT_UNSPECIFIED">UNIT_UNSPECIFIED</a></code></td>
+<td>
+</td>
+</tr>
+<tr id="MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-FallbackLimit-Unit-SECOND">
+<td><code><a href="#MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-FallbackLimit-Unit-SECOND">SECOND</a></code></td>
+<td>
+</td>
+</tr>
+<tr id="MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-FallbackLimit-Unit-MINUTE">
+<td><code><a href="#MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-FallbackLimit-Unit-MINUTE">MINUTE</a></code></td>
+<td>
+</td>
+</tr>
+<tr id="MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-FallbackLimit-Unit-HOUR">
+<td><code><a href="#MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-FallbackLimit-Unit-HOUR">HOUR</a></code></td>
+<td>
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h5 id="MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-NoAssignmentBehavior">NoAssignmentBehavior</h5>
+<section>
+<p>What the proxy does for a bucket after its first request matched and before the server
+has sent the first assignment for it.</p>
+
+<table class="message-fields">
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-NoAssignmentBehavior-action">
+<td><div class="field"><div class="name"><code><a href="#MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-NoAssignmentBehavior-action">action</a></code></div>
+<div class="type"><a href="#MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-NoAssignmentBehavior-Action">Action</a></div>
+</div></td>
+<td>
+<p>Defaults to <code>ALLOW</code>.</p>
+
+</td>
+</tr>
+<tr id="MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-NoAssignmentBehavior-fallback_limit">
+<td><div class="field"><div class="name"><code><a href="#MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-NoAssignmentBehavior-fallback_limit">fallbackLimit</a></code></div>
+<div class="type"><a href="#MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-FallbackLimit">FallbackLimit</a></div>
+</div></td>
+<td>
+<p>The limit to apply. Required when <code>action</code> is <code>LOCAL_LIMIT</code>, and must not be set otherwise.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h6 id="MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-NoAssignmentBehavior-Action">Action</h6>
+<section>
+<table class="enum-values">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-NoAssignmentBehavior-Action-ALLOW">
+<td><code><a href="#MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-NoAssignmentBehavior-Action-ALLOW">ALLOW</a></code></td>
+<td>
+<p>Requests are allowed.</p>
+
+</td>
+</tr>
+<tr id="MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-NoAssignmentBehavior-Action-DENY">
+<td><code><a href="#MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-NoAssignmentBehavior-Action-DENY">DENY</a></code></td>
+<td>
+<p>Requests are rejected.</p>
+
+</td>
+</tr>
+<tr id="MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-NoAssignmentBehavior-Action-LOCAL_LIMIT">
+<td><code><a href="#MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-NoAssignmentBehavior-Action-LOCAL_LIMIT">LOCAL_LIMIT</a></code></td>
+<td>
+<p>Requests are limited by <code>fallback_limit</code>.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h5 id="MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-ExpiredAssignmentBehavior">ExpiredAssignmentBehavior</h5>
+<section>
+<p>What the proxy does for a bucket whose assignment has expired without a new one arriving.
+The lifetime of an assignment is set by the server in its response; there is no client side
+lifetime.</p>
+
+<table class="message-fields">
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-ExpiredAssignmentBehavior-action">
+<td><div class="field"><div class="name"><code><a href="#MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-ExpiredAssignmentBehavior-action">action</a></code></div>
+<div class="type"><a href="#MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-ExpiredAssignmentBehavior-Action">Action</a></div>
+</div></td>
+<td>
+<p>Defaults to <code>ALLOW</code>.</p>
+
+</td>
+</tr>
+<tr id="MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-ExpiredAssignmentBehavior-fallback_limit">
+<td><div class="field"><div class="name"><code><a href="#MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-ExpiredAssignmentBehavior-fallback_limit">fallbackLimit</a></code></div>
+<div class="type"><a href="#MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-FallbackLimit">FallbackLimit</a></div>
+</div></td>
+<td>
+<p>The limit to apply. Required when <code>action</code> is <code>LOCAL_LIMIT</code>, and must not be set otherwise.</p>
+
+</td>
+</tr>
+<tr id="MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-ExpiredAssignmentBehavior-expired_assignment_behavior_timeout">
+<td><div class="field"><div class="name"><code><a href="#MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-ExpiredAssignmentBehavior-expired_assignment_behavior_timeout">expiredAssignmentBehaviorTimeout</a></code></div>
+<div class="type"><a href="https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#duration">Duration</a></div>
+</div></td>
+<td>
+<p>How long this behavior applies after the assignment expired. After it elapses the bucket is
+abandoned and the next request starts again with <code>no_assignment_behavior</code>. If unset, the
+bucket is abandoned as soon as its assignment expires. Must be greater than zero.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h6 id="MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-ExpiredAssignmentBehavior-Action">Action</h6>
+<section>
+<table class="enum-values">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-ExpiredAssignmentBehavior-Action-ALLOW">
+<td><code><a href="#MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-ExpiredAssignmentBehavior-Action-ALLOW">ALLOW</a></code></td>
+<td>
+<p>Requests are allowed.</p>
+
+</td>
+</tr>
+<tr id="MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-ExpiredAssignmentBehavior-Action-DENY">
+<td><code><a href="#MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-ExpiredAssignmentBehavior-Action-DENY">DENY</a></code></td>
+<td>
+<p>Requests are rejected.</p>
+
+</td>
+</tr>
+<tr id="MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-ExpiredAssignmentBehavior-Action-LOCAL_LIMIT">
+<td><code><a href="#MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-ExpiredAssignmentBehavior-Action-LOCAL_LIMIT">LOCAL_LIMIT</a></code></td>
+<td>
+<p>Requests are limited by <code>fallback_limit</code>.</p>
+
+</td>
+</tr>
+<tr id="MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-ExpiredAssignmentBehavior-Action-REUSE_LAST_ASSIGNMENT">
+<td><code><a href="#MeshConfig-ExtensionProvider-EnvoyRateLimitQuotaProvider-ExpiredAssignmentBehavior-Action-REUSE_LAST_ASSIGNMENT">REUSE_LAST_ASSIGNMENT</a></code></td>
+<td>
+<p>The last assignment received for the bucket keeps being applied.</p>
 
 </td>
 </tr>

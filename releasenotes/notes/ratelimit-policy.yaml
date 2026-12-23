@@ -1,0 +1,10 @@
+apiVersion: release-notes/v2
+kind: feature
+area: traffic-management
+issue:
+- 63530
+releaseNotes:
+- |
+    **Added** the experimental `RateLimitPolicy` API (`extensions.istio.io/v1alpha1`) for local and global request
+    rate limits on Gateways, with an explicit stage relative to authentication, and the `envoyRateLimit` and
+    `envoyRateLimitQuota` mesh config extension providers.

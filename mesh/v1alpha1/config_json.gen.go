@@ -138,6 +138,61 @@ func (this *MeshConfig_ExtensionProvider_EnvoyExternalAuthorizationGrpcProvider)
 	return ConfigUnmarshaler.Unmarshal(bytes.NewReader(b), this)
 }
 
+// MarshalJSON is a custom marshaler for MeshConfig_ExtensionProvider_EnvoyRateLimitProvider
+func (this *MeshConfig_ExtensionProvider_EnvoyRateLimitProvider) MarshalJSON() ([]byte, error) {
+	str, err := ConfigMarshaler.MarshalToString(this)
+	return []byte(str), err
+}
+
+// UnmarshalJSON is a custom unmarshaler for MeshConfig_ExtensionProvider_EnvoyRateLimitProvider
+func (this *MeshConfig_ExtensionProvider_EnvoyRateLimitProvider) UnmarshalJSON(b []byte) error {
+	return ConfigUnmarshaler.Unmarshal(bytes.NewReader(b), this)
+}
+
+// MarshalJSON is a custom marshaler for MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider
+func (this *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider) MarshalJSON() ([]byte, error) {
+	str, err := ConfigMarshaler.MarshalToString(this)
+	return []byte(str), err
+}
+
+// UnmarshalJSON is a custom unmarshaler for MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider
+func (this *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider) UnmarshalJSON(b []byte) error {
+	return ConfigUnmarshaler.Unmarshal(bytes.NewReader(b), this)
+}
+
+// MarshalJSON is a custom marshaler for MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit
+func (this *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit) MarshalJSON() ([]byte, error) {
+	str, err := ConfigMarshaler.MarshalToString(this)
+	return []byte(str), err
+}
+
+// UnmarshalJSON is a custom unmarshaler for MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit
+func (this *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit) UnmarshalJSON(b []byte) error {
+	return ConfigUnmarshaler.Unmarshal(bytes.NewReader(b), this)
+}
+
+// MarshalJSON is a custom marshaler for MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior
+func (this *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior) MarshalJSON() ([]byte, error) {
+	str, err := ConfigMarshaler.MarshalToString(this)
+	return []byte(str), err
+}
+
+// UnmarshalJSON is a custom unmarshaler for MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior
+func (this *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior) UnmarshalJSON(b []byte) error {
+	return ConfigUnmarshaler.Unmarshal(bytes.NewReader(b), this)
+}
+
+// MarshalJSON is a custom marshaler for MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior
+func (this *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior) MarshalJSON() ([]byte, error) {
+	str, err := ConfigMarshaler.MarshalToString(this)
+	return []byte(str), err
+}
+
+// UnmarshalJSON is a custom unmarshaler for MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior
+func (this *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior) UnmarshalJSON(b []byte) error {
+	return ConfigUnmarshaler.Unmarshal(bytes.NewReader(b), this)
+}
+
 // MarshalJSON is a custom marshaler for MeshConfig_ExtensionProvider_ZipkinTracingProvider
 func (this *MeshConfig_ExtensionProvider_ZipkinTracingProvider) MarshalJSON() ([]byte, error) {
 	str, err := ConfigMarshaler.MarshalToString(this)

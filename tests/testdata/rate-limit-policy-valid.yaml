@@ -1,0 +1,90 @@
+apiVersion: extensions.istio.io/v1alpha1
+kind: RateLimitPolicy
+metadata:
+  name: edge-limits
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: edge
+  mode: ENFORCE
+  response:
+    status: 429
+    headers: STANDARD
+  rules:
+  - name: coarse-per-address
+    stage: PRE_AUTH
+    match:
+      hosts: ["api.example.com"]
+      paths:
+      - prefix: /
+      methods: ["GET", "POST"]
+    key:
+    - source: REMOTE_ADDRESS
+      maskBits: 32
+      ipv6MaskBits: 64
+    limit:
+      local:
+        requests: 50
+        per: SECOND
+        burst: 100
+        scope: GATEWAY
+  - name: per-client
+    stage: POST_AUTH
+    match:
+      hosts: ["api.example.com"]
+    key:
+    - source: JWT_CLAIM
+      claim: sub
+    limit:
+      global:
+        provider: ratelimit
+        domain: edge
+        failOpen: true
+        timeout: 50ms
+---
+apiVersion: extensions.istio.io/v1alpha1
+kind: RateLimitPolicy
+metadata:
+  name: header-key-hashed
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: edge
+  mode: SHADOW
+  rules:
+  - name: by-api-key
+    stage: PRE_AUTH
+    key:
+    - source: HEADER
+      name: x-api-key
+      transform: SHA256
+      match:
+        prefix: "k-"
+    - source: STATIC
+      value: public
+    limit:
+      local:
+        requests: 5
+        per: MINUTE
+---
+apiVersion: extensions.istio.io/v1alpha1
+kind: RateLimitPolicy
+metadata:
+  name: principal-global
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: edge
+  rules:
+  - name: by-principal
+    stage: POST_AUTH
+    key:
+    - source: PRINCIPAL
+    - source: PATH
+    limit:
+      global:
+        provider: quota
+        domain: edge

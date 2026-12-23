@@ -1,0 +1,930 @@
+---
+title: Rate Limit Policy
+description: Configure local and global request rate limits on gateways, before or after authentication.
+location: https://istio.io/docs/reference/config/proxy_extensions/rate_limit_policy.html
+layout: protoc-gen-docs
+generator: protoc-gen-docs
+schema: istio.extensions.v1alpha1.RateLimitPolicy
+aliases: [/docs/reference/config/extensions/v1alpha1/rate_limit_policy]
+number_of_entries: 18
+---
+<p>RateLimitPolicy configures request rate limits for the workloads behind the
+resources named in <code>targetRefs</code>.</p>
+<p>Each rule has a limit that is either local or global:</p>
+<ul>
+<li>A local limit is enforced by the proxy itself and needs no external
+service. The budget is either per proxy replica, or shared by all replicas
+of the target (<code>scope: GATEWAY</code>), in which case it is approximate: it is
+divided evenly across the replicas, and counters reset when a replica restarts.</li>
+<li>A global limit asks an external service, named by an extension provider in
+<code>meshConfig.extensionProviders</code>, whether the request is within its limit.
+The rule only declares the key that identifies the bucket. The numeric
+limits are kept by the service, which is not configured by Istio. The
+provider decides which protocol is spoken (<code>envoyRateLimit</code> or
+<code>envoyRateLimitQuota</code>) and what the external state is stored in.</li>
+</ul>
+<p>Each rule runs either before authentication (<code>PRE_AUTH</code>) or after
+authentication and before authorization (<code>POST_AUTH</code>). Keys that depend on
+a verified identity are only valid on <code>POST_AUTH</code> rules.</p>
+<p>The following policy limits each address before authentication with a local
+limit, and each authenticated client after it with a global limit.</p>
+<pre><code class="language-yaml">apiVersion: extensions.istio.io/v1alpha1
+kind: RateLimitPolicy
+metadata:
+  name: edge-limits
+  namespace: istio-system
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: edge
+  mode: ENFORCE
+  response:
+    status: 429
+    headers: STANDARD
+  rules:
+  - name: coarse-per-address
+    stage: PRE_AUTH
+    match:
+      hosts: [&quot;api.example.com&quot;]
+    key:
+    - source: REMOTE_ADDRESS
+      maskBits: 32
+    limit:
+      local:
+        requests: 50
+        per: SECOND
+        burst: 100
+        scope: GATEWAY
+  - name: per-client
+    stage: POST_AUTH
+    match:
+      hosts: [&quot;api.example.com&quot;]
+    key:
+    - source: JWT_CLAIM
+      claim: sub
+    limit:
+      global:
+        provider: ratelimit
+        domain: edge
+        failOpen: true
+        timeout: 50ms
+</code></pre>
+<p>The provider named by <code>global.provider</code> is declared in the mesh config:</p>
+<pre><code class="language-yaml">meshConfig:
+  extensionProviders:
+  - name: ratelimit
+    envoyRateLimit:
+      service: ratelimit.rate-limit.svc.cluster.local
+      port: 8081
+</code></pre>
+
+<h2 id="RateLimitPolicy">RateLimitPolicy</h2>
+<section>
+
+<table class="message-fields">
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="RateLimitPolicy-target_refs">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-target_refs">targetRefs</a></code></div>
+<div class="type"><a href="https://istio.io/docs/reference/config/type/workload-selector.html#PolicyTargetReference">PolicyTargetReference[]</a></div>
+<div class="required">Required</div>
+</div></td>
+<td>
+<p>Selects the proxies the policy applies to. Currently, the following
+resource attachment types are supported:</p>
+<ul>
+<li><code>kind: Gateway</code> with <code>group: gateway.networking.k8s.io</code> in the same namespace.</li>
+</ul>
+<p>Attachment to <code>HTTPRoute</code> and to waypoint Gateways is not supported in
+this version.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-mode">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-mode">mode</a></code></div>
+<div class="type"><a href="#RateLimitPolicy-Mode">Mode</a></div>
+</div></td>
+<td>
+<p>Whether requests over a limit are rejected. Defaults to <code>ENFORCE</code>.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-response">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-response">response</a></code></div>
+<div class="type"><a href="#RateLimitPolicy-Response">Response</a></div>
+</div></td>
+<td>
+<p>How a rejected request is answered.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-rules">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-rules">rules</a></code></div>
+<div class="type"><a href="#RateLimitPolicy-Rule">Rule[]</a></div>
+<div class="required">Required</div>
+</div></td>
+<td>
+<p>The rules of the policy. A request is checked against every rule whose
+<code>match</code> it satisfies; it is rejected if any enforced rule rejects it.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h3 id="RateLimitPolicy-Response">Response</h3>
+<section>
+<p>Response configures the answer to a request that is over a limit.</p>
+
+<table class="message-fields">
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="RateLimitPolicy-Response-status">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-Response-status">status</a></code></div>
+<div class="type">uint32</div>
+</div></td>
+<td>
+<p>The HTTP status code of a rejected request. Defaults to 429.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-Response-headers">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-Response-headers">headers</a></code></div>
+<div class="type"><a href="#RateLimitPolicy-Response-HeadersMode">HeadersMode</a></div>
+</div></td>
+<td>
+<p>Which rate limit headers are set on responses. Defaults to <code>STANDARD</code>.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h4 id="RateLimitPolicy-Response-HeadersMode">HeadersMode</h4>
+<section>
+<p>HeadersMode selects the rate limit headers added to responses.</p>
+
+<table class="enum-values">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="RateLimitPolicy-Response-HeadersMode-STANDARD">
+<td><code><a href="#RateLimitPolicy-Response-HeadersMode-STANDARD">STANDARD</a></code></td>
+<td>
+<p>Add the <code>RateLimit</code> and <code>RateLimit-Policy</code> headers from the IETF
+RateLimit header fields draft.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-Response-HeadersMode-NONE">
+<td><code><a href="#RateLimitPolicy-Response-HeadersMode-NONE">NONE</a></code></td>
+<td>
+<p>Do not add rate limit headers.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h3 id="RateLimitPolicy-Rule">Rule</h3>
+<section>
+<p>Rule is one limit, the traffic it applies to, and the key that
+identifies a bucket.</p>
+
+<table class="message-fields">
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="RateLimitPolicy-Rule-name">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-Rule-name">name</a></code></div>
+<div class="type">string</div>
+<div class="required">Required</div>
+</div></td>
+<td>
+<p>REQUIRED. A name for the rule, unique in the policy. It is used in
+status messages and as the base of generated statistics names.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-Rule-stage">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-Rule-stage">stage</a></code></div>
+<div class="type"><a href="#RateLimitPolicy-Stage">Stage</a></div>
+<div class="required">Required</div>
+</div></td>
+<td>
+<p>REQUIRED. Whether the rule runs before or after authentication.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-Rule-match">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-Rule-match">match</a></code></div>
+<div class="type"><a href="#RateLimitPolicy-Match">Match</a></div>
+</div></td>
+<td>
+<p>The traffic the rule applies to. If omitted, the rule applies to all
+requests handled by the targets.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-Rule-key">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-Rule-key">key</a></code></div>
+<div class="type"><a href="#RateLimitPolicy-Key">Key[]</a></div>
+</div></td>
+<td>
+<p>The values that identify a bucket. Each distinct combination of values
+gets its own budget. For a local limit, an empty list means a single
+bucket for all matching requests. For a global limit, the list is the
+descriptor sent to the rate limit service, in order.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-Rule-limit">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-Rule-limit">limit</a></code></div>
+<div class="type"><a href="#RateLimitPolicy-Limit">Limit</a></div>
+<div class="required">Required</div>
+</div></td>
+<td>
+<p>REQUIRED. The limit applied to each bucket.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h3 id="RateLimitPolicy-Match">Match</h3>
+<section>
+<p>Match selects requests. All the conditions that are set must be satisfied.
+Within one list, any entry may match.</p>
+
+<table class="message-fields">
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="RateLimitPolicy-Match-hosts">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-Match-hosts">hosts</a></code></div>
+<div class="type">string[]</div>
+</div></td>
+<td>
+<p>Host names matched against the request authority, port excluded.
+A leading wildcard label (<code>*.example.com</code>) is allowed.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-Match-paths">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-Match-paths">paths</a></code></div>
+<div class="type"><a href="#RateLimitPolicy-PathMatch">PathMatch[]</a></div>
+</div></td>
+<td>
+<p>Path matches. The query string is not part of the path.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-Match-methods">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-Match-methods">methods</a></code></div>
+<div class="type">string[]</div>
+</div></td>
+<td>
+<p>HTTP methods, in upper case, for example <code>GET</code>.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h3 id="RateLimitPolicy-PathMatch">PathMatch</h3>
+<section>
+<p>PathMatch matches the request path.</p>
+
+<table class="message-fields">
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="RateLimitPolicy-PathMatch-exact" class="oneof oneof-start">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-PathMatch-exact">exact</a></code></div>
+<div class="type">string (oneof)</div>
+</div></td>
+<td>
+<p>The path must be equal to this value.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-PathMatch-prefix" class="oneof">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-PathMatch-prefix">prefix</a></code></div>
+<div class="type">string (oneof)</div>
+</div></td>
+<td>
+<p>The path must start with this value.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h3 id="RateLimitPolicy-Key">Key</h3>
+<section>
+<p>Key is one component of the bucket identity.</p>
+
+<table class="message-fields">
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="RateLimitPolicy-Key-source">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-Key-source">source</a></code></div>
+<div class="type"><a href="#RateLimitPolicy-Key-Source">Source</a></div>
+<div class="required">Required</div>
+</div></td>
+<td>
+<p>REQUIRED. The source of the value.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-Key-mask_bits">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-Key-mask_bits">maskBits</a></code></div>
+<div class="type"><a href="#google-protobuf-UInt32Value">UInt32Value</a></div>
+</div></td>
+<td>
+<p>For source <code>REMOTE_ADDRESS</code>: the number of leading bits of an IPv4
+address that identify a bucket. Defaults to 32.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-Key-ipv6_mask_bits">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-Key-ipv6_mask_bits">ipv6MaskBits</a></code></div>
+<div class="type"><a href="#google-protobuf-UInt32Value">UInt32Value</a></div>
+</div></td>
+<td>
+<p>For source <code>REMOTE_ADDRESS</code>: the number of leading bits of an IPv6
+address that identify a bucket. Defaults to 64.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-Key-name">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-Key-name">name</a></code></div>
+<div class="type">string</div>
+</div></td>
+<td>
+<p>For source <code>HEADER</code>: the header name.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-Key-match">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-Key-match">match</a></code></div>
+<div class="type"><a href="#RateLimitPolicy-HeaderMatch">HeaderMatch</a></div>
+</div></td>
+<td>
+<p>For source <code>HEADER</code>: if set, the key is only added to the descriptor
+when the header value satisfies the match. Otherwise the rule does not
+apply to the request.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-Key-transform">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-Key-transform">transform</a></code></div>
+<div class="type"><a href="#RateLimitPolicy-Key-Transform">Transform</a></div>
+</div></td>
+<td>
+<p>For source <code>HEADER</code>: a transform applied to the value. Defaults to <code>NONE</code>.
+For a global limit, <code>SHA256</code> depends on proxy support for hashing a
+descriptor value.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-Key-claim">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-Key-claim">claim</a></code></div>
+<div class="type">string</div>
+</div></td>
+<td>
+<p>For source <code>JWT_CLAIM</code>: the claim name. A nested claim is addressed
+with <code>.</code> separated names.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-Key-value">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-Key-value">value</a></code></div>
+<div class="type">string</div>
+</div></td>
+<td>
+<p>For source <code>STATIC</code>: the value.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-Key-descriptor_key">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-Key-descriptor_key">descriptorKey</a></code></div>
+<div class="type">string</div>
+</div></td>
+<td>
+<p>The name this key has in the descriptor sent to a rate limit service.
+Defaults to a name derived from the source (for <code>HEADER</code>, the header
+name; for <code>JWT_CLAIM</code>, the claim name). Ignored for local limits.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h4 id="RateLimitPolicy-Key-Source">Source</h4>
+<section>
+<p>Source is where the value of a key comes from.</p>
+
+<table class="enum-values">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="RateLimitPolicy-Key-Source-SOURCE_UNSPECIFIED">
+<td><code><a href="#RateLimitPolicy-Key-Source-SOURCE_UNSPECIFIED">SOURCE_UNSPECIFIED</a></code></td>
+<td>
+</td>
+</tr>
+<tr id="RateLimitPolicy-Key-Source-REMOTE_ADDRESS">
+<td><code><a href="#RateLimitPolicy-Key-Source-REMOTE_ADDRESS">REMOTE_ADDRESS</a></code></td>
+<td>
+<p>The client address as seen by the proxy, optionally masked.
+Behind a trusted proxy, this follows the configured number of
+trusted hops. Available at both stages.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-Key-Source-HOST">
+<td><code><a href="#RateLimitPolicy-Key-Source-HOST">HOST</a></code></td>
+<td>
+<p>The request authority, port excluded. Available at both stages.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-Key-Source-METHOD">
+<td><code><a href="#RateLimitPolicy-Key-Source-METHOD">METHOD</a></code></td>
+<td>
+<p>The HTTP method. Available at both stages.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-Key-Source-PATH">
+<td><code><a href="#RateLimitPolicy-Key-Source-PATH">PATH</a></code></td>
+<td>
+<p>The request path, query string excluded. Available at both stages.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-Key-Source-HEADER">
+<td><code><a href="#RateLimitPolicy-Key-Source-HEADER">HEADER</a></code></td>
+<td>
+<p>The value of a request header, named in <code>name</code>. The value is chosen by
+the client. Using it on a <code>PRE_AUTH</code> rule is allowed but is not
+a trusted identity.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-Key-Source-JWT_CLAIM">
+<td><code><a href="#RateLimitPolicy-Key-Source-JWT_CLAIM">JWT_CLAIM</a></code></td>
+<td>
+<p>The value of a claim of a verified JWT, named in <code>claim</code>. Only valid
+on <code>POST_AUTH</code> rules.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-Key-Source-PRINCIPAL">
+<td><code><a href="#RateLimitPolicy-Key-Source-PRINCIPAL">PRINCIPAL</a></code></td>
+<td>
+<p>The authenticated peer principal (the mTLS peer identity). Only valid
+on <code>POST_AUTH</code> rules.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-Key-Source-STATIC">
+<td><code><a href="#RateLimitPolicy-Key-Source-STATIC">STATIC</a></code></td>
+<td>
+<p>The fixed string in <code>value</code>. It is useful to select a bucket that is
+shared by all requests of a rule.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h4 id="RateLimitPolicy-Key-Transform">Transform</h4>
+<section>
+<p>Transform is applied to a header value before it is used as a key.</p>
+
+<table class="enum-values">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="RateLimitPolicy-Key-Transform-NONE">
+<td><code><a href="#RateLimitPolicy-Key-Transform-NONE">NONE</a></code></td>
+<td>
+<p>The value is used as is.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-Key-Transform-SHA256">
+<td><code><a href="#RateLimitPolicy-Key-Transform-SHA256">SHA256</a></code></td>
+<td>
+<p>The value is replaced by its SHA-256 digest, hex encoded, so the raw
+value is not sent to a rate limit service.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h3 id="RateLimitPolicy-HeaderMatch">HeaderMatch</h3>
+<section>
+<p>HeaderMatch matches a header value.</p>
+
+<table class="message-fields">
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="RateLimitPolicy-HeaderMatch-exact" class="oneof oneof-start">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-HeaderMatch-exact">exact</a></code></div>
+<div class="type">string (oneof)</div>
+</div></td>
+<td>
+<p>The value must be equal to this string.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-HeaderMatch-prefix" class="oneof">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-HeaderMatch-prefix">prefix</a></code></div>
+<div class="type">string (oneof)</div>
+</div></td>
+<td>
+<p>The value must start with this string.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-HeaderMatch-regex" class="oneof">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-HeaderMatch-regex">regex</a></code></div>
+<div class="type">string (oneof)</div>
+</div></td>
+<td>
+<p>The value must match this RE2 regular expression in full.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-HeaderMatch-invert">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-HeaderMatch-invert">invert</a></code></div>
+<div class="type">bool</div>
+</div></td>
+<td>
+<p>If true, the condition is satisfied when the value does not match.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h3 id="RateLimitPolicy-Limit">Limit</h3>
+<section>
+<p>Limit is the limit applied to each bucket. Exactly one of <code>local</code> and
+<code>global</code> must be set.</p>
+
+<table class="message-fields">
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="RateLimitPolicy-Limit-local" class="oneof oneof-start">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-Limit-local">local</a></code></div>
+<div class="type"><a href="#RateLimitPolicy-LocalLimit">LocalLimit (oneof)</a></div>
+</div></td>
+<td>
+<p>A limit enforced by the proxy, with no external service.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-Limit-global" class="oneof">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-Limit-global">global</a></code></div>
+<div class="type"><a href="#RateLimitPolicy-GlobalLimit">GlobalLimit (oneof)</a></div>
+</div></td>
+<td>
+<p>A limit decided by an external service.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h3 id="RateLimitPolicy-LocalLimit">LocalLimit</h3>
+<section>
+<p>LocalLimit is a token bucket kept in the proxy.</p>
+
+<table class="message-fields">
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="RateLimitPolicy-LocalLimit-requests">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-LocalLimit-requests">requests</a></code></div>
+<div class="type">uint32</div>
+<div class="required">Required</div>
+</div></td>
+<td>
+<p>REQUIRED. The number of requests allowed per <code>per</code>, for each bucket.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-LocalLimit-per">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-LocalLimit-per">per</a></code></div>
+<div class="type"><a href="#RateLimitPolicy-LocalLimit-Unit">Unit</a></div>
+<div class="required">Required</div>
+</div></td>
+<td>
+<p>REQUIRED. The period the budget refills over.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-LocalLimit-burst">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-LocalLimit-burst">burst</a></code></div>
+<div class="type">uint32</div>
+</div></td>
+<td>
+<p>The largest number of requests that can be accepted at once. Defaults
+to <code>requests</code>. Must not be smaller than <code>requests</code>.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-LocalLimit-scope">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-LocalLimit-scope">scope</a></code></div>
+<div class="type"><a href="#RateLimitPolicy-LocalLimit-Scope">Scope</a></div>
+</div></td>
+<td>
+<p>Whether the budget is per proxy or shared. Defaults to <code>PROXY</code>.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h4 id="RateLimitPolicy-LocalLimit-Unit">Unit</h4>
+<section>
+<p>Unit is the period the <code>requests</code> count refers to.</p>
+
+<table class="enum-values">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="RateLimitPolicy-LocalLimit-Unit-UNIT_UNSPECIFIED">
+<td><code><a href="#RateLimitPolicy-LocalLimit-Unit-UNIT_UNSPECIFIED">UNIT_UNSPECIFIED</a></code></td>
+<td>
+</td>
+</tr>
+<tr id="RateLimitPolicy-LocalLimit-Unit-SECOND">
+<td><code><a href="#RateLimitPolicy-LocalLimit-Unit-SECOND">SECOND</a></code></td>
+<td>
+</td>
+</tr>
+<tr id="RateLimitPolicy-LocalLimit-Unit-MINUTE">
+<td><code><a href="#RateLimitPolicy-LocalLimit-Unit-MINUTE">MINUTE</a></code></td>
+<td>
+</td>
+</tr>
+<tr id="RateLimitPolicy-LocalLimit-Unit-HOUR">
+<td><code><a href="#RateLimitPolicy-LocalLimit-Unit-HOUR">HOUR</a></code></td>
+<td>
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h4 id="RateLimitPolicy-LocalLimit-Scope">Scope</h4>
+<section>
+<p>Scope selects what a local budget is shared by.</p>
+
+<table class="enum-values">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="RateLimitPolicy-LocalLimit-Scope-PROXY">
+<td><code><a href="#RateLimitPolicy-LocalLimit-Scope-PROXY">PROXY</a></code></td>
+<td>
+<p>Each proxy replica has its own budget. The effective limit of the
+target is the budget times the number of replicas.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-LocalLimit-Scope-GATEWAY">
+<td><code><a href="#RateLimitPolicy-LocalLimit-Scope-GATEWAY">GATEWAY</a></code></td>
+<td>
+<p>The budget is shared by the replicas of the target, split evenly
+between them. A client whose requests all reach one replica (for
+example on a single HTTP/2 connection) can see the budget divided by
+the number of replicas. Counters reset when a replica restarts. This
+scope needs the proxy to know its own replicas (self-discovery). If the
+target does not have it, the policy reports it in its status.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h3 id="RateLimitPolicy-GlobalLimit">GlobalLimit</h3>
+<section>
+<p>GlobalLimit sends a descriptor to an external service, which holds the
+numeric limits.</p>
+
+<table class="message-fields">
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="RateLimitPolicy-GlobalLimit-provider">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-GlobalLimit-provider">provider</a></code></div>
+<div class="type">string</div>
+<div class="required">Required</div>
+</div></td>
+<td>
+<p>REQUIRED. The name of an entry in <code>meshConfig.extensionProviders</code> of
+type <code>envoyRateLimit</code> or <code>envoyRateLimitQuota</code>.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-GlobalLimit-domain">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-GlobalLimit-domain">domain</a></code></div>
+<div class="type">string</div>
+</div></td>
+<td>
+<p>The domain sent to the service. For <code>envoyRateLimitQuota</code> providers
+this overrides the domain set on the provider.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-GlobalLimit-fail_open">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-GlobalLimit-fail_open">failOpen</a></code></div>
+<div class="type">bool</div>
+</div></td>
+<td>
+<p>If true, requests are allowed when the service cannot be reached or does
+not answer within <code>timeout</code>. If false, they are rejected with the
+response status. Defaults to false. For <code>envoyRateLimitQuota</code> providers,
+the behavior when no answer has arrived is set by the provider instead.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-GlobalLimit-timeout">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-GlobalLimit-timeout">timeout</a></code></div>
+<div class="type"><a href="https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#duration">Duration</a></div>
+</div></td>
+<td>
+<p>The time to wait for the service. It is part of the latency of each
+request. Defaults to the timeout of the provider.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h3 id="RateLimitPolicy-Mode">Mode</h3>
+<section>
+<p>Mode controls whether a limit that is exceeded rejects the request.</p>
+
+<table class="enum-values">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="RateLimitPolicy-Mode-ENFORCE">
+<td><code><a href="#RateLimitPolicy-Mode-ENFORCE">ENFORCE</a></code></td>
+<td>
+<p>Requests over the limit are rejected with the configured response status.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-Mode-SHADOW">
+<td><code><a href="#RateLimitPolicy-Mode-SHADOW">SHADOW</a></code></td>
+<td>
+<p>Requests over the limit are counted and the rate limit response headers
+are set, but the request is not rejected.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h3 id="RateLimitPolicy-Stage">Stage</h3>
+<section>
+<p>Stage is the position of a rule relative to authentication.</p>
+
+<table class="enum-values">
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="RateLimitPolicy-Stage-STAGE_UNSPECIFIED">
+<td><code><a href="#RateLimitPolicy-Stage-STAGE_UNSPECIFIED">STAGE_UNSPECIFIED</a></code></td>
+<td>
+</td>
+</tr>
+<tr id="RateLimitPolicy-Stage-PRE_AUTH">
+<td><code><a href="#RateLimitPolicy-Stage-PRE_AUTH">PRE_AUTH</a></code></td>
+<td>
+<p>The rule runs before authentication. Requests that authentication
+would reject are counted. The only identity available is the one the
+client presents (address, headers), which the client chooses, so
+limits at this stage are coarse.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-Stage-POST_AUTH">
+<td><code><a href="#RateLimitPolicy-Stage-POST_AUTH">POST_AUTH</a></code></td>
+<td>
+<p>The rule runs after authentication and before authorization. Keys
+derived from verified identity are available. Requests that
+authorization denies are counted.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h4 id="google-protobuf-UInt32Value">UInt32Value</h4>
+<section>
+<p>Wrapper message for <code>uint32</code>.</p>
+<p>The JSON representation for <code>UInt32Value</code> is JSON number.</p>
+
+<table class="message-fields">
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="google-protobuf-UInt32Value-value">
+<td><div class="field"><div class="name"><code><a href="#google-protobuf-UInt32Value-value">value</a></code></div>
+<div class="type">uint32</div>
+</div></td>
+<td>
+<p>The uint32 value.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
