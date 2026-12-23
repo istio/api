@@ -2954,10 +2954,9 @@ type MeshConfig_ExtensionProvider_EnvoyExternalAuthorizationHttpProvider struct 
 	// List of headers from the authorization service that should be added or overridden in the original request and
 	// forwarded to the upstream when the authorization check result is allowed (HTTP code 200).
 	// If not specified, the original request will not be modified and forwarded to backend as-is.
-	// Note, any existing headers will be overridden.
-	//
-	// A header in this list is only added or overridden when the authorization service response
-	// includes it. If the authorization service allows a request without returning a listed header,
+	// Note, a header in this list is added or overridden only when the authorization service
+	// response includes it; in that case any existing header with the same name is overridden.
+	// If the authorization service allows a request without returning a listed header,
 	// a client-supplied header with the same name is forwarded to the backend unchanged. If the
 	// backend trusts such a header to carry an identity or a role, the authorization service must
 	// set it on every allowed response, or the deployment must strip it from client requests
