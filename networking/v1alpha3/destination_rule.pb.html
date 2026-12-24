@@ -6,7 +6,7 @@ layout: protoc-gen-docs
 generator: protoc-gen-docs
 schema: istio.networking.v1alpha3.DestinationRule
 aliases: [/docs/reference/config/networking/v1alpha3/destination-rule]
-number_of_entries: 35
+number_of_entries: 36
 ---
 <p><code>DestinationRule</code> defines policies that apply to traffic intended for a
 service after routing has occurred. These rules specify configuration
@@ -839,7 +839,8 @@ This should be enabled for services that require warm up time to serve full prod
 Please note that this is most effective when few new endpoints come up like scale event in Kubernetes. When all the
 endpoints are relatively new like new deployment, this is not very effective as all endpoints end up getting same
 amount of requests.
-Currently this is only supported for ROUND_ROBIN and LEAST_REQUEST load balancers.</p>
+Currently this is only supported for ROUND_ROBIN and LEAST_REQUEST load balancers, and for
+<code>backendUtilization</code> in Envoy proxies.</p>
 
 </td>
 </tr>
@@ -1161,6 +1162,74 @@ For example, the string <code>named_metrics.foo</code>.</p>
 <code>application_utilization</code> metric.
 If specified, the utilization is the max of the values of
 the metrics specified here, when that max is greater than 0.</p>
+
+</td>
+</tr>
+<tr id="LoadBalancerSettings-BackendUtilizationLB-out_of_band_reporting">
+<td><div class="field"><div class="name"><code><a href="#LoadBalancerSettings-BackendUtilizationLB-out_of_band_reporting">outOfBandReporting</a></code></div>
+<div class="type"><a href="#LoadBalancerSettings-BackendUtilizationLB-OutOfBandReporting">OutOfBandReporting</a></div>
+</div></td>
+<td>
+<p>If set, load reports are requested from each endpoint over a separate
+long-lived gRPC stream, so that weights do not depend on the rate or the
+length of requests. Endpoints must implement the
+<a href="https://github.com/cncf/xds/blob/main/xds/service/orca/v3/orca.proto">ORCA service</a>
+on the port that receives the traffic, or on <code>port</code> if it is set.</p>
+<p>Envoy proxies keep using the load reports attached to responses as well,
+while proxyless gRPC clients then only use the ones from the stream.</p>
+<p>If not set, only the load reports attached to responses are used.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h4 id="LoadBalancerSettings-BackendUtilizationLB-OutOfBandReporting">OutOfBandReporting</h4>
+<section>
+<p>Settings for collecting load reports out-of-band.</p>
+
+<table class="message-fields">
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="LoadBalancerSettings-BackendUtilizationLB-OutOfBandReporting-reporting_period">
+<td><div class="field"><div class="name"><code><a href="#LoadBalancerSettings-BackendUtilizationLB-OutOfBandReporting-reporting_period">reportingPeriod</a></code></div>
+<div class="type"><a href="https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#duration">Duration</a></div>
+</div></td>
+<td>
+<p>How often to request a load report from each endpoint. Endpoints may
+report less often than requested. This should be well below
+<code>weightExpirationPeriod</code>, so that weights do not expire between reports.
+Default is 10s.</p>
+
+</td>
+</tr>
+<tr id="LoadBalancerSettings-BackendUtilizationLB-OutOfBandReporting-port">
+<td><div class="field"><div class="name"><code><a href="#LoadBalancerSettings-BackendUtilizationLB-OutOfBandReporting-port">port</a></code></div>
+<div class="type">uint32</div>
+</div></td>
+<td>
+<p>The port of each endpoint that serves the load reports, for backends
+that expose the ORCA service on a separate port.
+Defaults to the port that receives the traffic.</p>
+<p>This only applies to Envoy proxies. Proxyless gRPC clients ignore it and
+always request load reports on the port that receives the traffic.</p>
+
+</td>
+</tr>
+<tr id="LoadBalancerSettings-BackendUtilizationLB-OutOfBandReporting-authority">
+<td><div class="field"><div class="name"><code><a href="#LoadBalancerSettings-BackendUtilizationLB-OutOfBandReporting-authority">authority</a></code></div>
+<div class="type">string</div>
+</div></td>
+<td>
+<p>The <code>:authority</code> header sent when requesting load reports.
+Defaults to the hostname of the endpoint if it has one, and otherwise
+to its address.</p>
+<p>This only applies to Envoy proxies. Proxyless gRPC clients ignore it.</p>
 
 </td>
 </tr>

@@ -254,6 +254,9 @@ type LoadBalancerSettings_ConsistentHashLB_Maglev = v1alpha3.LoadBalancerSetting
 // load balancing policy.
 type LoadBalancerSettings_BackendUtilizationLB = v1alpha3.LoadBalancerSettings_BackendUtilizationLB
 
+// Settings for collecting load reports out-of-band.
+type LoadBalancerSettings_BackendUtilizationLB_OutOfBandReporting = v1alpha3.LoadBalancerSettings_BackendUtilizationLB_OutOfBandReporting
+
 // +kubebuilder:validation:XValidation:message="only one of warmupDurationSecs or warmup can be set",rule="oneof(self.warmupDurationSecs, self.warmup)"
 // Standard load balancing algorithms that require no tuning.
 type LoadBalancerSettings_SimpleLB = v1alpha3.LoadBalancerSettings_SimpleLB
