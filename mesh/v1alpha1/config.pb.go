@@ -3229,7 +3229,13 @@ type MeshConfig_ExtensionProvider_EnvoyExternalAuthorizationHttpProvider struct 
 	// List of headers from the authorization service that should be added or overridden in the original request and
 	// forwarded to the upstream when the authorization check result is allowed (HTTP code 200).
 	// If not specified, the original request will not be modified and forwarded to backend as-is.
-	// Note, any existing headers will be overridden.
+	// When the authorization service allows a request, each listed header returned in its response
+	// is added to the original request, replacing any existing header with the same name.
+	// If the authorization service omits a listed header, any client-supplied value for that
+	// header is forwarded to the backend unchanged. If the
+	// backend trusts such a header to carry an identity or a role, the authorization service must
+	// set it on every allowed response, or the deployment must strip it from client requests
+	// before the authorization check; otherwise a client can supply the header value directly.
 	//
 	// Exact, prefix and suffix matches are supported (similar to the
 	// [authorization policy rule syntax](https://istio.io/latest/docs/reference/config/security/authorization-policy/#Rule)
