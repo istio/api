@@ -45,6 +45,9 @@ type IstioEgressListener = v1alpha3.IstioEgressListener
 // label based selection mechanism is supported.
 type WorkloadSelector = v1alpha3.WorkloadSelector
 
+// A set-based requirement on a workload label.
+type WorkloadSelector_LabelSelectorRequirement = v1alpha3.WorkloadSelector_LabelSelectorRequirement
+
 // `OutboundTrafficPolicy` sets the default behavior of the sidecar for
 // handling unknown outbound traffic from the application.
 type OutboundTrafficPolicy = v1alpha3.OutboundTrafficPolicy
