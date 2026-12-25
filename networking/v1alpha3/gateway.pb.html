@@ -599,7 +599,8 @@ TLS protocol versions below TLSV1_2 require setting compatible ciphers with the
 </div></td>
 <td>
 <p>If specified, only support the specified cipher list.
-Otherwise default to the default cipher list supported by Envoy
+If not specified, <code>meshConfig.tlsDefaults.cipherSuites</code> is used
+when set, and otherwise the default cipher list supported by Envoy is used,
 as specified <a href="https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/common.proto">here</a>.
 The supported list of ciphers are:</p>
 <ul>
@@ -642,7 +643,8 @@ backend can verify the certificate.</p>
 </div></td>
 <td>
 <p>If specified, only support the specified ecdh curves.
-Otherwise default to the default ecdh list supported by Envoy
+If not specified, <code>meshConfig.tlsDefaults.ecdhCurves</code> is used
+when set, and otherwise the default ecdh list supported by Envoy is used,
 as specified <a href="https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/common.proto">here</a>.</p>
 
 </td>
@@ -670,7 +672,8 @@ default list, so it must contain every algorithm the server needs, for
 its own certificate and for the client certificates it verifies.
 For example, to accept P-521 client certificates over TLS 1.3, add
 <code>ecdsa_secp521r1_sha512</code> to the default algorithms.
-If not specified, the default list supported by Envoy is used.
+If not specified, <code>meshConfig.tlsDefaults.signatureAlgorithms</code> is used
+when set, and otherwise the default list supported by Envoy is used.
 For the default and supported values, see
 <a href="https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/common.proto#envoy-v3-api-field-extensions-transport-sockets-tls-v3-tlsparameters-signature-algorithms">signature_algorithms</a>.</p>
 
