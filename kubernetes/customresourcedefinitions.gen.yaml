@@ -18317,6 +18317,10 @@ spec:
                       description: Optional.
                       items:
                         properties:
+                          any:
+                            description: Explicitly allows any source, with the same
+                              meaning as leaving `from` unset.
+                            type: boolean
                           source:
                             description: Source specifies the source of a request.
                             properties:
@@ -18402,12 +18406,20 @@ spec:
                                 (has(self.serviceAccounts) || has(self.notServiceAccounts)) ? (!has(self.principals) &&
                                 !has(self.notPrincipals) && !has(self.namespaces) && !has(self.notNamespaces)) : true
                         type: object
+                        x-kubernetes-validations:
+                        - message: cannot set source with any
+                          rule: '(has(self.any) && self.any) ? !has(self.source) :
+                            true'
                       maxItems: 512
                       type: array
                     to:
                       description: Optional.
                       items:
                         properties:
+                          any:
+                            description: Explicitly allows any operation, with the
+                              same meaning as leaving `to` unset.
+                            type: boolean
                           operation:
                             description: Operation specifies the operation of a request.
                             properties:
@@ -18453,6 +18465,10 @@ spec:
                                 type: array
                             type: object
                         type: object
+                        x-kubernetes-validations:
+                        - message: cannot set operation with any
+                          rule: '(has(self.any) && self.any) ? !has(self.operation)
+                            : true'
                       type: array
                     when:
                       description: Optional.
@@ -18697,6 +18713,10 @@ spec:
                       description: Optional.
                       items:
                         properties:
+                          any:
+                            description: Explicitly allows any source, with the same
+                              meaning as leaving `from` unset.
+                            type: boolean
                           source:
                             description: Source specifies the source of a request.
                             properties:
@@ -18782,12 +18802,20 @@ spec:
                                 (has(self.serviceAccounts) || has(self.notServiceAccounts)) ? (!has(self.principals) &&
                                 !has(self.notPrincipals) && !has(self.namespaces) && !has(self.notNamespaces)) : true
                         type: object
+                        x-kubernetes-validations:
+                        - message: cannot set source with any
+                          rule: '(has(self.any) && self.any) ? !has(self.source) :
+                            true'
                       maxItems: 512
                       type: array
                     to:
                       description: Optional.
                       items:
                         properties:
+                          any:
+                            description: Explicitly allows any operation, with the
+                              same meaning as leaving `to` unset.
+                            type: boolean
                           operation:
                             description: Operation specifies the operation of a request.
                             properties:
@@ -18833,6 +18861,10 @@ spec:
                                 type: array
                             type: object
                         type: object
+                        x-kubernetes-validations:
+                        - message: cannot set operation with any
+                          rule: '(has(self.any) && self.any) ? !has(self.operation)
+                            : true'
                       type: array
                     when:
                       description: Optional.

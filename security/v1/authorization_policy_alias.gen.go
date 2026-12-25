@@ -96,9 +96,11 @@ type AuthorizationPolicy_Provider = v1beta1.AuthorizationPolicy_Provider
 type Rule = v1beta1.Rule
 
 // From includes a list of sources.
+// +kubebuilder:validation:XValidation:message="cannot set source with any",rule="(has(self.any) && self.any) ? !has(self.source) : true"
 type Rule_From = v1beta1.Rule_From
 
 // To includes a list of operations.
+// +kubebuilder:validation:XValidation:message="cannot set operation with any",rule="(has(self.any) && self.any) ? !has(self.operation) : true"
 type Rule_To = v1beta1.Rule_To
 
 // Source specifies the source identities of a request. Fields in the source are
