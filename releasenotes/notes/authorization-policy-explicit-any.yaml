@@ -1,0 +1,9 @@
+apiVersion: release-notes/v2
+kind: feature
+area: security
+issue:
+  - 63469
+
+releaseNotes:
+  - |
+    **Added** an `any` field to the `from` and `to` entries of `AuthorizationPolicy` rules, to state explicitly that any source or any operation is matched.

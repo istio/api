@@ -388,9 +388,15 @@ message AuthorizationPolicy {
 // - Presence match: `*` will match when value is not empty.
 message Rule {
   // From includes a list of sources.
+  // +kubebuilder:validation:XValidation:message="cannot set source with any",rule="(has(self.any) && self.any) ? !has(self.source) : true"
   message From {
     // Source specifies the source of a request.
     Source source = 1;
+
+    // Explicitly allows any source, with the same meaning as leaving
+    // `from` unset. It cannot be set together with `source`, and an entry
+    // that sets it must be the only entry in `from`.
+    bool any = 2;
   }
 
   // Optional. `from` specifies the source of a request.
@@ -400,9 +406,15 @@ message Rule {
   repeated From from = 1;
 
   // To includes a list of operations.
+  // +kubebuilder:validation:XValidation:message="cannot set operation with any",rule="(has(self.any) && self.any) ? !has(self.operation) : true"
   message To {
     // Operation specifies the operation of a request.
     Operation operation = 1;
+
+    // Explicitly allows any operation, with the same meaning as leaving
+    // `to` unset. It cannot be set together with `operation`, and an entry
+    // that sets it must be the only entry in `to`.
+    bool any = 2;
   }
 
   // Optional. `to` specifies the operation of a request.

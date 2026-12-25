@@ -443,6 +443,17 @@ matches the request. An empty rule is always matched.</p>
 
 </td>
 </tr>
+<tr id="Rule-From-any">
+<td><div class="field"><div class="name"><code><a href="#Rule-From-any">any</a></code></div>
+<div class="type">bool</div>
+</div></td>
+<td>
+<p>Explicitly allows any source, with the same meaning as leaving
+<code>from</code> unset. It cannot be set together with <code>source</code>, and an entry
+that sets it must be the only entry in <code>from</code>.</p>
+
+</td>
+</tr>
 </tbody>
 </table>
 </section>
@@ -464,6 +475,17 @@ matches the request. An empty rule is always matched.</p>
 </div></td>
 <td>
 <p>Operation specifies the operation of a request.</p>
+
+</td>
+</tr>
+<tr id="Rule-To-any">
+<td><div class="field"><div class="name"><code><a href="#Rule-To-any">any</a></code></div>
+<div class="type">bool</div>
+</div></td>
+<td>
+<p>Explicitly allows any operation, with the same meaning as leaving
+<code>to</code> unset. It cannot be set together with <code>operation</code>, and an entry
+that sets it must be the only entry in <code>to</code>.</p>
 
 </td>
 </tr>
