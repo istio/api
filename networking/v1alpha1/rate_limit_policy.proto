@@ -136,7 +136,10 @@ message RateLimitPolicy {
     // Requests over the limit are counted and logged in the proxy statistics,
     // but are never rejected, including when a global limit's service cannot
     // be reached. A global rule in this mode still asks its service for a
-    // decision, so the service counts the request against its limit.
+    // decision, so the service counts the request against its limit. The
+    // service counts by descriptor, so a rule that shares its key values with
+    // an enforced rule spends that rule's budget. To dry run a new limit,
+    // give the shadow rule key values that no enforced rule uses.
     SHADOW = 1;
   }
 
