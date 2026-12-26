@@ -299,8 +299,10 @@ const (
 	// The request path, query string excluded. Available at both stages.
 	RateLimitPolicy_Key_PATH RateLimitPolicy_Key_Source = 4
 	// The value of a request header, named in `name`. The value is chosen by
-	// the client. Using it on a `PRE_AUTH` rule is allowed but is not
-	// a trusted identity.
+	// the client at every stage, so it is not a trusted identity. On a
+	// `PRE_AUTH` rule it is only allowed with a local limit: with a global
+	// limit a client could send another client's value and use up that
+	// client's budget in the service.
 	RateLimitPolicy_Key_HEADER RateLimitPolicy_Key_Source = 5
 	// The value of a claim of a verified JWT, named in `claim`. Only valid
 	// on `POST_AUTH` rules.
@@ -679,6 +681,7 @@ func (x *RateLimitPolicy_Response) GetHeaders() RateLimitPolicy_Response_Headers
 // Rule is one limit, the traffic it applies to, and the key that
 // identifies a bucket.
 //
+// +kubebuilder:validation:XValidation:message="a HEADER key is chosen by the client and is not allowed on a global rule at stage PRE_AUTH",rule="!(self.stage == 'PRE_AUTH' && has(self.limit) && has(self.limit.global) && has(self.key) && self.key.exists(k, k.source == 'HEADER'))"
 // +kubebuilder:validation:XValidation:message="identity keys (JWT_CLAIM, PRINCIPAL) require stage POST_AUTH",rule="!has(self.key) || self.stage == 'POST_AUTH' || !self.key.exists(k, k.source == 'JWT_CLAIM' || k.source == 'PRINCIPAL')"
 type RateLimitPolicy_Rule struct {
 	state protoimpl.MessageState `protogen:"open.v1"`

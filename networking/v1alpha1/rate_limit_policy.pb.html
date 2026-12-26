@@ -507,8 +507,10 @@ trusted hops. Available at both stages.</p>
 <td><code><a href="#RateLimitPolicy-Key-Source-HEADER">HEADER</a></code></td>
 <td>
 <p>The value of a request header, named in <code>name</code>. The value is chosen by
-the client. Using it on a <code>PRE_AUTH</code> rule is allowed but is not
-a trusted identity.</p>
+the client at every stage, so it is not a trusted identity. On a
+<code>PRE_AUTH</code> rule it is only allowed with a local limit: with a global
+limit a client could send another client&rsquo;s value and use up that
+client&rsquo;s budget in the service.</p>
 
 </td>
 </tr>

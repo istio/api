@@ -11098,6 +11098,11 @@ spec:
                   - limit
                   type: object
                   x-kubernetes-validations:
+                  - message: a HEADER key is chosen by the client and is not allowed
+                      on a global rule at stage PRE_AUTH
+                    rule: |-
+                      !(self.stage == "PRE_AUTH" && has(self.limit) && has(self.limit.global) && has(self.key) &&
+                      self.key.exists(k, k.source == "HEADER"))
                   - message: identity keys (JWT_CLAIM, PRINCIPAL) require stage POST_AUTH
                     rule: |-
                       !has(self.key) || self.stage == "POST_AUTH" || !(self.key.exists(k, k.source == "JWT_CLAIM" ||

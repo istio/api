@@ -352,3 +352,23 @@ spec:
     stage: POST_AUTH
     limit:
       local: {requests: 1, per: SECOND, maxBuckets: 0}
+---
+_err: 'a HEADER key is chosen by the client and is not allowed on a global rule at stage PRE_AUTH'
+apiVersion: networking.istio.io/v1alpha1
+kind: RateLimitPolicy
+metadata:
+  name: global-pre-auth-header-key
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: edge
+  rules:
+  - name: r
+    stage: PRE_AUTH
+    key:
+    - source: HEADER
+      name: x-api-key
+    limit:
+      global:
+        provider: ratelimit
