@@ -1,5 +1,5 @@
 _err: 'identity keys (JWT_CLAIM, PRINCIPAL) require stage POST_AUTH'
-apiVersion: extensions.istio.io/v1alpha1
+apiVersion: networking.istio.io/v1alpha1
 kind: RateLimitPolicy
 metadata:
   name: identity-key-pre-auth
@@ -20,7 +20,7 @@ spec:
         per: SECOND
 ---
 _err: 'identity keys (JWT_CLAIM, PRINCIPAL) require stage POST_AUTH'
-apiVersion: extensions.istio.io/v1alpha1
+apiVersion: networking.istio.io/v1alpha1
 kind: RateLimitPolicy
 metadata:
   name: principal-pre-auth
@@ -40,7 +40,7 @@ spec:
         per: SECOND
 ---
 _err: 'must validate one and only one schema (oneOf)'
-apiVersion: extensions.istio.io/v1alpha1
+apiVersion: networking.istio.io/v1alpha1
 kind: RateLimitPolicy
 metadata:
   name: both-limits
@@ -60,7 +60,7 @@ spec:
         provider: ratelimit
 ---
 _err: 'exactly one of local or global must be set'
-apiVersion: extensions.istio.io/v1alpha1
+apiVersion: networking.istio.io/v1alpha1
 kind: RateLimitPolicy
 metadata:
   name: empty-limit
@@ -75,7 +75,7 @@ spec:
     limit: {}
 ---
 _err: 'rule names must be unique'
-apiVersion: extensions.istio.io/v1alpha1
+apiVersion: networking.istio.io/v1alpha1
 kind: RateLimitPolicy
 metadata:
   name: duplicate-rule-names
@@ -95,7 +95,7 @@ spec:
       local: {requests: 2, per: SECOND}
 ---
 _err: 'targetRefs must reference a Gateway'
-apiVersion: extensions.istio.io/v1alpha1
+apiVersion: networking.istio.io/v1alpha1
 kind: RateLimitPolicy
 metadata:
   name: target-service
@@ -110,7 +110,7 @@ spec:
       local: {requests: 1, per: SECOND}
 ---
 _err: 'spec.targetRefs: Required value'
-apiVersion: extensions.istio.io/v1alpha1
+apiVersion: networking.istio.io/v1alpha1
 kind: RateLimitPolicy
 metadata:
   name: no-targets
@@ -122,7 +122,7 @@ spec:
       local: {requests: 1, per: SECOND}
 ---
 _err: 'burst must not be smaller than requests'
-apiVersion: extensions.istio.io/v1alpha1
+apiVersion: networking.istio.io/v1alpha1
 kind: RateLimitPolicy
 metadata:
   name: burst-below-requests
@@ -138,7 +138,7 @@ spec:
       local: {requests: 10, per: SECOND, burst: 5}
 ---
 _err: 'source HEADER requires name'
-apiVersion: extensions.istio.io/v1alpha1
+apiVersion: networking.istio.io/v1alpha1
 kind: RateLimitPolicy
 metadata:
   name: header-without-name
@@ -156,7 +156,7 @@ spec:
       local: {requests: 1, per: SECOND}
 ---
 _err: 'source JWT_CLAIM requires claim'
-apiVersion: extensions.istio.io/v1alpha1
+apiVersion: networking.istio.io/v1alpha1
 kind: RateLimitPolicy
 metadata:
   name: claim-without-name
@@ -174,7 +174,7 @@ spec:
       local: {requests: 1, per: SECOND}
 ---
 _err: 'maskBits and ipv6MaskBits are only valid for source REMOTE_ADDRESS'
-apiVersion: extensions.istio.io/v1alpha1
+apiVersion: networking.istio.io/v1alpha1
 kind: RateLimitPolicy
 metadata:
   name: mask-on-host
@@ -192,8 +192,8 @@ spec:
     limit:
       local: {requests: 1, per: SECOND}
 ---
-_err: 'match and transform are only valid for source HEADER'
-apiVersion: extensions.istio.io/v1alpha1
+_err: 'transform is only valid for source HEADER'
+apiVersion: networking.istio.io/v1alpha1
 kind: RateLimitPolicy
 metadata:
   name: transform-on-path
@@ -212,7 +212,7 @@ spec:
       local: {requests: 1, per: SECOND}
 ---
 _err: 'stage must be PRE_AUTH or POST_AUTH'
-apiVersion: extensions.istio.io/v1alpha1
+apiVersion: networking.istio.io/v1alpha1
 kind: RateLimitPolicy
 metadata:
   name: unspecified-stage
@@ -228,7 +228,7 @@ spec:
       local: {requests: 1, per: SECOND}
 ---
 _err: 'Unsupported value'
-apiVersion: extensions.istio.io/v1alpha1
+apiVersion: networking.istio.io/v1alpha1
 kind: RateLimitPolicy
 metadata:
   name: unknown-stage
@@ -244,7 +244,7 @@ spec:
       local: {requests: 1, per: SECOND}
 ---
 _err: 'should be greater than or equal to 400'
-apiVersion: extensions.istio.io/v1alpha1
+apiVersion: networking.istio.io/v1alpha1
 kind: RateLimitPolicy
 metadata:
   name: bad-status
@@ -262,7 +262,7 @@ spec:
       local: {requests: 1, per: SECOND}
 ---
 _err: 'should be greater than or equal to 1'
-apiVersion: extensions.istio.io/v1alpha1
+apiVersion: networking.istio.io/v1alpha1
 kind: RateLimitPolicy
 metadata:
   name: zero-requests
@@ -278,7 +278,7 @@ spec:
       local: {requests: 0, per: SECOND}
 ---
 _err: 'must validate one and only one schema (oneOf)'
-apiVersion: extensions.istio.io/v1alpha1
+apiVersion: networking.istio.io/v1alpha1
 kind: RateLimitPolicy
 metadata:
   name: path-both
@@ -296,3 +296,59 @@ spec:
         prefix: /b
     limit:
       local: {requests: 1, per: SECOND}
+---
+_err: 'must validate one and only one schema (oneOf)'
+apiVersion: networking.istio.io/v1alpha1
+kind: RateLimitPolicy
+metadata:
+  name: header-match-two-types
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: edge
+  rules:
+  - name: r
+    stage: POST_AUTH
+    match:
+      headers:
+      - name: x-api-key
+        exact: a
+        present: true
+    limit:
+      local: {requests: 1, per: SECOND}
+---
+_err: 'spec.rules[0].match.headers[0].name'
+apiVersion: networking.istio.io/v1alpha1
+kind: RateLimitPolicy
+metadata:
+  name: header-match-no-name
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: edge
+  rules:
+  - name: r
+    stage: POST_AUTH
+    match:
+      headers:
+      - exact: a
+    limit:
+      local: {requests: 1, per: SECOND}
+---
+_err: 'should be greater than or equal to 1'
+apiVersion: networking.istio.io/v1alpha1
+kind: RateLimitPolicy
+metadata:
+  name: zero-buckets
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: edge
+  rules:
+  - name: r
+    stage: POST_AUTH
+    limit:
+      local: {requests: 1, per: SECOND, maxBuckets: 0}

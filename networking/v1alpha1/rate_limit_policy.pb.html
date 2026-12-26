@@ -1,11 +1,10 @@
 ---
 title: Rate Limit Policy
 description: Configure local and global request rate limits on gateways, before or after authentication.
-location: https://istio.io/docs/reference/config/proxy_extensions/rate_limit_policy.html
+location: https://istio.io/docs/reference/config/networking/rate-limit-policy.html
 layout: protoc-gen-docs
 generator: protoc-gen-docs
-schema: istio.extensions.v1alpha1.RateLimitPolicy
-aliases: [/docs/reference/config/extensions/v1alpha1/rate_limit_policy]
+schema: istio.networking.v1alpha1.RateLimitPolicy
 number_of_entries: 18
 ---
 <p>RateLimitPolicy configures request rate limits for the workloads behind the
@@ -19,16 +18,17 @@ divided evenly across the replicas, and counters reset when a replica restarts.<
 <li>A global limit asks an external service, named by an extension provider in
 <code>meshConfig.extensionProviders</code>, whether the request is within its limit.
 The rule only declares the key that identifies the bucket. The numeric
-limits are kept by the service, which is not configured by Istio. The
-provider decides which protocol is spoken (<code>envoyRateLimit</code> or
-<code>envoyRateLimitQuota</code>) and what the external state is stored in.</li>
+limits are kept by the service, which is not configured by Istio.</li>
 </ul>
 <p>Each rule runs either before authentication (<code>PRE_AUTH</code>) or after
 authentication and before authorization (<code>POST_AUTH</code>). Keys that depend on
 a verified identity are only valid on <code>POST_AUTH</code> rules.</p>
+<p>Every policy that targets a gateway applies to it. A request is checked
+against the rules of all of them, and it is rejected if any enforced rule
+rejects it. Rule names only need to be unique within a policy.</p>
 <p>The following policy limits each address before authentication with a local
 limit, and each authenticated client after it with a global limit.</p>
-<pre><code class="language-yaml">apiVersion: extensions.istio.io/v1alpha1
+<pre><code class="language-yaml">apiVersion: networking.istio.io/v1alpha1
 kind: RateLimitPolicy
 metadata:
   name: edge-limits
@@ -38,13 +38,13 @@ spec:
   - group: gateway.networking.k8s.io
     kind: Gateway
     name: edge
-  mode: ENFORCE
   response:
     status: 429
     headers: STANDARD
   rules:
   - name: coarse-per-address
     stage: PRE_AUTH
+    mode: ENFORCE
     match:
       hosts: [&quot;api.example.com&quot;]
     key:
@@ -66,8 +66,6 @@ spec:
     limit:
       global:
         provider: ratelimit
-        domain: edge
-        failOpen: true
         timeout: 50ms
 </code></pre>
 <p>The provider named by <code>global.provider</code> is declared in the mesh config:</p>
@@ -77,6 +75,7 @@ spec:
     envoyRateLimit:
       service: ratelimit.rate-limit.svc.cluster.local
       port: 8081
+      domain: edge
 </code></pre>
 
 <h2 id="RateLimitPolicy">RateLimitPolicy</h2>
@@ -103,15 +102,6 @@ resource attachment types are supported:</p>
 </ul>
 <p>Attachment to <code>HTTPRoute</code> and to waypoint Gateways is not supported in
 this version.</p>
-
-</td>
-</tr>
-<tr id="RateLimitPolicy-mode">
-<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-mode">mode</a></code></div>
-<div class="type"><a href="#RateLimitPolicy-Mode">Mode</a></div>
-</div></td>
-<td>
-<p>Whether requests over a limit are rejected. Defaults to <code>ENFORCE</code>.</p>
 
 </td>
 </tr>
@@ -164,7 +154,7 @@ this version.</p>
 <div class="type"><a href="#RateLimitPolicy-Response-HeadersMode">HeadersMode</a></div>
 </div></td>
 <td>
-<p>Which rate limit headers are set on responses. Defaults to <code>STANDARD</code>.</p>
+<p>Which rate limit headers are set on responses. Defaults to <code>NONE</code>.</p>
 
 </td>
 </tr>
@@ -183,18 +173,19 @@ this version.</p>
 </tr>
 </thead>
 <tbody>
-<tr id="RateLimitPolicy-Response-HeadersMode-STANDARD">
-<td><code><a href="#RateLimitPolicy-Response-HeadersMode-STANDARD">STANDARD</a></code></td>
-<td>
-<p>Add the <code>RateLimit</code> and <code>RateLimit-Policy</code> headers from the IETF
-RateLimit header fields draft.</p>
-
-</td>
-</tr>
 <tr id="RateLimitPolicy-Response-HeadersMode-NONE">
 <td><code><a href="#RateLimitPolicy-Response-HeadersMode-NONE">NONE</a></code></td>
 <td>
 <p>Do not add rate limit headers.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-Response-HeadersMode-STANDARD">
+<td><code><a href="#RateLimitPolicy-Response-HeadersMode-STANDARD">STANDARD</a></code></td>
+<td>
+<p>Add the <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code> and
+<code>X-RateLimit-Reset</code> headers, as in draft version 03 of the IETF
+RateLimit header fields draft. They advertise the limit to clients.</p>
 
 </td>
 </tr>
@@ -267,6 +258,17 @@ descriptor sent to the rate limit service, in order.</p>
 
 </td>
 </tr>
+<tr id="RateLimitPolicy-Rule-mode">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-Rule-mode">mode</a></code></div>
+<div class="type"><a href="#RateLimitPolicy-Mode">Mode</a></div>
+</div></td>
+<td>
+<p>Whether a request over the limit is rejected. Defaults to <code>ENFORCE</code>.
+Set per rule so that a new rule can run in <code>SHADOW</code> mode next to rules
+that are enforced.</p>
+
+</td>
+</tr>
 </tbody>
 </table>
 </section>
@@ -308,6 +310,18 @@ A leading wildcard label (<code>*.example.com</code>) is allowed.</p>
 </div></td>
 <td>
 <p>HTTP methods, in upper case, for example <code>GET</code>.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-Match-headers">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-Match-headers">headers</a></code></div>
+<div class="type"><a href="#RateLimitPolicy-HeaderMatch">HeaderMatch[]</a></div>
+</div></td>
+<td>
+<p>Header conditions. Every entry must be satisfied. A header that is
+matched here is not part of the bucket identity unless a <code>key</code> also
+names it. This is how to apply a limit only to requests that carry, or
+do not carry, a given header.</p>
 
 </td>
 </tr>
@@ -395,17 +409,6 @@ address that identify a bucket. Defaults to 64.</p>
 </div></td>
 <td>
 <p>For source <code>HEADER</code>: the header name.</p>
-
-</td>
-</tr>
-<tr id="RateLimitPolicy-Key-match">
-<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-Key-match">match</a></code></div>
-<div class="type"><a href="#RateLimitPolicy-HeaderMatch">HeaderMatch</a></div>
-</div></td>
-<td>
-<p>For source <code>HEADER</code>: if set, the key is only added to the descriptor
-when the header value satisfies the match. Otherwise the rule does not
-apply to the request.</p>
 
 </td>
 </tr>
@@ -568,7 +571,7 @@ value is not sent to a rate limit service.</p>
 </section>
 <h3 id="RateLimitPolicy-HeaderMatch">HeaderMatch</h3>
 <section>
-<p>HeaderMatch matches a header value.</p>
+<p>HeaderMatch is a condition on a request header.</p>
 
 <table class="message-fields">
 <thead>
@@ -578,6 +581,16 @@ value is not sent to a rate limit service.</p>
 </tr>
 </thead>
 <tbody>
+<tr id="RateLimitPolicy-HeaderMatch-name">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-HeaderMatch-name">name</a></code></div>
+<div class="type">string</div>
+<div class="required">Required</div>
+</div></td>
+<td>
+<p>REQUIRED. The header name.</p>
+
+</td>
+</tr>
 <tr id="RateLimitPolicy-HeaderMatch-exact" class="oneof oneof-start">
 <td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-HeaderMatch-exact">exact</a></code></div>
 <div class="type">string (oneof)</div>
@@ -605,12 +618,22 @@ value is not sent to a rate limit service.</p>
 
 </td>
 </tr>
+<tr id="RateLimitPolicy-HeaderMatch-present" class="oneof">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-HeaderMatch-present">present</a></code></div>
+<div class="type">bool (oneof)</div>
+</div></td>
+<td>
+<p>If true, the header must be present with any value. Combined with
+<code>invert</code>, the condition is satisfied when the header is absent.</p>
+
+</td>
+</tr>
 <tr id="RateLimitPolicy-HeaderMatch-invert">
 <td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-HeaderMatch-invert">invert</a></code></div>
 <div class="type">bool</div>
 </div></td>
 <td>
-<p>If true, the condition is satisfied when the value does not match.</p>
+<p>If true, the condition is satisfied when the header does not match.</p>
 
 </td>
 </tr>
@@ -699,6 +722,19 @@ to <code>requests</code>. Must not be smaller than <code>requests</code>.</p>
 </div></td>
 <td>
 <p>Whether the budget is per proxy or shared. Defaults to <code>PROXY</code>.</p>
+
+</td>
+</tr>
+<tr id="RateLimitPolicy-LocalLimit-max_buckets">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-LocalLimit-max_buckets">maxBuckets</a></code></div>
+<div class="type"><a href="#google-protobuf-UInt32Value">UInt32Value</a></div>
+</div></td>
+<td>
+<p>The most distinct buckets kept for the rule, when the rule has a <code>key</code>.
+Each distinct combination of key values is a bucket. When more arrive,
+the least recently used bucket is evicted, and a client whose bucket was
+evicted starts again with a full budget, so the cap bounds both memory
+and how far a per-client limit can be relied on. Defaults to 1000.</p>
 
 </td>
 </tr>
@@ -794,30 +830,22 @@ numeric limits.</p>
 <div class="required">Required</div>
 </div></td>
 <td>
-<p>REQUIRED. The name of an entry in <code>meshConfig.extensionProviders</code> of
-type <code>envoyRateLimit</code> or <code>envoyRateLimitQuota</code>.</p>
+<p>REQUIRED. The name of an entry of type <code>envoyRateLimit</code> in
+<code>meshConfig.extensionProviders</code>. The domain sent to the service is set
+on the provider.</p>
 
 </td>
 </tr>
-<tr id="RateLimitPolicy-GlobalLimit-domain">
-<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-GlobalLimit-domain">domain</a></code></div>
-<div class="type">string</div>
-</div></td>
-<td>
-<p>The domain sent to the service. For <code>envoyRateLimitQuota</code> providers
-this overrides the domain set on the provider.</p>
-
-</td>
-</tr>
-<tr id="RateLimitPolicy-GlobalLimit-fail_open">
-<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-GlobalLimit-fail_open">failOpen</a></code></div>
+<tr id="RateLimitPolicy-GlobalLimit-fail_closed">
+<td><div class="field"><div class="name"><code><a href="#RateLimitPolicy-GlobalLimit-fail_closed">failClosed</a></code></div>
 <div class="type">bool</div>
 </div></td>
 <td>
-<p>If true, requests are allowed when the service cannot be reached or does
-not answer within <code>timeout</code>. If false, they are rejected with the
-response status. Defaults to false. For <code>envoyRateLimitQuota</code> providers,
-the behavior when no answer has arrived is set by the provider instead.</p>
+<p>If true, requests are rejected with the response status when the service
+cannot be reached or does not answer within <code>timeout</code>. Defaults to false:
+such requests are allowed, because a rate limit is a budget and not a
+security boundary. A rule in <code>SHADOW</code> mode never rejects, whatever this
+is set to.</p>
 
 </td>
 </tr>
@@ -836,7 +864,7 @@ request. Defaults to the timeout of the provider.</p>
 </section>
 <h3 id="RateLimitPolicy-Mode">Mode</h3>
 <section>
-<p>Mode controls whether a limit that is exceeded rejects the request.</p>
+<p>Mode controls whether a rule that is exceeded rejects the request.</p>
 
 <table class="enum-values">
 <thead>
@@ -856,8 +884,10 @@ request. Defaults to the timeout of the provider.</p>
 <tr id="RateLimitPolicy-Mode-SHADOW">
 <td><code><a href="#RateLimitPolicy-Mode-SHADOW">SHADOW</a></code></td>
 <td>
-<p>Requests over the limit are counted and the rate limit response headers
-are set, but the request is not rejected.</p>
+<p>Requests over the limit are counted and logged in the proxy statistics,
+but are never rejected, including when a global limit&rsquo;s service cannot
+be reached. A global rule in this mode still asks its service for a
+decision, so the service counts the request against its limit.</p>
 
 </td>
 </tr>

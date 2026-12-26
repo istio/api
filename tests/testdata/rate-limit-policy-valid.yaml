@@ -1,4 +1,4 @@
-apiVersion: extensions.istio.io/v1alpha1
+apiVersion: networking.istio.io/v1alpha1
 kind: RateLimitPolicy
 metadata:
   name: edge-limits
@@ -7,13 +7,13 @@ spec:
   - group: gateway.networking.k8s.io
     kind: Gateway
     name: edge
-  mode: ENFORCE
   response:
     status: 429
     headers: STANDARD
   rules:
   - name: coarse-per-address
     stage: PRE_AUTH
+    mode: ENFORCE
     match:
       hosts: ["api.example.com"]
       paths:
@@ -29,6 +29,7 @@ spec:
         per: SECOND
         burst: 100
         scope: GATEWAY
+        maxBuckets: 5000
   - name: per-client
     stage: POST_AUTH
     match:
@@ -39,11 +40,10 @@ spec:
     limit:
       global:
         provider: ratelimit
-        domain: edge
-        failOpen: true
+        failClosed: true
         timeout: 50ms
 ---
-apiVersion: extensions.istio.io/v1alpha1
+apiVersion: networking.istio.io/v1alpha1
 kind: RateLimitPolicy
 metadata:
   name: header-key-hashed
@@ -52,16 +52,18 @@ spec:
   - group: gateway.networking.k8s.io
     kind: Gateway
     name: edge
-  mode: SHADOW
   rules:
   - name: by-api-key
     stage: PRE_AUTH
+    mode: SHADOW
+    match:
+      headers:
+      - name: x-api-key
+        prefix: "k-"
     key:
     - source: HEADER
       name: x-api-key
       transform: SHA256
-      match:
-        prefix: "k-"
     - source: STATIC
       value: public
     limit:
@@ -69,7 +71,7 @@ spec:
         requests: 5
         per: MINUTE
 ---
-apiVersion: extensions.istio.io/v1alpha1
+apiVersion: networking.istio.io/v1alpha1
 kind: RateLimitPolicy
 metadata:
   name: principal-global
@@ -86,5 +88,28 @@ spec:
     - source: PATH
     limit:
       global:
-        provider: quota
-        domain: edge
+        provider: ratelimit
+---
+apiVersion: networking.istio.io/v1alpha1
+kind: RateLimitPolicy
+metadata:
+  name: anonymous-only
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: edge
+  rules:
+  - name: no-api-key
+    stage: PRE_AUTH
+    match:
+      headers:
+      - name: x-api-key
+        present: true
+        invert: true
+    key:
+    - source: REMOTE_ADDRESS
+    limit:
+      local:
+        requests: 10
+        per: MINUTE

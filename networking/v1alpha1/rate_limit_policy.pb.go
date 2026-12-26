@@ -16,13 +16,12 @@
 // versions:
 // 	protoc-gen-go v1.36.11
 // 	protoc        (unknown)
-// source: extensions/v1alpha1/rate_limit_policy.proto
+// source: networking/v1alpha1/rate_limit_policy.proto
 
-// $schema: istio.extensions.v1alpha1.RateLimitPolicy
+// $schema: istio.networking.v1alpha1.RateLimitPolicy
 // $title: Rate Limit Policy
 // $description: Configure local and global request rate limits on gateways, before or after authentication.
-// $location: https://istio.io/docs/reference/config/proxy_extensions/rate_limit_policy.html
-// $aliases: [/docs/reference/config/extensions/v1alpha1/rate_limit_policy]
+// $location: https://istio.io/docs/reference/config/networking/rate-limit-policy.html
 
 // RateLimitPolicy configures request rate limits for the workloads behind the
 // resources named in `targetRefs`.
@@ -36,19 +35,21 @@
 // * A global limit asks an external service, named by an extension provider in
 //   `meshConfig.extensionProviders`, whether the request is within its limit.
 //   The rule only declares the key that identifies the bucket. The numeric
-//   limits are kept by the service, which is not configured by Istio. The
-//   provider decides which protocol is spoken (`envoyRateLimit` or
-//   `envoyRateLimitQuota`) and what the external state is stored in.
+//   limits are kept by the service, which is not configured by Istio.
 //
 // Each rule runs either before authentication (`PRE_AUTH`) or after
 // authentication and before authorization (`POST_AUTH`). Keys that depend on
 // a verified identity are only valid on `POST_AUTH` rules.
 //
+// Every policy that targets a gateway applies to it. A request is checked
+// against the rules of all of them, and it is rejected if any enforced rule
+// rejects it. Rule names only need to be unique within a policy.
+//
 // The following policy limits each address before authentication with a local
 // limit, and each authenticated client after it with a global limit.
 //
 // ```yaml
-// apiVersion: extensions.istio.io/v1alpha1
+// apiVersion: networking.istio.io/v1alpha1
 // kind: RateLimitPolicy
 // metadata:
 //   name: edge-limits
@@ -58,13 +59,13 @@
 //   - group: gateway.networking.k8s.io
 //     kind: Gateway
 //     name: edge
-//   mode: ENFORCE
 //   response:
 //     status: 429
 //     headers: STANDARD
 //   rules:
 //   - name: coarse-per-address
 //     stage: PRE_AUTH
+//     mode: ENFORCE
 //     match:
 //       hosts: ["api.example.com"]
 //     key:
@@ -86,8 +87,6 @@
 //     limit:
 //       global:
 //         provider: ratelimit
-//         domain: edge
-//         failOpen: true
 //         timeout: 50ms
 // ```
 //
@@ -100,6 +99,7 @@
 //     envoyRateLimit:
 //       service: ratelimit.rate-limit.svc.cluster.local
 //       port: 8081
+//       domain: edge
 // ```
 
 package v1alpha1
@@ -123,14 +123,16 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// Mode controls whether a limit that is exceeded rejects the request.
+// Mode controls whether a rule that is exceeded rejects the request.
 type RateLimitPolicy_Mode int32
 
 const (
 	// Requests over the limit are rejected with the configured response status.
 	RateLimitPolicy_ENFORCE RateLimitPolicy_Mode = 0
-	// Requests over the limit are counted and the rate limit response headers
-	// are set, but the request is not rejected.
+	// Requests over the limit are counted and logged in the proxy statistics,
+	// but are never rejected, including when a global limit's service cannot
+	// be reached. A global rule in this mode still asks its service for a
+	// decision, so the service counts the request against its limit.
 	RateLimitPolicy_SHADOW RateLimitPolicy_Mode = 1
 )
 
@@ -157,11 +159,11 @@ func (x RateLimitPolicy_Mode) String() string {
 }
 
 func (RateLimitPolicy_Mode) Descriptor() protoreflect.EnumDescriptor {
-	return file_extensions_v1alpha1_rate_limit_policy_proto_enumTypes[0].Descriptor()
+	return file_networking_v1alpha1_rate_limit_policy_proto_enumTypes[0].Descriptor()
 }
 
 func (RateLimitPolicy_Mode) Type() protoreflect.EnumType {
-	return &file_extensions_v1alpha1_rate_limit_policy_proto_enumTypes[0]
+	return &file_networking_v1alpha1_rate_limit_policy_proto_enumTypes[0]
 }
 
 func (x RateLimitPolicy_Mode) Number() protoreflect.EnumNumber {
@@ -170,7 +172,7 @@ func (x RateLimitPolicy_Mode) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use RateLimitPolicy_Mode.Descriptor instead.
 func (RateLimitPolicy_Mode) EnumDescriptor() ([]byte, []int) {
-	return file_extensions_v1alpha1_rate_limit_policy_proto_rawDescGZIP(), []int{0, 0}
+	return file_networking_v1alpha1_rate_limit_policy_proto_rawDescGZIP(), []int{0, 0}
 }
 
 // Stage is the position of a rule relative to authentication.
@@ -214,11 +216,11 @@ func (x RateLimitPolicy_Stage) String() string {
 }
 
 func (RateLimitPolicy_Stage) Descriptor() protoreflect.EnumDescriptor {
-	return file_extensions_v1alpha1_rate_limit_policy_proto_enumTypes[1].Descriptor()
+	return file_networking_v1alpha1_rate_limit_policy_proto_enumTypes[1].Descriptor()
 }
 
 func (RateLimitPolicy_Stage) Type() protoreflect.EnumType {
-	return &file_extensions_v1alpha1_rate_limit_policy_proto_enumTypes[1]
+	return &file_networking_v1alpha1_rate_limit_policy_proto_enumTypes[1]
 }
 
 func (x RateLimitPolicy_Stage) Number() protoreflect.EnumNumber {
@@ -227,29 +229,30 @@ func (x RateLimitPolicy_Stage) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use RateLimitPolicy_Stage.Descriptor instead.
 func (RateLimitPolicy_Stage) EnumDescriptor() ([]byte, []int) {
-	return file_extensions_v1alpha1_rate_limit_policy_proto_rawDescGZIP(), []int{0, 1}
+	return file_networking_v1alpha1_rate_limit_policy_proto_rawDescGZIP(), []int{0, 1}
 }
 
 // HeadersMode selects the rate limit headers added to responses.
 type RateLimitPolicy_Response_HeadersMode int32
 
 const (
-	// Add the `RateLimit` and `RateLimit-Policy` headers from the IETF
-	// RateLimit header fields draft.
-	RateLimitPolicy_Response_STANDARD RateLimitPolicy_Response_HeadersMode = 0
 	// Do not add rate limit headers.
-	RateLimitPolicy_Response_NONE RateLimitPolicy_Response_HeadersMode = 1
+	RateLimitPolicy_Response_NONE RateLimitPolicy_Response_HeadersMode = 0
+	// Add the `X-RateLimit-Limit`, `X-RateLimit-Remaining` and
+	// `X-RateLimit-Reset` headers, as in draft version 03 of the IETF
+	// RateLimit header fields draft. They advertise the limit to clients.
+	RateLimitPolicy_Response_STANDARD RateLimitPolicy_Response_HeadersMode = 1
 )
 
 // Enum value maps for RateLimitPolicy_Response_HeadersMode.
 var (
 	RateLimitPolicy_Response_HeadersMode_name = map[int32]string{
-		0: "STANDARD",
-		1: "NONE",
+		0: "NONE",
+		1: "STANDARD",
 	}
 	RateLimitPolicy_Response_HeadersMode_value = map[string]int32{
-		"STANDARD": 0,
-		"NONE":     1,
+		"NONE":     0,
+		"STANDARD": 1,
 	}
 )
 
@@ -264,11 +267,11 @@ func (x RateLimitPolicy_Response_HeadersMode) String() string {
 }
 
 func (RateLimitPolicy_Response_HeadersMode) Descriptor() protoreflect.EnumDescriptor {
-	return file_extensions_v1alpha1_rate_limit_policy_proto_enumTypes[2].Descriptor()
+	return file_networking_v1alpha1_rate_limit_policy_proto_enumTypes[2].Descriptor()
 }
 
 func (RateLimitPolicy_Response_HeadersMode) Type() protoreflect.EnumType {
-	return &file_extensions_v1alpha1_rate_limit_policy_proto_enumTypes[2]
+	return &file_networking_v1alpha1_rate_limit_policy_proto_enumTypes[2]
 }
 
 func (x RateLimitPolicy_Response_HeadersMode) Number() protoreflect.EnumNumber {
@@ -277,7 +280,7 @@ func (x RateLimitPolicy_Response_HeadersMode) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use RateLimitPolicy_Response_HeadersMode.Descriptor instead.
 func (RateLimitPolicy_Response_HeadersMode) EnumDescriptor() ([]byte, []int) {
-	return file_extensions_v1alpha1_rate_limit_policy_proto_rawDescGZIP(), []int{0, 0, 0}
+	return file_networking_v1alpha1_rate_limit_policy_proto_rawDescGZIP(), []int{0, 0, 0}
 }
 
 // Source is where the value of a key comes from.
@@ -347,11 +350,11 @@ func (x RateLimitPolicy_Key_Source) String() string {
 }
 
 func (RateLimitPolicy_Key_Source) Descriptor() protoreflect.EnumDescriptor {
-	return file_extensions_v1alpha1_rate_limit_policy_proto_enumTypes[3].Descriptor()
+	return file_networking_v1alpha1_rate_limit_policy_proto_enumTypes[3].Descriptor()
 }
 
 func (RateLimitPolicy_Key_Source) Type() protoreflect.EnumType {
-	return &file_extensions_v1alpha1_rate_limit_policy_proto_enumTypes[3]
+	return &file_networking_v1alpha1_rate_limit_policy_proto_enumTypes[3]
 }
 
 func (x RateLimitPolicy_Key_Source) Number() protoreflect.EnumNumber {
@@ -360,7 +363,7 @@ func (x RateLimitPolicy_Key_Source) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use RateLimitPolicy_Key_Source.Descriptor instead.
 func (RateLimitPolicy_Key_Source) EnumDescriptor() ([]byte, []int) {
-	return file_extensions_v1alpha1_rate_limit_policy_proto_rawDescGZIP(), []int{0, 4, 0}
+	return file_networking_v1alpha1_rate_limit_policy_proto_rawDescGZIP(), []int{0, 4, 0}
 }
 
 // Transform is applied to a header value before it is used as a key.
@@ -397,11 +400,11 @@ func (x RateLimitPolicy_Key_Transform) String() string {
 }
 
 func (RateLimitPolicy_Key_Transform) Descriptor() protoreflect.EnumDescriptor {
-	return file_extensions_v1alpha1_rate_limit_policy_proto_enumTypes[4].Descriptor()
+	return file_networking_v1alpha1_rate_limit_policy_proto_enumTypes[4].Descriptor()
 }
 
 func (RateLimitPolicy_Key_Transform) Type() protoreflect.EnumType {
-	return &file_extensions_v1alpha1_rate_limit_policy_proto_enumTypes[4]
+	return &file_networking_v1alpha1_rate_limit_policy_proto_enumTypes[4]
 }
 
 func (x RateLimitPolicy_Key_Transform) Number() protoreflect.EnumNumber {
@@ -410,7 +413,7 @@ func (x RateLimitPolicy_Key_Transform) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use RateLimitPolicy_Key_Transform.Descriptor instead.
 func (RateLimitPolicy_Key_Transform) EnumDescriptor() ([]byte, []int) {
-	return file_extensions_v1alpha1_rate_limit_policy_proto_rawDescGZIP(), []int{0, 4, 1}
+	return file_networking_v1alpha1_rate_limit_policy_proto_rawDescGZIP(), []int{0, 4, 1}
 }
 
 // Unit is the period the `requests` count refers to.
@@ -450,11 +453,11 @@ func (x RateLimitPolicy_LocalLimit_Unit) String() string {
 }
 
 func (RateLimitPolicy_LocalLimit_Unit) Descriptor() protoreflect.EnumDescriptor {
-	return file_extensions_v1alpha1_rate_limit_policy_proto_enumTypes[5].Descriptor()
+	return file_networking_v1alpha1_rate_limit_policy_proto_enumTypes[5].Descriptor()
 }
 
 func (RateLimitPolicy_LocalLimit_Unit) Type() protoreflect.EnumType {
-	return &file_extensions_v1alpha1_rate_limit_policy_proto_enumTypes[5]
+	return &file_networking_v1alpha1_rate_limit_policy_proto_enumTypes[5]
 }
 
 func (x RateLimitPolicy_LocalLimit_Unit) Number() protoreflect.EnumNumber {
@@ -463,7 +466,7 @@ func (x RateLimitPolicy_LocalLimit_Unit) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use RateLimitPolicy_LocalLimit_Unit.Descriptor instead.
 func (RateLimitPolicy_LocalLimit_Unit) EnumDescriptor() ([]byte, []int) {
-	return file_extensions_v1alpha1_rate_limit_policy_proto_rawDescGZIP(), []int{0, 7, 0}
+	return file_networking_v1alpha1_rate_limit_policy_proto_rawDescGZIP(), []int{0, 7, 0}
 }
 
 // Scope selects what a local budget is shared by.
@@ -505,11 +508,11 @@ func (x RateLimitPolicy_LocalLimit_Scope) String() string {
 }
 
 func (RateLimitPolicy_LocalLimit_Scope) Descriptor() protoreflect.EnumDescriptor {
-	return file_extensions_v1alpha1_rate_limit_policy_proto_enumTypes[6].Descriptor()
+	return file_networking_v1alpha1_rate_limit_policy_proto_enumTypes[6].Descriptor()
 }
 
 func (RateLimitPolicy_LocalLimit_Scope) Type() protoreflect.EnumType {
-	return &file_extensions_v1alpha1_rate_limit_policy_proto_enumTypes[6]
+	return &file_networking_v1alpha1_rate_limit_policy_proto_enumTypes[6]
 }
 
 func (x RateLimitPolicy_LocalLimit_Scope) Number() protoreflect.EnumNumber {
@@ -518,11 +521,11 @@ func (x RateLimitPolicy_LocalLimit_Scope) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use RateLimitPolicy_LocalLimit_Scope.Descriptor instead.
 func (RateLimitPolicy_LocalLimit_Scope) EnumDescriptor() ([]byte, []int) {
-	return file_extensions_v1alpha1_rate_limit_policy_proto_rawDescGZIP(), []int{0, 7, 1}
+	return file_networking_v1alpha1_rate_limit_policy_proto_rawDescGZIP(), []int{0, 7, 1}
 }
 
 // <!-- crd generation tags
-// +cue-gen:RateLimitPolicy:groupName:extensions.istio.io
+// +cue-gen:RateLimitPolicy:groupName:networking.istio.io
 // +cue-gen:RateLimitPolicy:versions:v1alpha1
 // +cue-gen:RateLimitPolicy:storageVersion
 // +cue-gen:RateLimitPolicy:annotations:helm.sh/resource-policy=keep
@@ -531,17 +534,17 @@ func (RateLimitPolicy_LocalLimit_Scope) EnumDescriptor() ([]byte, []int) {
 // +cue-gen:RateLimitPolicy:spec:required
 // +cue-gen:RateLimitPolicy:scope:Namespaced
 // +cue-gen:RateLimitPolicy:releaseChannel:extended
-// +cue-gen:RateLimitPolicy:resource:categories=istio-io,extensions-istio-io
+// +cue-gen:RateLimitPolicy:resource:categories=istio-io,networking-istio-io,plural=ratelimitpolicies
 // +cue-gen:RateLimitPolicy:printerColumn:name=Age,type=date,JSONPath=.metadata.creationTimestamp,description="CreationTimestamp is a timestamp representing the server time when this object was created. It is not guaranteed to be set in happens-before order across separate operations. Clients may not set this value. It is represented in RFC3339 form and is in UTC. Populated by the system. Read-only. Null for lists. More info: https://git.k8s.io/community/contributors/devel/api-conventions.md#metadata"
 // -->
 //
 // <!-- go code generation tags
 // +kubetype-gen
-// +kubetype-gen:groupVersion=extensions.istio.io/v1alpha1
+// +kubetype-gen:groupVersion=networking.istio.io/v1alpha1
 // +genclient
 // +k8s:deepcopy-gen=true
 // -->
-// +kubebuilder:validation:XValidation:message="rule names must be unique",rule="self.rules.all(r, self.rules.filter(q, q.name == r.name).size() == 1)"
+// +kubebuilder:validation:XValidation:message="rule names must be unique",rule="!has(self.rules) || self.rules.all(r, self.rules.filter(q, q.name == r.name).size() == 1)"
 type RateLimitPolicy struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Selects the proxies the policy applies to. Currently, the following
@@ -554,22 +557,20 @@ type RateLimitPolicy struct {
 	// +kubebuilder:validation:MaxItems=16
 	// +kubebuilder:validation:XValidation:message="targetRefs must reference a Gateway in group gateway.networking.k8s.io",rule="self.all(t, t.kind == 'Gateway' && has(t.group) && t.group == 'gateway.networking.k8s.io')"
 	TargetRefs []*v1beta1.PolicyTargetReference `protobuf:"bytes,1,rep,name=target_refs,json=targetRefs,proto3" json:"target_refs,omitempty"`
-	// Whether requests over a limit are rejected. Defaults to `ENFORCE`.
-	Mode RateLimitPolicy_Mode `protobuf:"varint,2,opt,name=mode,proto3,enum=istio.extensions.v1alpha1.RateLimitPolicy_Mode" json:"mode,omitempty"`
 	// How a rejected request is answered.
-	Response *RateLimitPolicy_Response `protobuf:"bytes,3,opt,name=response,proto3" json:"response,omitempty"`
+	Response *RateLimitPolicy_Response `protobuf:"bytes,2,opt,name=response,proto3" json:"response,omitempty"`
 	// The rules of the policy. A request is checked against every rule whose
 	// `match` it satisfies; it is rejected if any enforced rule rejects it.
 	// +kubebuilder:validation:MinItems=1
 	// +kubebuilder:validation:MaxItems=64
-	Rules         []*RateLimitPolicy_Rule `protobuf:"bytes,4,rep,name=rules,proto3" json:"rules,omitempty"`
+	Rules         []*RateLimitPolicy_Rule `protobuf:"bytes,3,rep,name=rules,proto3" json:"rules,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *RateLimitPolicy) Reset() {
 	*x = RateLimitPolicy{}
-	mi := &file_extensions_v1alpha1_rate_limit_policy_proto_msgTypes[0]
+	mi := &file_networking_v1alpha1_rate_limit_policy_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -581,7 +582,7 @@ func (x *RateLimitPolicy) String() string {
 func (*RateLimitPolicy) ProtoMessage() {}
 
 func (x *RateLimitPolicy) ProtoReflect() protoreflect.Message {
-	mi := &file_extensions_v1alpha1_rate_limit_policy_proto_msgTypes[0]
+	mi := &file_networking_v1alpha1_rate_limit_policy_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -594,7 +595,7 @@ func (x *RateLimitPolicy) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RateLimitPolicy.ProtoReflect.Descriptor instead.
 func (*RateLimitPolicy) Descriptor() ([]byte, []int) {
-	return file_extensions_v1alpha1_rate_limit_policy_proto_rawDescGZIP(), []int{0}
+	return file_networking_v1alpha1_rate_limit_policy_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *RateLimitPolicy) GetTargetRefs() []*v1beta1.PolicyTargetReference {
@@ -602,13 +603,6 @@ func (x *RateLimitPolicy) GetTargetRefs() []*v1beta1.PolicyTargetReference {
 		return x.TargetRefs
 	}
 	return nil
-}
-
-func (x *RateLimitPolicy) GetMode() RateLimitPolicy_Mode {
-	if x != nil {
-		return x.Mode
-	}
-	return RateLimitPolicy_ENFORCE
 }
 
 func (x *RateLimitPolicy) GetResponse() *RateLimitPolicy_Response {
@@ -632,15 +626,15 @@ type RateLimitPolicy_Response struct {
 	// +kubebuilder:validation:Minimum=400
 	// +kubebuilder:validation:Maximum=599
 	Status uint32 `protobuf:"varint,1,opt,name=status,proto3" json:"status,omitempty"`
-	// Which rate limit headers are set on responses. Defaults to `STANDARD`.
-	Headers       RateLimitPolicy_Response_HeadersMode `protobuf:"varint,2,opt,name=headers,proto3,enum=istio.extensions.v1alpha1.RateLimitPolicy_Response_HeadersMode" json:"headers,omitempty"`
+	// Which rate limit headers are set on responses. Defaults to `NONE`.
+	Headers       RateLimitPolicy_Response_HeadersMode `protobuf:"varint,2,opt,name=headers,proto3,enum=istio.networking.v1alpha1.RateLimitPolicy_Response_HeadersMode" json:"headers,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *RateLimitPolicy_Response) Reset() {
 	*x = RateLimitPolicy_Response{}
-	mi := &file_extensions_v1alpha1_rate_limit_policy_proto_msgTypes[1]
+	mi := &file_networking_v1alpha1_rate_limit_policy_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -652,7 +646,7 @@ func (x *RateLimitPolicy_Response) String() string {
 func (*RateLimitPolicy_Response) ProtoMessage() {}
 
 func (x *RateLimitPolicy_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_extensions_v1alpha1_rate_limit_policy_proto_msgTypes[1]
+	mi := &file_networking_v1alpha1_rate_limit_policy_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -665,7 +659,7 @@ func (x *RateLimitPolicy_Response) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RateLimitPolicy_Response.ProtoReflect.Descriptor instead.
 func (*RateLimitPolicy_Response) Descriptor() ([]byte, []int) {
-	return file_extensions_v1alpha1_rate_limit_policy_proto_rawDescGZIP(), []int{0, 0}
+	return file_networking_v1alpha1_rate_limit_policy_proto_rawDescGZIP(), []int{0, 0}
 }
 
 func (x *RateLimitPolicy_Response) GetStatus() uint32 {
@@ -679,7 +673,7 @@ func (x *RateLimitPolicy_Response) GetHeaders() RateLimitPolicy_Response_Headers
 	if x != nil {
 		return x.Headers
 	}
-	return RateLimitPolicy_Response_STANDARD
+	return RateLimitPolicy_Response_NONE
 }
 
 // Rule is one limit, the traffic it applies to, and the key that
@@ -696,7 +690,7 @@ type RateLimitPolicy_Rule struct {
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// REQUIRED. Whether the rule runs before or after authentication.
 	// +kubebuilder:validation:XValidation:message="stage must be PRE_AUTH or POST_AUTH",rule="self != 'STAGE_UNSPECIFIED'"
-	Stage RateLimitPolicy_Stage `protobuf:"varint,2,opt,name=stage,proto3,enum=istio.extensions.v1alpha1.RateLimitPolicy_Stage" json:"stage,omitempty"`
+	Stage RateLimitPolicy_Stage `protobuf:"varint,2,opt,name=stage,proto3,enum=istio.networking.v1alpha1.RateLimitPolicy_Stage" json:"stage,omitempty"`
 	// The traffic the rule applies to. If omitted, the rule applies to all
 	// requests handled by the targets.
 	Match *RateLimitPolicy_Match `protobuf:"bytes,3,opt,name=match,proto3" json:"match,omitempty"`
@@ -707,14 +701,18 @@ type RateLimitPolicy_Rule struct {
 	// +kubebuilder:validation:MaxItems=8
 	Key []*RateLimitPolicy_Key `protobuf:"bytes,4,rep,name=key,proto3" json:"key,omitempty"`
 	// REQUIRED. The limit applied to each bucket.
-	Limit         *RateLimitPolicy_Limit `protobuf:"bytes,5,opt,name=limit,proto3" json:"limit,omitempty"`
+	Limit *RateLimitPolicy_Limit `protobuf:"bytes,5,opt,name=limit,proto3" json:"limit,omitempty"`
+	// Whether a request over the limit is rejected. Defaults to `ENFORCE`.
+	// Set per rule so that a new rule can run in `SHADOW` mode next to rules
+	// that are enforced.
+	Mode          RateLimitPolicy_Mode `protobuf:"varint,6,opt,name=mode,proto3,enum=istio.networking.v1alpha1.RateLimitPolicy_Mode" json:"mode,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *RateLimitPolicy_Rule) Reset() {
 	*x = RateLimitPolicy_Rule{}
-	mi := &file_extensions_v1alpha1_rate_limit_policy_proto_msgTypes[2]
+	mi := &file_networking_v1alpha1_rate_limit_policy_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -726,7 +724,7 @@ func (x *RateLimitPolicy_Rule) String() string {
 func (*RateLimitPolicy_Rule) ProtoMessage() {}
 
 func (x *RateLimitPolicy_Rule) ProtoReflect() protoreflect.Message {
-	mi := &file_extensions_v1alpha1_rate_limit_policy_proto_msgTypes[2]
+	mi := &file_networking_v1alpha1_rate_limit_policy_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -739,7 +737,7 @@ func (x *RateLimitPolicy_Rule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RateLimitPolicy_Rule.ProtoReflect.Descriptor instead.
 func (*RateLimitPolicy_Rule) Descriptor() ([]byte, []int) {
-	return file_extensions_v1alpha1_rate_limit_policy_proto_rawDescGZIP(), []int{0, 1}
+	return file_networking_v1alpha1_rate_limit_policy_proto_rawDescGZIP(), []int{0, 1}
 }
 
 func (x *RateLimitPolicy_Rule) GetName() string {
@@ -777,6 +775,13 @@ func (x *RateLimitPolicy_Rule) GetLimit() *RateLimitPolicy_Limit {
 	return nil
 }
 
+func (x *RateLimitPolicy_Rule) GetMode() RateLimitPolicy_Mode {
+	if x != nil {
+		return x.Mode
+	}
+	return RateLimitPolicy_ENFORCE
+}
+
 // Match selects requests. All the conditions that are set must be satisfied.
 // Within one list, any entry may match.
 type RateLimitPolicy_Match struct {
@@ -794,14 +799,20 @@ type RateLimitPolicy_Match struct {
 	// +kubebuilder:validation:MaxItems=16
 	// +protoc-gen-crd:list-value-validation:MinLength=1
 	// +protoc-gen-crd:list-value-validation:MaxLength=32
-	Methods       []string `protobuf:"bytes,3,rep,name=methods,proto3" json:"methods,omitempty"`
+	Methods []string `protobuf:"bytes,3,rep,name=methods,proto3" json:"methods,omitempty"`
+	// Header conditions. Every entry must be satisfied. A header that is
+	// matched here is not part of the bucket identity unless a `key` also
+	// names it. This is how to apply a limit only to requests that carry, or
+	// do not carry, a given header.
+	// +kubebuilder:validation:MaxItems=16
+	Headers       []*RateLimitPolicy_HeaderMatch `protobuf:"bytes,4,rep,name=headers,proto3" json:"headers,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *RateLimitPolicy_Match) Reset() {
 	*x = RateLimitPolicy_Match{}
-	mi := &file_extensions_v1alpha1_rate_limit_policy_proto_msgTypes[3]
+	mi := &file_networking_v1alpha1_rate_limit_policy_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -813,7 +824,7 @@ func (x *RateLimitPolicy_Match) String() string {
 func (*RateLimitPolicy_Match) ProtoMessage() {}
 
 func (x *RateLimitPolicy_Match) ProtoReflect() protoreflect.Message {
-	mi := &file_extensions_v1alpha1_rate_limit_policy_proto_msgTypes[3]
+	mi := &file_networking_v1alpha1_rate_limit_policy_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -826,7 +837,7 @@ func (x *RateLimitPolicy_Match) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RateLimitPolicy_Match.ProtoReflect.Descriptor instead.
 func (*RateLimitPolicy_Match) Descriptor() ([]byte, []int) {
-	return file_extensions_v1alpha1_rate_limit_policy_proto_rawDescGZIP(), []int{0, 2}
+	return file_networking_v1alpha1_rate_limit_policy_proto_rawDescGZIP(), []int{0, 2}
 }
 
 func (x *RateLimitPolicy_Match) GetHosts() []string {
@@ -850,6 +861,13 @@ func (x *RateLimitPolicy_Match) GetMethods() []string {
 	return nil
 }
 
+func (x *RateLimitPolicy_Match) GetHeaders() []*RateLimitPolicy_HeaderMatch {
+	if x != nil {
+		return x.Headers
+	}
+	return nil
+}
+
 // PathMatch matches the request path.
 // +kubebuilder:validation:XValidation:message="exactly one of exact or prefix must be set",rule="(has(self.exact)?1:0)+(has(self.prefix)?1:0)==1"
 type RateLimitPolicy_PathMatch struct {
@@ -865,7 +883,7 @@ type RateLimitPolicy_PathMatch struct {
 
 func (x *RateLimitPolicy_PathMatch) Reset() {
 	*x = RateLimitPolicy_PathMatch{}
-	mi := &file_extensions_v1alpha1_rate_limit_policy_proto_msgTypes[4]
+	mi := &file_networking_v1alpha1_rate_limit_policy_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -877,7 +895,7 @@ func (x *RateLimitPolicy_PathMatch) String() string {
 func (*RateLimitPolicy_PathMatch) ProtoMessage() {}
 
 func (x *RateLimitPolicy_PathMatch) ProtoReflect() protoreflect.Message {
-	mi := &file_extensions_v1alpha1_rate_limit_policy_proto_msgTypes[4]
+	mi := &file_networking_v1alpha1_rate_limit_policy_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -890,7 +908,7 @@ func (x *RateLimitPolicy_PathMatch) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RateLimitPolicy_PathMatch.ProtoReflect.Descriptor instead.
 func (*RateLimitPolicy_PathMatch) Descriptor() ([]byte, []int) {
-	return file_extensions_v1alpha1_rate_limit_policy_proto_rawDescGZIP(), []int{0, 3}
+	return file_networking_v1alpha1_rate_limit_policy_proto_rawDescGZIP(), []int{0, 3}
 }
 
 func (x *RateLimitPolicy_PathMatch) GetPathType() isRateLimitPolicy_PathMatch_PathType {
@@ -941,14 +959,14 @@ func (*RateLimitPolicy_PathMatch_Prefix) isRateLimitPolicy_PathMatch_PathType() 
 // Key is one component of the bucket identity.
 // +kubebuilder:validation:XValidation:message="maskBits and ipv6MaskBits are only valid for source REMOTE_ADDRESS",rule="(!has(self.maskBits) && !has(self.ipv6MaskBits)) || self.source == 'REMOTE_ADDRESS'"
 // +kubebuilder:validation:XValidation:message="source HEADER requires name, and name is only valid for source HEADER",rule="(self.source == 'HEADER') == has(self.name)"
-// +kubebuilder:validation:XValidation:message="match and transform are only valid for source HEADER",rule="self.source == 'HEADER' || (!has(self.match) && !has(self.transform))"
+// +kubebuilder:validation:XValidation:message="transform is only valid for source HEADER",rule="self.source == 'HEADER' || !has(self.transform)"
 // +kubebuilder:validation:XValidation:message="source JWT_CLAIM requires claim, and claim is only valid for source JWT_CLAIM",rule="(self.source == 'JWT_CLAIM') == has(self.claim)"
 // +kubebuilder:validation:XValidation:message="source STATIC requires value, and value is only valid for source STATIC",rule="(self.source == 'STATIC') == has(self.value)"
 type RateLimitPolicy_Key struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// REQUIRED. The source of the value.
 	// +kubebuilder:validation:XValidation:message="source must be set",rule="self != 'SOURCE_UNSPECIFIED'"
-	Source RateLimitPolicy_Key_Source `protobuf:"varint,1,opt,name=source,proto3,enum=istio.extensions.v1alpha1.RateLimitPolicy_Key_Source" json:"source,omitempty"`
+	Source RateLimitPolicy_Key_Source `protobuf:"varint,1,opt,name=source,proto3,enum=istio.networking.v1alpha1.RateLimitPolicy_Key_Source" json:"source,omitempty"`
 	// For source `REMOTE_ADDRESS`: the number of leading bits of an IPv4
 	// address that identify a bucket. Defaults to 32.
 	// +kubebuilder:validation:Maximum=32
@@ -960,33 +978,29 @@ type RateLimitPolicy_Key struct {
 	// For source `HEADER`: the header name.
 	// +kubebuilder:validation:MaxLength=256
 	Name string `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
-	// For source `HEADER`: if set, the key is only added to the descriptor
-	// when the header value satisfies the match. Otherwise the rule does not
-	// apply to the request.
-	Match *RateLimitPolicy_HeaderMatch `protobuf:"bytes,5,opt,name=match,proto3" json:"match,omitempty"`
 	// For source `HEADER`: a transform applied to the value. Defaults to `NONE`.
 	// For a global limit, `SHA256` depends on proxy support for hashing a
 	// descriptor value.
-	Transform RateLimitPolicy_Key_Transform `protobuf:"varint,6,opt,name=transform,proto3,enum=istio.extensions.v1alpha1.RateLimitPolicy_Key_Transform" json:"transform,omitempty"`
+	Transform RateLimitPolicy_Key_Transform `protobuf:"varint,5,opt,name=transform,proto3,enum=istio.networking.v1alpha1.RateLimitPolicy_Key_Transform" json:"transform,omitempty"`
 	// For source `JWT_CLAIM`: the claim name. A nested claim is addressed
 	// with `.` separated names.
 	// +kubebuilder:validation:MaxLength=256
-	Claim string `protobuf:"bytes,7,opt,name=claim,proto3" json:"claim,omitempty"`
+	Claim string `protobuf:"bytes,6,opt,name=claim,proto3" json:"claim,omitempty"`
 	// For source `STATIC`: the value.
 	// +kubebuilder:validation:MaxLength=256
-	Value string `protobuf:"bytes,8,opt,name=value,proto3" json:"value,omitempty"`
+	Value string `protobuf:"bytes,7,opt,name=value,proto3" json:"value,omitempty"`
 	// The name this key has in the descriptor sent to a rate limit service.
 	// Defaults to a name derived from the source (for `HEADER`, the header
 	// name; for `JWT_CLAIM`, the claim name). Ignored for local limits.
 	// +kubebuilder:validation:MaxLength=256
-	DescriptorKey string `protobuf:"bytes,9,opt,name=descriptor_key,json=descriptorKey,proto3" json:"descriptor_key,omitempty"`
+	DescriptorKey string `protobuf:"bytes,8,opt,name=descriptor_key,json=descriptorKey,proto3" json:"descriptor_key,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *RateLimitPolicy_Key) Reset() {
 	*x = RateLimitPolicy_Key{}
-	mi := &file_extensions_v1alpha1_rate_limit_policy_proto_msgTypes[5]
+	mi := &file_networking_v1alpha1_rate_limit_policy_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -998,7 +1012,7 @@ func (x *RateLimitPolicy_Key) String() string {
 func (*RateLimitPolicy_Key) ProtoMessage() {}
 
 func (x *RateLimitPolicy_Key) ProtoReflect() protoreflect.Message {
-	mi := &file_extensions_v1alpha1_rate_limit_policy_proto_msgTypes[5]
+	mi := &file_networking_v1alpha1_rate_limit_policy_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1011,7 +1025,7 @@ func (x *RateLimitPolicy_Key) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RateLimitPolicy_Key.ProtoReflect.Descriptor instead.
 func (*RateLimitPolicy_Key) Descriptor() ([]byte, []int) {
-	return file_extensions_v1alpha1_rate_limit_policy_proto_rawDescGZIP(), []int{0, 4}
+	return file_networking_v1alpha1_rate_limit_policy_proto_rawDescGZIP(), []int{0, 4}
 }
 
 func (x *RateLimitPolicy_Key) GetSource() RateLimitPolicy_Key_Source {
@@ -1042,13 +1056,6 @@ func (x *RateLimitPolicy_Key) GetName() string {
 	return ""
 }
 
-func (x *RateLimitPolicy_Key) GetMatch() *RateLimitPolicy_HeaderMatch {
-	if x != nil {
-		return x.Match
-	}
-	return nil
-}
-
 func (x *RateLimitPolicy_Key) GetTransform() RateLimitPolicy_Key_Transform {
 	if x != nil {
 		return x.Transform
@@ -1077,17 +1084,22 @@ func (x *RateLimitPolicy_Key) GetDescriptorKey() string {
 	return ""
 }
 
-// HeaderMatch matches a header value.
-// +kubebuilder:validation:XValidation:message="exactly one of exact, prefix or regex must be set",rule="(has(self.exact)?1:0)+(has(self.prefix)?1:0)+(has(self.regex)?1:0)==1"
+// HeaderMatch is a condition on a request header.
+// +kubebuilder:validation:XValidation:message="exactly one of exact, prefix, regex or present must be set",rule="(has(self.exact)?1:0)+(has(self.prefix)?1:0)+(has(self.regex)?1:0)+(has(self.present)?1:0)==1"
 type RateLimitPolicy_HeaderMatch struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
+	// REQUIRED. The header name.
+	// +kubebuilder:validation:MinLength=1
+	// +kubebuilder:validation:MaxLength=256
+	Name string `protobuf:"bytes,5,opt,name=name,proto3" json:"name,omitempty"`
 	// Types that are valid to be assigned to MatchType:
 	//
 	//	*RateLimitPolicy_HeaderMatch_Exact
 	//	*RateLimitPolicy_HeaderMatch_Prefix
 	//	*RateLimitPolicy_HeaderMatch_Regex
+	//	*RateLimitPolicy_HeaderMatch_Present
 	MatchType isRateLimitPolicy_HeaderMatch_MatchType `protobuf_oneof:"match_type"`
-	// If true, the condition is satisfied when the value does not match.
+	// If true, the condition is satisfied when the header does not match.
 	Invert        bool `protobuf:"varint,4,opt,name=invert,proto3" json:"invert,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1095,7 +1107,7 @@ type RateLimitPolicy_HeaderMatch struct {
 
 func (x *RateLimitPolicy_HeaderMatch) Reset() {
 	*x = RateLimitPolicy_HeaderMatch{}
-	mi := &file_extensions_v1alpha1_rate_limit_policy_proto_msgTypes[6]
+	mi := &file_networking_v1alpha1_rate_limit_policy_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1107,7 +1119,7 @@ func (x *RateLimitPolicy_HeaderMatch) String() string {
 func (*RateLimitPolicy_HeaderMatch) ProtoMessage() {}
 
 func (x *RateLimitPolicy_HeaderMatch) ProtoReflect() protoreflect.Message {
-	mi := &file_extensions_v1alpha1_rate_limit_policy_proto_msgTypes[6]
+	mi := &file_networking_v1alpha1_rate_limit_policy_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1120,7 +1132,14 @@ func (x *RateLimitPolicy_HeaderMatch) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RateLimitPolicy_HeaderMatch.ProtoReflect.Descriptor instead.
 func (*RateLimitPolicy_HeaderMatch) Descriptor() ([]byte, []int) {
-	return file_extensions_v1alpha1_rate_limit_policy_proto_rawDescGZIP(), []int{0, 5}
+	return file_networking_v1alpha1_rate_limit_policy_proto_rawDescGZIP(), []int{0, 5}
+}
+
+func (x *RateLimitPolicy_HeaderMatch) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
 }
 
 func (x *RateLimitPolicy_HeaderMatch) GetMatchType() isRateLimitPolicy_HeaderMatch_MatchType {
@@ -1157,6 +1176,15 @@ func (x *RateLimitPolicy_HeaderMatch) GetRegex() string {
 	return ""
 }
 
+func (x *RateLimitPolicy_HeaderMatch) GetPresent() bool {
+	if x != nil {
+		if x, ok := x.MatchType.(*RateLimitPolicy_HeaderMatch_Present); ok {
+			return x.Present
+		}
+	}
+	return false
+}
+
 func (x *RateLimitPolicy_HeaderMatch) GetInvert() bool {
 	if x != nil {
 		return x.Invert
@@ -1186,11 +1214,19 @@ type RateLimitPolicy_HeaderMatch_Regex struct {
 	Regex string `protobuf:"bytes,3,opt,name=regex,proto3,oneof"`
 }
 
+type RateLimitPolicy_HeaderMatch_Present struct {
+	// If true, the header must be present with any value. Combined with
+	// `invert`, the condition is satisfied when the header is absent.
+	Present bool `protobuf:"varint,6,opt,name=present,proto3,oneof"`
+}
+
 func (*RateLimitPolicy_HeaderMatch_Exact) isRateLimitPolicy_HeaderMatch_MatchType() {}
 
 func (*RateLimitPolicy_HeaderMatch_Prefix) isRateLimitPolicy_HeaderMatch_MatchType() {}
 
 func (*RateLimitPolicy_HeaderMatch_Regex) isRateLimitPolicy_HeaderMatch_MatchType() {}
+
+func (*RateLimitPolicy_HeaderMatch_Present) isRateLimitPolicy_HeaderMatch_MatchType() {}
 
 // Limit is the limit applied to each bucket. Exactly one of `local` and
 // `global` must be set.
@@ -1208,7 +1244,7 @@ type RateLimitPolicy_Limit struct {
 
 func (x *RateLimitPolicy_Limit) Reset() {
 	*x = RateLimitPolicy_Limit{}
-	mi := &file_extensions_v1alpha1_rate_limit_policy_proto_msgTypes[7]
+	mi := &file_networking_v1alpha1_rate_limit_policy_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1220,7 +1256,7 @@ func (x *RateLimitPolicy_Limit) String() string {
 func (*RateLimitPolicy_Limit) ProtoMessage() {}
 
 func (x *RateLimitPolicy_Limit) ProtoReflect() protoreflect.Message {
-	mi := &file_extensions_v1alpha1_rate_limit_policy_proto_msgTypes[7]
+	mi := &file_networking_v1alpha1_rate_limit_policy_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1233,7 +1269,7 @@ func (x *RateLimitPolicy_Limit) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RateLimitPolicy_Limit.ProtoReflect.Descriptor instead.
 func (*RateLimitPolicy_Limit) Descriptor() ([]byte, []int) {
-	return file_extensions_v1alpha1_rate_limit_policy_proto_rawDescGZIP(), []int{0, 6}
+	return file_networking_v1alpha1_rate_limit_policy_proto_rawDescGZIP(), []int{0, 6}
 }
 
 func (x *RateLimitPolicy_Limit) GetLimitType() isRateLimitPolicy_Limit_LimitType {
@@ -1288,19 +1324,27 @@ type RateLimitPolicy_LocalLimit struct {
 	Requests uint32 `protobuf:"varint,1,opt,name=requests,proto3" json:"requests,omitempty"`
 	// REQUIRED. The period the budget refills over.
 	// +kubebuilder:validation:XValidation:message="per must be SECOND, MINUTE or HOUR",rule="self != 'UNIT_UNSPECIFIED'"
-	Per RateLimitPolicy_LocalLimit_Unit `protobuf:"varint,2,opt,name=per,proto3,enum=istio.extensions.v1alpha1.RateLimitPolicy_LocalLimit_Unit" json:"per,omitempty"`
+	Per RateLimitPolicy_LocalLimit_Unit `protobuf:"varint,2,opt,name=per,proto3,enum=istio.networking.v1alpha1.RateLimitPolicy_LocalLimit_Unit" json:"per,omitempty"`
 	// The largest number of requests that can be accepted at once. Defaults
 	// to `requests`. Must not be smaller than `requests`.
 	Burst uint32 `protobuf:"varint,3,opt,name=burst,proto3" json:"burst,omitempty"`
 	// Whether the budget is per proxy or shared. Defaults to `PROXY`.
-	Scope         RateLimitPolicy_LocalLimit_Scope `protobuf:"varint,4,opt,name=scope,proto3,enum=istio.extensions.v1alpha1.RateLimitPolicy_LocalLimit_Scope" json:"scope,omitempty"`
+	Scope RateLimitPolicy_LocalLimit_Scope `protobuf:"varint,4,opt,name=scope,proto3,enum=istio.networking.v1alpha1.RateLimitPolicy_LocalLimit_Scope" json:"scope,omitempty"`
+	// The most distinct buckets kept for the rule, when the rule has a `key`.
+	// Each distinct combination of key values is a bucket. When more arrive,
+	// the least recently used bucket is evicted, and a client whose bucket was
+	// evicted starts again with a full budget, so the cap bounds both memory
+	// and how far a per-client limit can be relied on. Defaults to 1000.
+	// +kubebuilder:validation:Minimum=1
+	// +kubebuilder:validation:Maximum=100000
+	MaxBuckets    *wrappers.UInt32Value `protobuf:"bytes,5,opt,name=max_buckets,json=maxBuckets,proto3" json:"max_buckets,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *RateLimitPolicy_LocalLimit) Reset() {
 	*x = RateLimitPolicy_LocalLimit{}
-	mi := &file_extensions_v1alpha1_rate_limit_policy_proto_msgTypes[8]
+	mi := &file_networking_v1alpha1_rate_limit_policy_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1312,7 +1356,7 @@ func (x *RateLimitPolicy_LocalLimit) String() string {
 func (*RateLimitPolicy_LocalLimit) ProtoMessage() {}
 
 func (x *RateLimitPolicy_LocalLimit) ProtoReflect() protoreflect.Message {
-	mi := &file_extensions_v1alpha1_rate_limit_policy_proto_msgTypes[8]
+	mi := &file_networking_v1alpha1_rate_limit_policy_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1325,7 +1369,7 @@ func (x *RateLimitPolicy_LocalLimit) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RateLimitPolicy_LocalLimit.ProtoReflect.Descriptor instead.
 func (*RateLimitPolicy_LocalLimit) Descriptor() ([]byte, []int) {
-	return file_extensions_v1alpha1_rate_limit_policy_proto_rawDescGZIP(), []int{0, 7}
+	return file_networking_v1alpha1_rate_limit_policy_proto_rawDescGZIP(), []int{0, 7}
 }
 
 func (x *RateLimitPolicy_LocalLimit) GetRequests() uint32 {
@@ -1356,34 +1400,39 @@ func (x *RateLimitPolicy_LocalLimit) GetScope() RateLimitPolicy_LocalLimit_Scope
 	return RateLimitPolicy_LocalLimit_PROXY
 }
 
+func (x *RateLimitPolicy_LocalLimit) GetMaxBuckets() *wrappers.UInt32Value {
+	if x != nil {
+		return x.MaxBuckets
+	}
+	return nil
+}
+
 // GlobalLimit sends a descriptor to an external service, which holds the
 // numeric limits.
 type RateLimitPolicy_GlobalLimit struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// REQUIRED. The name of an entry in `meshConfig.extensionProviders` of
-	// type `envoyRateLimit` or `envoyRateLimitQuota`.
+	// REQUIRED. The name of an entry of type `envoyRateLimit` in
+	// `meshConfig.extensionProviders`. The domain sent to the service is set
+	// on the provider.
 	// +kubebuilder:validation:MinLength=1
 	// +kubebuilder:validation:MaxLength=253
 	Provider string `protobuf:"bytes,1,opt,name=provider,proto3" json:"provider,omitempty"`
-	// The domain sent to the service. For `envoyRateLimitQuota` providers
-	// this overrides the domain set on the provider.
-	// +kubebuilder:validation:MaxLength=253
-	Domain string `protobuf:"bytes,2,opt,name=domain,proto3" json:"domain,omitempty"`
-	// If true, requests are allowed when the service cannot be reached or does
-	// not answer within `timeout`. If false, they are rejected with the
-	// response status. Defaults to false. For `envoyRateLimitQuota` providers,
-	// the behavior when no answer has arrived is set by the provider instead.
-	FailOpen bool `protobuf:"varint,3,opt,name=fail_open,json=failOpen,proto3" json:"fail_open,omitempty"`
+	// If true, requests are rejected with the response status when the service
+	// cannot be reached or does not answer within `timeout`. Defaults to false:
+	// such requests are allowed, because a rate limit is a budget and not a
+	// security boundary. A rule in `SHADOW` mode never rejects, whatever this
+	// is set to.
+	FailClosed bool `protobuf:"varint,2,opt,name=fail_closed,json=failClosed,proto3" json:"fail_closed,omitempty"`
 	// The time to wait for the service. It is part of the latency of each
 	// request. Defaults to the timeout of the provider.
-	Timeout       *duration.Duration `protobuf:"bytes,4,opt,name=timeout,proto3" json:"timeout,omitempty"`
+	Timeout       *duration.Duration `protobuf:"bytes,3,opt,name=timeout,proto3" json:"timeout,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *RateLimitPolicy_GlobalLimit) Reset() {
 	*x = RateLimitPolicy_GlobalLimit{}
-	mi := &file_extensions_v1alpha1_rate_limit_policy_proto_msgTypes[9]
+	mi := &file_networking_v1alpha1_rate_limit_policy_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1395,7 +1444,7 @@ func (x *RateLimitPolicy_GlobalLimit) String() string {
 func (*RateLimitPolicy_GlobalLimit) ProtoMessage() {}
 
 func (x *RateLimitPolicy_GlobalLimit) ProtoReflect() protoreflect.Message {
-	mi := &file_extensions_v1alpha1_rate_limit_policy_proto_msgTypes[9]
+	mi := &file_networking_v1alpha1_rate_limit_policy_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1408,7 +1457,7 @@ func (x *RateLimitPolicy_GlobalLimit) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RateLimitPolicy_GlobalLimit.ProtoReflect.Descriptor instead.
 func (*RateLimitPolicy_GlobalLimit) Descriptor() ([]byte, []int) {
-	return file_extensions_v1alpha1_rate_limit_policy_proto_rawDescGZIP(), []int{0, 8}
+	return file_networking_v1alpha1_rate_limit_policy_proto_rawDescGZIP(), []int{0, 8}
 }
 
 func (x *RateLimitPolicy_GlobalLimit) GetProvider() string {
@@ -1418,16 +1467,9 @@ func (x *RateLimitPolicy_GlobalLimit) GetProvider() string {
 	return ""
 }
 
-func (x *RateLimitPolicy_GlobalLimit) GetDomain() string {
+func (x *RateLimitPolicy_GlobalLimit) GetFailClosed() bool {
 	if x != nil {
-		return x.Domain
-	}
-	return ""
-}
-
-func (x *RateLimitPolicy_GlobalLimit) GetFailOpen() bool {
-	if x != nil {
-		return x.FailOpen
+		return x.FailClosed
 	}
 	return false
 }
@@ -1439,47 +1481,47 @@ func (x *RateLimitPolicy_GlobalLimit) GetTimeout() *duration.Duration {
 	return nil
 }
 
-var File_extensions_v1alpha1_rate_limit_policy_proto protoreflect.FileDescriptor
+var File_networking_v1alpha1_rate_limit_policy_proto protoreflect.FileDescriptor
 
-const file_extensions_v1alpha1_rate_limit_policy_proto_rawDesc = "" +
+const file_networking_v1alpha1_rate_limit_policy_proto_rawDesc = "" +
 	"\n" +
-	"+extensions/v1alpha1/rate_limit_policy.proto\x12\x19istio.extensions.v1alpha1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x1btype/v1beta1/selector.proto\"\xa2\x14\n" +
+	"+networking/v1alpha1/rate_limit_policy.proto\x12\x19istio.networking.v1alpha1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x1btype/v1beta1/selector.proto\"\x88\x15\n" +
 	"\x0fRateLimitPolicy\x12P\n" +
 	"\vtarget_refs\x18\x01 \x03(\v2).istio.type.v1beta1.PolicyTargetReferenceB\x04\xe2A\x01\x02R\n" +
-	"targetRefs\x12C\n" +
-	"\x04mode\x18\x02 \x01(\x0e2/.istio.extensions.v1alpha1.RateLimitPolicy.ModeR\x04mode\x12O\n" +
-	"\bresponse\x18\x03 \x01(\v23.istio.extensions.v1alpha1.RateLimitPolicy.ResponseR\bresponse\x12K\n" +
-	"\x05rules\x18\x04 \x03(\v2/.istio.extensions.v1alpha1.RateLimitPolicy.RuleB\x04\xe2A\x01\x02R\x05rules\x1a\xa4\x01\n" +
+	"targetRefs\x12O\n" +
+	"\bresponse\x18\x02 \x01(\v23.istio.networking.v1alpha1.RateLimitPolicy.ResponseR\bresponse\x12K\n" +
+	"\x05rules\x18\x03 \x03(\v2/.istio.networking.v1alpha1.RateLimitPolicy.RuleB\x04\xe2A\x01\x02R\x05rules\x1a\xa4\x01\n" +
 	"\bResponse\x12\x16\n" +
 	"\x06status\x18\x01 \x01(\rR\x06status\x12Y\n" +
-	"\aheaders\x18\x02 \x01(\x0e2?.istio.extensions.v1alpha1.RateLimitPolicy.Response.HeadersModeR\aheaders\"%\n" +
-	"\vHeadersMode\x12\f\n" +
-	"\bSTANDARD\x10\x00\x12\b\n" +
-	"\x04NONE\x10\x01\x1a\xc6\x02\n" +
+	"\aheaders\x18\x02 \x01(\x0e2?.istio.networking.v1alpha1.RateLimitPolicy.Response.HeadersModeR\aheaders\"%\n" +
+	"\vHeadersMode\x12\b\n" +
+	"\x04NONE\x10\x00\x12\f\n" +
+	"\bSTANDARD\x10\x01\x1a\x8b\x03\n" +
 	"\x04Rule\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x04name\x12L\n" +
-	"\x05stage\x18\x02 \x01(\x0e20.istio.extensions.v1alpha1.RateLimitPolicy.StageB\x04\xe2A\x01\x02R\x05stage\x12F\n" +
-	"\x05match\x18\x03 \x01(\v20.istio.extensions.v1alpha1.RateLimitPolicy.MatchR\x05match\x12@\n" +
-	"\x03key\x18\x04 \x03(\v2..istio.extensions.v1alpha1.RateLimitPolicy.KeyR\x03key\x12L\n" +
-	"\x05limit\x18\x05 \x01(\v20.istio.extensions.v1alpha1.RateLimitPolicy.LimitB\x04\xe2A\x01\x02R\x05limit\x1a\x83\x01\n" +
+	"\x05stage\x18\x02 \x01(\x0e20.istio.networking.v1alpha1.RateLimitPolicy.StageB\x04\xe2A\x01\x02R\x05stage\x12F\n" +
+	"\x05match\x18\x03 \x01(\v20.istio.networking.v1alpha1.RateLimitPolicy.MatchR\x05match\x12@\n" +
+	"\x03key\x18\x04 \x03(\v2..istio.networking.v1alpha1.RateLimitPolicy.KeyR\x03key\x12L\n" +
+	"\x05limit\x18\x05 \x01(\v20.istio.networking.v1alpha1.RateLimitPolicy.LimitB\x04\xe2A\x01\x02R\x05limit\x12C\n" +
+	"\x04mode\x18\x06 \x01(\x0e2/.istio.networking.v1alpha1.RateLimitPolicy.ModeR\x04mode\x1a\xd5\x01\n" +
 	"\x05Match\x12\x14\n" +
 	"\x05hosts\x18\x01 \x03(\tR\x05hosts\x12J\n" +
-	"\x05paths\x18\x02 \x03(\v24.istio.extensions.v1alpha1.RateLimitPolicy.PathMatchR\x05paths\x12\x18\n" +
-	"\amethods\x18\x03 \x03(\tR\amethods\x1aJ\n" +
+	"\x05paths\x18\x02 \x03(\v24.istio.networking.v1alpha1.RateLimitPolicy.PathMatchR\x05paths\x12\x18\n" +
+	"\amethods\x18\x03 \x03(\tR\amethods\x12P\n" +
+	"\aheaders\x18\x04 \x03(\v26.istio.networking.v1alpha1.RateLimitPolicy.HeaderMatchR\aheaders\x1aJ\n" +
 	"\tPathMatch\x12\x16\n" +
 	"\x05exact\x18\x01 \x01(\tH\x00R\x05exact\x12\x18\n" +
 	"\x06prefix\x18\x02 \x01(\tH\x00R\x06prefixB\v\n" +
-	"\tpath_type\x1a\x96\x05\n" +
+	"\tpath_type\x1a\xc8\x04\n" +
 	"\x03Key\x12S\n" +
-	"\x06source\x18\x01 \x01(\x0e25.istio.extensions.v1alpha1.RateLimitPolicy.Key.SourceB\x04\xe2A\x01\x02R\x06source\x129\n" +
+	"\x06source\x18\x01 \x01(\x0e25.istio.networking.v1alpha1.RateLimitPolicy.Key.SourceB\x04\xe2A\x01\x02R\x06source\x129\n" +
 	"\tmask_bits\x18\x02 \x01(\v2\x1c.google.protobuf.UInt32ValueR\bmaskBits\x12B\n" +
 	"\x0eipv6_mask_bits\x18\x03 \x01(\v2\x1c.google.protobuf.UInt32ValueR\fipv6MaskBits\x12\x12\n" +
-	"\x04name\x18\x04 \x01(\tR\x04name\x12L\n" +
-	"\x05match\x18\x05 \x01(\v26.istio.extensions.v1alpha1.RateLimitPolicy.HeaderMatchR\x05match\x12V\n" +
-	"\ttransform\x18\x06 \x01(\x0e28.istio.extensions.v1alpha1.RateLimitPolicy.Key.TransformR\ttransform\x12\x14\n" +
-	"\x05claim\x18\a \x01(\tR\x05claim\x12\x14\n" +
-	"\x05value\x18\b \x01(\tR\x05value\x12%\n" +
-	"\x0edescriptor_key\x18\t \x01(\tR\rdescriptorKey\"\x8a\x01\n" +
+	"\x04name\x18\x04 \x01(\tR\x04name\x12V\n" +
+	"\ttransform\x18\x05 \x01(\x0e28.istio.networking.v1alpha1.RateLimitPolicy.Key.TransformR\ttransform\x12\x14\n" +
+	"\x05claim\x18\x06 \x01(\tR\x05claim\x12\x14\n" +
+	"\x05value\x18\a \x01(\tR\x05value\x12%\n" +
+	"\x0edescriptor_key\x18\b \x01(\tR\rdescriptorKey\"\x8a\x01\n" +
 	"\x06Source\x12\x16\n" +
 	"\x12SOURCE_UNSPECIFIED\x10\x00\x12\x12\n" +
 	"\x0eREMOTE_ADDRESS\x10\x01\x12\b\n" +
@@ -1496,25 +1538,29 @@ const file_extensions_v1alpha1_rate_limit_policy_proto_rawDesc = "" +
 	"\tTransform\x12\b\n" +
 	"\x04NONE\x10\x00\x12\n" +
 	"\n" +
-	"\x06SHA256\x10\x01\x1a}\n" +
-	"\vHeaderMatch\x12\x16\n" +
+	"\x06SHA256\x10\x01\x1a\xb3\x01\n" +
+	"\vHeaderMatch\x12\x18\n" +
+	"\x04name\x18\x05 \x01(\tB\x04\xe2A\x01\x02R\x04name\x12\x16\n" +
 	"\x05exact\x18\x01 \x01(\tH\x00R\x05exact\x12\x18\n" +
 	"\x06prefix\x18\x02 \x01(\tH\x00R\x06prefix\x12\x16\n" +
-	"\x05regex\x18\x03 \x01(\tH\x00R\x05regex\x12\x16\n" +
+	"\x05regex\x18\x03 \x01(\tH\x00R\x05regex\x12\x1a\n" +
+	"\apresent\x18\x06 \x01(\bH\x00R\apresent\x12\x16\n" +
 	"\x06invert\x18\x04 \x01(\bR\x06invertB\f\n" +
 	"\n" +
 	"match_type\x1a\xb6\x01\n" +
 	"\x05Limit\x12M\n" +
-	"\x05local\x18\x01 \x01(\v25.istio.extensions.v1alpha1.RateLimitPolicy.LocalLimitH\x00R\x05local\x12P\n" +
-	"\x06global\x18\x02 \x01(\v26.istio.extensions.v1alpha1.RateLimitPolicy.GlobalLimitH\x00R\x06globalB\f\n" +
+	"\x05local\x18\x01 \x01(\v25.istio.networking.v1alpha1.RateLimitPolicy.LocalLimitH\x00R\x05local\x12P\n" +
+	"\x06global\x18\x02 \x01(\v26.istio.networking.v1alpha1.RateLimitPolicy.GlobalLimitH\x00R\x06globalB\f\n" +
 	"\n" +
-	"limit_type\x1a\xcc\x02\n" +
+	"limit_type\x1a\x8b\x03\n" +
 	"\n" +
 	"LocalLimit\x12 \n" +
 	"\brequests\x18\x01 \x01(\rB\x04\xe2A\x01\x02R\brequests\x12R\n" +
-	"\x03per\x18\x02 \x01(\x0e2:.istio.extensions.v1alpha1.RateLimitPolicy.LocalLimit.UnitB\x04\xe2A\x01\x02R\x03per\x12\x14\n" +
+	"\x03per\x18\x02 \x01(\x0e2:.istio.networking.v1alpha1.RateLimitPolicy.LocalLimit.UnitB\x04\xe2A\x01\x02R\x03per\x12\x14\n" +
 	"\x05burst\x18\x03 \x01(\rR\x05burst\x12Q\n" +
-	"\x05scope\x18\x04 \x01(\x0e2;.istio.extensions.v1alpha1.RateLimitPolicy.LocalLimit.ScopeR\x05scope\">\n" +
+	"\x05scope\x18\x04 \x01(\x0e2;.istio.networking.v1alpha1.RateLimitPolicy.LocalLimit.ScopeR\x05scope\x12=\n" +
+	"\vmax_buckets\x18\x05 \x01(\v2\x1c.google.protobuf.UInt32ValueR\n" +
+	"maxBuckets\">\n" +
 	"\x04Unit\x12\x14\n" +
 	"\x10UNIT_UNSPECIFIED\x10\x00\x12\n" +
 	"\n" +
@@ -1524,12 +1570,12 @@ const file_extensions_v1alpha1_rate_limit_policy_proto_rawDesc = "" +
 	"\x04HOUR\x10\x03\"\x1f\n" +
 	"\x05Scope\x12\t\n" +
 	"\x05PROXY\x10\x00\x12\v\n" +
-	"\aGATEWAY\x10\x01\x1a\x99\x01\n" +
+	"\aGATEWAY\x10\x01\x1a\x85\x01\n" +
 	"\vGlobalLimit\x12 \n" +
-	"\bprovider\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\bprovider\x12\x16\n" +
-	"\x06domain\x18\x02 \x01(\tR\x06domain\x12\x1b\n" +
-	"\tfail_open\x18\x03 \x01(\bR\bfailOpen\x123\n" +
-	"\atimeout\x18\x04 \x01(\v2\x19.google.protobuf.DurationR\atimeout\"\x1f\n" +
+	"\bprovider\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\bprovider\x12\x1f\n" +
+	"\vfail_closed\x18\x02 \x01(\bR\n" +
+	"failClosed\x123\n" +
+	"\atimeout\x18\x03 \x01(\v2\x19.google.protobuf.DurationR\atimeout\"\x1f\n" +
 	"\x04Mode\x12\v\n" +
 	"\aENFORCE\x10\x00\x12\n" +
 	"\n" +
@@ -1537,87 +1583,89 @@ const file_extensions_v1alpha1_rate_limit_policy_proto_rawDesc = "" +
 	"\x05Stage\x12\x15\n" +
 	"\x11STAGE_UNSPECIFIED\x10\x00\x12\f\n" +
 	"\bPRE_AUTH\x10\x01\x12\r\n" +
-	"\tPOST_AUTH\x10\x02B\"Z istio.io/api/extensions/v1alpha1b\x06proto3"
+	"\tPOST_AUTH\x10\x02B\"Z istio.io/api/networking/v1alpha1b\x06proto3"
 
 var (
-	file_extensions_v1alpha1_rate_limit_policy_proto_rawDescOnce sync.Once
-	file_extensions_v1alpha1_rate_limit_policy_proto_rawDescData []byte
+	file_networking_v1alpha1_rate_limit_policy_proto_rawDescOnce sync.Once
+	file_networking_v1alpha1_rate_limit_policy_proto_rawDescData []byte
 )
 
-func file_extensions_v1alpha1_rate_limit_policy_proto_rawDescGZIP() []byte {
-	file_extensions_v1alpha1_rate_limit_policy_proto_rawDescOnce.Do(func() {
-		file_extensions_v1alpha1_rate_limit_policy_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_extensions_v1alpha1_rate_limit_policy_proto_rawDesc), len(file_extensions_v1alpha1_rate_limit_policy_proto_rawDesc)))
+func file_networking_v1alpha1_rate_limit_policy_proto_rawDescGZIP() []byte {
+	file_networking_v1alpha1_rate_limit_policy_proto_rawDescOnce.Do(func() {
+		file_networking_v1alpha1_rate_limit_policy_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_networking_v1alpha1_rate_limit_policy_proto_rawDesc), len(file_networking_v1alpha1_rate_limit_policy_proto_rawDesc)))
 	})
-	return file_extensions_v1alpha1_rate_limit_policy_proto_rawDescData
+	return file_networking_v1alpha1_rate_limit_policy_proto_rawDescData
 }
 
-var file_extensions_v1alpha1_rate_limit_policy_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
-var file_extensions_v1alpha1_rate_limit_policy_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
-var file_extensions_v1alpha1_rate_limit_policy_proto_goTypes = []any{
-	(RateLimitPolicy_Mode)(0),                 // 0: istio.extensions.v1alpha1.RateLimitPolicy.Mode
-	(RateLimitPolicy_Stage)(0),                // 1: istio.extensions.v1alpha1.RateLimitPolicy.Stage
-	(RateLimitPolicy_Response_HeadersMode)(0), // 2: istio.extensions.v1alpha1.RateLimitPolicy.Response.HeadersMode
-	(RateLimitPolicy_Key_Source)(0),           // 3: istio.extensions.v1alpha1.RateLimitPolicy.Key.Source
-	(RateLimitPolicy_Key_Transform)(0),        // 4: istio.extensions.v1alpha1.RateLimitPolicy.Key.Transform
-	(RateLimitPolicy_LocalLimit_Unit)(0),      // 5: istio.extensions.v1alpha1.RateLimitPolicy.LocalLimit.Unit
-	(RateLimitPolicy_LocalLimit_Scope)(0),     // 6: istio.extensions.v1alpha1.RateLimitPolicy.LocalLimit.Scope
-	(*RateLimitPolicy)(nil),                   // 7: istio.extensions.v1alpha1.RateLimitPolicy
-	(*RateLimitPolicy_Response)(nil),          // 8: istio.extensions.v1alpha1.RateLimitPolicy.Response
-	(*RateLimitPolicy_Rule)(nil),              // 9: istio.extensions.v1alpha1.RateLimitPolicy.Rule
-	(*RateLimitPolicy_Match)(nil),             // 10: istio.extensions.v1alpha1.RateLimitPolicy.Match
-	(*RateLimitPolicy_PathMatch)(nil),         // 11: istio.extensions.v1alpha1.RateLimitPolicy.PathMatch
-	(*RateLimitPolicy_Key)(nil),               // 12: istio.extensions.v1alpha1.RateLimitPolicy.Key
-	(*RateLimitPolicy_HeaderMatch)(nil),       // 13: istio.extensions.v1alpha1.RateLimitPolicy.HeaderMatch
-	(*RateLimitPolicy_Limit)(nil),             // 14: istio.extensions.v1alpha1.RateLimitPolicy.Limit
-	(*RateLimitPolicy_LocalLimit)(nil),        // 15: istio.extensions.v1alpha1.RateLimitPolicy.LocalLimit
-	(*RateLimitPolicy_GlobalLimit)(nil),       // 16: istio.extensions.v1alpha1.RateLimitPolicy.GlobalLimit
+var file_networking_v1alpha1_rate_limit_policy_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
+var file_networking_v1alpha1_rate_limit_policy_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_networking_v1alpha1_rate_limit_policy_proto_goTypes = []any{
+	(RateLimitPolicy_Mode)(0),                 // 0: istio.networking.v1alpha1.RateLimitPolicy.Mode
+	(RateLimitPolicy_Stage)(0),                // 1: istio.networking.v1alpha1.RateLimitPolicy.Stage
+	(RateLimitPolicy_Response_HeadersMode)(0), // 2: istio.networking.v1alpha1.RateLimitPolicy.Response.HeadersMode
+	(RateLimitPolicy_Key_Source)(0),           // 3: istio.networking.v1alpha1.RateLimitPolicy.Key.Source
+	(RateLimitPolicy_Key_Transform)(0),        // 4: istio.networking.v1alpha1.RateLimitPolicy.Key.Transform
+	(RateLimitPolicy_LocalLimit_Unit)(0),      // 5: istio.networking.v1alpha1.RateLimitPolicy.LocalLimit.Unit
+	(RateLimitPolicy_LocalLimit_Scope)(0),     // 6: istio.networking.v1alpha1.RateLimitPolicy.LocalLimit.Scope
+	(*RateLimitPolicy)(nil),                   // 7: istio.networking.v1alpha1.RateLimitPolicy
+	(*RateLimitPolicy_Response)(nil),          // 8: istio.networking.v1alpha1.RateLimitPolicy.Response
+	(*RateLimitPolicy_Rule)(nil),              // 9: istio.networking.v1alpha1.RateLimitPolicy.Rule
+	(*RateLimitPolicy_Match)(nil),             // 10: istio.networking.v1alpha1.RateLimitPolicy.Match
+	(*RateLimitPolicy_PathMatch)(nil),         // 11: istio.networking.v1alpha1.RateLimitPolicy.PathMatch
+	(*RateLimitPolicy_Key)(nil),               // 12: istio.networking.v1alpha1.RateLimitPolicy.Key
+	(*RateLimitPolicy_HeaderMatch)(nil),       // 13: istio.networking.v1alpha1.RateLimitPolicy.HeaderMatch
+	(*RateLimitPolicy_Limit)(nil),             // 14: istio.networking.v1alpha1.RateLimitPolicy.Limit
+	(*RateLimitPolicy_LocalLimit)(nil),        // 15: istio.networking.v1alpha1.RateLimitPolicy.LocalLimit
+	(*RateLimitPolicy_GlobalLimit)(nil),       // 16: istio.networking.v1alpha1.RateLimitPolicy.GlobalLimit
 	(*v1beta1.PolicyTargetReference)(nil),     // 17: istio.type.v1beta1.PolicyTargetReference
 	(*wrappers.UInt32Value)(nil),              // 18: google.protobuf.UInt32Value
 	(*duration.Duration)(nil),                 // 19: google.protobuf.Duration
 }
-var file_extensions_v1alpha1_rate_limit_policy_proto_depIdxs = []int32{
-	17, // 0: istio.extensions.v1alpha1.RateLimitPolicy.target_refs:type_name -> istio.type.v1beta1.PolicyTargetReference
-	0,  // 1: istio.extensions.v1alpha1.RateLimitPolicy.mode:type_name -> istio.extensions.v1alpha1.RateLimitPolicy.Mode
-	8,  // 2: istio.extensions.v1alpha1.RateLimitPolicy.response:type_name -> istio.extensions.v1alpha1.RateLimitPolicy.Response
-	9,  // 3: istio.extensions.v1alpha1.RateLimitPolicy.rules:type_name -> istio.extensions.v1alpha1.RateLimitPolicy.Rule
-	2,  // 4: istio.extensions.v1alpha1.RateLimitPolicy.Response.headers:type_name -> istio.extensions.v1alpha1.RateLimitPolicy.Response.HeadersMode
-	1,  // 5: istio.extensions.v1alpha1.RateLimitPolicy.Rule.stage:type_name -> istio.extensions.v1alpha1.RateLimitPolicy.Stage
-	10, // 6: istio.extensions.v1alpha1.RateLimitPolicy.Rule.match:type_name -> istio.extensions.v1alpha1.RateLimitPolicy.Match
-	12, // 7: istio.extensions.v1alpha1.RateLimitPolicy.Rule.key:type_name -> istio.extensions.v1alpha1.RateLimitPolicy.Key
-	14, // 8: istio.extensions.v1alpha1.RateLimitPolicy.Rule.limit:type_name -> istio.extensions.v1alpha1.RateLimitPolicy.Limit
-	11, // 9: istio.extensions.v1alpha1.RateLimitPolicy.Match.paths:type_name -> istio.extensions.v1alpha1.RateLimitPolicy.PathMatch
-	3,  // 10: istio.extensions.v1alpha1.RateLimitPolicy.Key.source:type_name -> istio.extensions.v1alpha1.RateLimitPolicy.Key.Source
-	18, // 11: istio.extensions.v1alpha1.RateLimitPolicy.Key.mask_bits:type_name -> google.protobuf.UInt32Value
-	18, // 12: istio.extensions.v1alpha1.RateLimitPolicy.Key.ipv6_mask_bits:type_name -> google.protobuf.UInt32Value
-	13, // 13: istio.extensions.v1alpha1.RateLimitPolicy.Key.match:type_name -> istio.extensions.v1alpha1.RateLimitPolicy.HeaderMatch
-	4,  // 14: istio.extensions.v1alpha1.RateLimitPolicy.Key.transform:type_name -> istio.extensions.v1alpha1.RateLimitPolicy.Key.Transform
-	15, // 15: istio.extensions.v1alpha1.RateLimitPolicy.Limit.local:type_name -> istio.extensions.v1alpha1.RateLimitPolicy.LocalLimit
-	16, // 16: istio.extensions.v1alpha1.RateLimitPolicy.Limit.global:type_name -> istio.extensions.v1alpha1.RateLimitPolicy.GlobalLimit
-	5,  // 17: istio.extensions.v1alpha1.RateLimitPolicy.LocalLimit.per:type_name -> istio.extensions.v1alpha1.RateLimitPolicy.LocalLimit.Unit
-	6,  // 18: istio.extensions.v1alpha1.RateLimitPolicy.LocalLimit.scope:type_name -> istio.extensions.v1alpha1.RateLimitPolicy.LocalLimit.Scope
-	19, // 19: istio.extensions.v1alpha1.RateLimitPolicy.GlobalLimit.timeout:type_name -> google.protobuf.Duration
-	20, // [20:20] is the sub-list for method output_type
-	20, // [20:20] is the sub-list for method input_type
-	20, // [20:20] is the sub-list for extension type_name
-	20, // [20:20] is the sub-list for extension extendee
-	0,  // [0:20] is the sub-list for field type_name
+var file_networking_v1alpha1_rate_limit_policy_proto_depIdxs = []int32{
+	17, // 0: istio.networking.v1alpha1.RateLimitPolicy.target_refs:type_name -> istio.type.v1beta1.PolicyTargetReference
+	8,  // 1: istio.networking.v1alpha1.RateLimitPolicy.response:type_name -> istio.networking.v1alpha1.RateLimitPolicy.Response
+	9,  // 2: istio.networking.v1alpha1.RateLimitPolicy.rules:type_name -> istio.networking.v1alpha1.RateLimitPolicy.Rule
+	2,  // 3: istio.networking.v1alpha1.RateLimitPolicy.Response.headers:type_name -> istio.networking.v1alpha1.RateLimitPolicy.Response.HeadersMode
+	1,  // 4: istio.networking.v1alpha1.RateLimitPolicy.Rule.stage:type_name -> istio.networking.v1alpha1.RateLimitPolicy.Stage
+	10, // 5: istio.networking.v1alpha1.RateLimitPolicy.Rule.match:type_name -> istio.networking.v1alpha1.RateLimitPolicy.Match
+	12, // 6: istio.networking.v1alpha1.RateLimitPolicy.Rule.key:type_name -> istio.networking.v1alpha1.RateLimitPolicy.Key
+	14, // 7: istio.networking.v1alpha1.RateLimitPolicy.Rule.limit:type_name -> istio.networking.v1alpha1.RateLimitPolicy.Limit
+	0,  // 8: istio.networking.v1alpha1.RateLimitPolicy.Rule.mode:type_name -> istio.networking.v1alpha1.RateLimitPolicy.Mode
+	11, // 9: istio.networking.v1alpha1.RateLimitPolicy.Match.paths:type_name -> istio.networking.v1alpha1.RateLimitPolicy.PathMatch
+	13, // 10: istio.networking.v1alpha1.RateLimitPolicy.Match.headers:type_name -> istio.networking.v1alpha1.RateLimitPolicy.HeaderMatch
+	3,  // 11: istio.networking.v1alpha1.RateLimitPolicy.Key.source:type_name -> istio.networking.v1alpha1.RateLimitPolicy.Key.Source
+	18, // 12: istio.networking.v1alpha1.RateLimitPolicy.Key.mask_bits:type_name -> google.protobuf.UInt32Value
+	18, // 13: istio.networking.v1alpha1.RateLimitPolicy.Key.ipv6_mask_bits:type_name -> google.protobuf.UInt32Value
+	4,  // 14: istio.networking.v1alpha1.RateLimitPolicy.Key.transform:type_name -> istio.networking.v1alpha1.RateLimitPolicy.Key.Transform
+	15, // 15: istio.networking.v1alpha1.RateLimitPolicy.Limit.local:type_name -> istio.networking.v1alpha1.RateLimitPolicy.LocalLimit
+	16, // 16: istio.networking.v1alpha1.RateLimitPolicy.Limit.global:type_name -> istio.networking.v1alpha1.RateLimitPolicy.GlobalLimit
+	5,  // 17: istio.networking.v1alpha1.RateLimitPolicy.LocalLimit.per:type_name -> istio.networking.v1alpha1.RateLimitPolicy.LocalLimit.Unit
+	6,  // 18: istio.networking.v1alpha1.RateLimitPolicy.LocalLimit.scope:type_name -> istio.networking.v1alpha1.RateLimitPolicy.LocalLimit.Scope
+	18, // 19: istio.networking.v1alpha1.RateLimitPolicy.LocalLimit.max_buckets:type_name -> google.protobuf.UInt32Value
+	19, // 20: istio.networking.v1alpha1.RateLimitPolicy.GlobalLimit.timeout:type_name -> google.protobuf.Duration
+	21, // [21:21] is the sub-list for method output_type
+	21, // [21:21] is the sub-list for method input_type
+	21, // [21:21] is the sub-list for extension type_name
+	21, // [21:21] is the sub-list for extension extendee
+	0,  // [0:21] is the sub-list for field type_name
 }
 
-func init() { file_extensions_v1alpha1_rate_limit_policy_proto_init() }
-func file_extensions_v1alpha1_rate_limit_policy_proto_init() {
-	if File_extensions_v1alpha1_rate_limit_policy_proto != nil {
+func init() { file_networking_v1alpha1_rate_limit_policy_proto_init() }
+func file_networking_v1alpha1_rate_limit_policy_proto_init() {
+	if File_networking_v1alpha1_rate_limit_policy_proto != nil {
 		return
 	}
-	file_extensions_v1alpha1_rate_limit_policy_proto_msgTypes[4].OneofWrappers = []any{
+	file_networking_v1alpha1_rate_limit_policy_proto_msgTypes[4].OneofWrappers = []any{
 		(*RateLimitPolicy_PathMatch_Exact)(nil),
 		(*RateLimitPolicy_PathMatch_Prefix)(nil),
 	}
-	file_extensions_v1alpha1_rate_limit_policy_proto_msgTypes[6].OneofWrappers = []any{
+	file_networking_v1alpha1_rate_limit_policy_proto_msgTypes[6].OneofWrappers = []any{
 		(*RateLimitPolicy_HeaderMatch_Exact)(nil),
 		(*RateLimitPolicy_HeaderMatch_Prefix)(nil),
 		(*RateLimitPolicy_HeaderMatch_Regex)(nil),
+		(*RateLimitPolicy_HeaderMatch_Present)(nil),
 	}
-	file_extensions_v1alpha1_rate_limit_policy_proto_msgTypes[7].OneofWrappers = []any{
+	file_networking_v1alpha1_rate_limit_policy_proto_msgTypes[7].OneofWrappers = []any{
 		(*RateLimitPolicy_Limit_Local)(nil),
 		(*RateLimitPolicy_Limit_Global)(nil),
 	}
@@ -1625,18 +1673,18 @@ func file_extensions_v1alpha1_rate_limit_policy_proto_init() {
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_extensions_v1alpha1_rate_limit_policy_proto_rawDesc), len(file_extensions_v1alpha1_rate_limit_policy_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_networking_v1alpha1_rate_limit_policy_proto_rawDesc), len(file_networking_v1alpha1_rate_limit_policy_proto_rawDesc)),
 			NumEnums:      7,
 			NumMessages:   10,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
-		GoTypes:           file_extensions_v1alpha1_rate_limit_policy_proto_goTypes,
-		DependencyIndexes: file_extensions_v1alpha1_rate_limit_policy_proto_depIdxs,
-		EnumInfos:         file_extensions_v1alpha1_rate_limit_policy_proto_enumTypes,
-		MessageInfos:      file_extensions_v1alpha1_rate_limit_policy_proto_msgTypes,
+		GoTypes:           file_networking_v1alpha1_rate_limit_policy_proto_goTypes,
+		DependencyIndexes: file_networking_v1alpha1_rate_limit_policy_proto_depIdxs,
+		EnumInfos:         file_networking_v1alpha1_rate_limit_policy_proto_enumTypes,
+		MessageInfos:      file_networking_v1alpha1_rate_limit_policy_proto_msgTypes,
 	}.Build()
-	File_extensions_v1alpha1_rate_limit_policy_proto = out.File
-	file_extensions_v1alpha1_rate_limit_policy_proto_goTypes = nil
-	file_extensions_v1alpha1_rate_limit_policy_proto_depIdxs = nil
+	File_networking_v1alpha1_rate_limit_policy_proto = out.File
+	file_networking_v1alpha1_rate_limit_policy_proto_goTypes = nil
+	file_networking_v1alpha1_rate_limit_policy_proto_depIdxs = nil
 }

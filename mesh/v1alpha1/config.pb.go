@@ -539,167 +539,6 @@ func (MeshConfig_ExtensionProvider_ServiceAttributeEnrichment) EnumDescriptor() 
 	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 0}
 }
 
-// Unit is the period the `requests` count refers to.
-type MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit_Unit int32
-
-const (
-	MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit_UNIT_UNSPECIFIED MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit_Unit = 0
-	MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit_SECOND           MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit_Unit = 1
-	MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit_MINUTE           MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit_Unit = 2
-	MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit_HOUR             MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit_Unit = 3
-)
-
-// Enum value maps for MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit_Unit.
-var (
-	MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit_Unit_name = map[int32]string{
-		0: "UNIT_UNSPECIFIED",
-		1: "SECOND",
-		2: "MINUTE",
-		3: "HOUR",
-	}
-	MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit_Unit_value = map[string]int32{
-		"UNIT_UNSPECIFIED": 0,
-		"SECOND":           1,
-		"MINUTE":           2,
-		"HOUR":             3,
-	}
-)
-
-func (x MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit_Unit) Enum() *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit_Unit {
-	p := new(MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit_Unit)
-	*p = x
-	return p
-}
-
-func (x MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit_Unit) String() string {
-	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
-}
-
-func (MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit_Unit) Descriptor() protoreflect.EnumDescriptor {
-	return file_mesh_v1alpha1_config_proto_enumTypes[9].Descriptor()
-}
-
-func (MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit_Unit) Type() protoreflect.EnumType {
-	return &file_mesh_v1alpha1_config_proto_enumTypes[9]
-}
-
-func (x MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit_Unit) Number() protoreflect.EnumNumber {
-	return protoreflect.EnumNumber(x)
-}
-
-// Deprecated: Use MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit_Unit.Descriptor instead.
-func (MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit_Unit) EnumDescriptor() ([]byte, []int) {
-	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 4, 0, 0}
-}
-
-type MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior_Action int32
-
-const (
-	// Requests are allowed.
-	MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior_ALLOW MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior_Action = 0
-	// Requests are rejected.
-	MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior_DENY MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior_Action = 1
-	// Requests are limited by `fallback_limit`.
-	MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior_LOCAL_LIMIT MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior_Action = 2
-)
-
-// Enum value maps for MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior_Action.
-var (
-	MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior_Action_name = map[int32]string{
-		0: "ALLOW",
-		1: "DENY",
-		2: "LOCAL_LIMIT",
-	}
-	MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior_Action_value = map[string]int32{
-		"ALLOW":       0,
-		"DENY":        1,
-		"LOCAL_LIMIT": 2,
-	}
-)
-
-func (x MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior_Action) Enum() *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior_Action {
-	p := new(MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior_Action)
-	*p = x
-	return p
-}
-
-func (x MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior_Action) String() string {
-	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
-}
-
-func (MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior_Action) Descriptor() protoreflect.EnumDescriptor {
-	return file_mesh_v1alpha1_config_proto_enumTypes[10].Descriptor()
-}
-
-func (MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior_Action) Type() protoreflect.EnumType {
-	return &file_mesh_v1alpha1_config_proto_enumTypes[10]
-}
-
-func (x MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior_Action) Number() protoreflect.EnumNumber {
-	return protoreflect.EnumNumber(x)
-}
-
-// Deprecated: Use MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior_Action.Descriptor instead.
-func (MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior_Action) EnumDescriptor() ([]byte, []int) {
-	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 4, 1, 0}
-}
-
-type MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior_Action int32
-
-const (
-	// Requests are allowed.
-	MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior_ALLOW MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior_Action = 0
-	// Requests are rejected.
-	MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior_DENY MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior_Action = 1
-	// Requests are limited by `fallback_limit`.
-	MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior_LOCAL_LIMIT MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior_Action = 2
-	// The last assignment received for the bucket keeps being applied.
-	MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior_REUSE_LAST_ASSIGNMENT MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior_Action = 3
-)
-
-// Enum value maps for MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior_Action.
-var (
-	MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior_Action_name = map[int32]string{
-		0: "ALLOW",
-		1: "DENY",
-		2: "LOCAL_LIMIT",
-		3: "REUSE_LAST_ASSIGNMENT",
-	}
-	MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior_Action_value = map[string]int32{
-		"ALLOW":                 0,
-		"DENY":                  1,
-		"LOCAL_LIMIT":           2,
-		"REUSE_LAST_ASSIGNMENT": 3,
-	}
-)
-
-func (x MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior_Action) Enum() *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior_Action {
-	p := new(MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior_Action)
-	*p = x
-	return p
-}
-
-func (x MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior_Action) String() string {
-	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
-}
-
-func (MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior_Action) Descriptor() protoreflect.EnumDescriptor {
-	return file_mesh_v1alpha1_config_proto_enumTypes[11].Descriptor()
-}
-
-func (MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior_Action) Type() protoreflect.EnumType {
-	return &file_mesh_v1alpha1_config_proto_enumTypes[11]
-}
-
-func (x MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior_Action) Number() protoreflect.EnumNumber {
-	return protoreflect.EnumNumber(x)
-}
-
-// Deprecated: Use MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior_Action.Descriptor instead.
-func (MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior_Action) EnumDescriptor() ([]byte, []int) {
-	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 4, 2, 0}
-}
-
 // Available trace context options for handling different trace header formats.
 type MeshConfig_ExtensionProvider_ZipkinTracingProvider_TraceContextOption int32
 
@@ -736,11 +575,11 @@ func (x MeshConfig_ExtensionProvider_ZipkinTracingProvider_TraceContextOption) S
 }
 
 func (MeshConfig_ExtensionProvider_ZipkinTracingProvider_TraceContextOption) Descriptor() protoreflect.EnumDescriptor {
-	return file_mesh_v1alpha1_config_proto_enumTypes[12].Descriptor()
+	return file_mesh_v1alpha1_config_proto_enumTypes[9].Descriptor()
 }
 
 func (MeshConfig_ExtensionProvider_ZipkinTracingProvider_TraceContextOption) Type() protoreflect.EnumType {
-	return &file_mesh_v1alpha1_config_proto_enumTypes[12]
+	return &file_mesh_v1alpha1_config_proto_enumTypes[9]
 }
 
 func (x MeshConfig_ExtensionProvider_ZipkinTracingProvider_TraceContextOption) Number() protoreflect.EnumNumber {
@@ -749,7 +588,7 @@ func (x MeshConfig_ExtensionProvider_ZipkinTracingProvider_TraceContextOption) N
 
 // Deprecated: Use MeshConfig_ExtensionProvider_ZipkinTracingProvider_TraceContextOption.Descriptor instead.
 func (MeshConfig_ExtensionProvider_ZipkinTracingProvider_TraceContextOption) EnumDescriptor() ([]byte, []int) {
-	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 5, 0}
+	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 4, 0}
 }
 
 // TraceContext selects the context propagation headers used for
@@ -806,11 +645,11 @@ func (x MeshConfig_ExtensionProvider_OpenCensusAgentTracingProvider_TraceContext
 }
 
 func (MeshConfig_ExtensionProvider_OpenCensusAgentTracingProvider_TraceContext) Descriptor() protoreflect.EnumDescriptor {
-	return file_mesh_v1alpha1_config_proto_enumTypes[13].Descriptor()
+	return file_mesh_v1alpha1_config_proto_enumTypes[10].Descriptor()
 }
 
 func (MeshConfig_ExtensionProvider_OpenCensusAgentTracingProvider_TraceContext) Type() protoreflect.EnumType {
-	return &file_mesh_v1alpha1_config_proto_enumTypes[13]
+	return &file_mesh_v1alpha1_config_proto_enumTypes[10]
 }
 
 func (x MeshConfig_ExtensionProvider_OpenCensusAgentTracingProvider_TraceContext) Number() protoreflect.EnumNumber {
@@ -819,7 +658,7 @@ func (x MeshConfig_ExtensionProvider_OpenCensusAgentTracingProvider_TraceContext
 
 // Deprecated: Use MeshConfig_ExtensionProvider_OpenCensusAgentTracingProvider_TraceContext.Descriptor instead.
 func (MeshConfig_ExtensionProvider_OpenCensusAgentTracingProvider_TraceContext) EnumDescriptor() ([]byte, []int) {
-	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 10, 0}
+	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 9, 0}
 }
 
 type MeshConfig_ProxyPathNormalization_NormalizationType int32
@@ -871,11 +710,11 @@ func (x MeshConfig_ProxyPathNormalization_NormalizationType) String() string {
 }
 
 func (MeshConfig_ProxyPathNormalization_NormalizationType) Descriptor() protoreflect.EnumDescriptor {
-	return file_mesh_v1alpha1_config_proto_enumTypes[14].Descriptor()
+	return file_mesh_v1alpha1_config_proto_enumTypes[11].Descriptor()
 }
 
 func (MeshConfig_ProxyPathNormalization_NormalizationType) Type() protoreflect.EnumType {
-	return &file_mesh_v1alpha1_config_proto_enumTypes[14]
+	return &file_mesh_v1alpha1_config_proto_enumTypes[11]
 }
 
 func (x MeshConfig_ProxyPathNormalization_NormalizationType) Number() protoreflect.EnumNumber {
@@ -924,11 +763,11 @@ func (x MeshConfig_TLSConfig_TLSProtocol) String() string {
 }
 
 func (MeshConfig_TLSConfig_TLSProtocol) Descriptor() protoreflect.EnumDescriptor {
-	return file_mesh_v1alpha1_config_proto_enumTypes[15].Descriptor()
+	return file_mesh_v1alpha1_config_proto_enumTypes[12].Descriptor()
 }
 
 func (MeshConfig_TLSConfig_TLSProtocol) Type() protoreflect.EnumType {
-	return &file_mesh_v1alpha1_config_proto_enumTypes[15]
+	return &file_mesh_v1alpha1_config_proto_enumTypes[12]
 }
 
 func (x MeshConfig_TLSConfig_TLSProtocol) Number() protoreflect.EnumNumber {
@@ -995,11 +834,11 @@ func (x ServiceEntryVisibility_Visibility) String() string {
 }
 
 func (ServiceEntryVisibility_Visibility) Descriptor() protoreflect.EnumDescriptor {
-	return file_mesh_v1alpha1_config_proto_enumTypes[16].Descriptor()
+	return file_mesh_v1alpha1_config_proto_enumTypes[13].Descriptor()
 }
 
 func (ServiceEntryVisibility_Visibility) Type() protoreflect.EnumType {
-	return &file_mesh_v1alpha1_config_proto_enumTypes[16]
+	return &file_mesh_v1alpha1_config_proto_enumTypes[13]
 }
 
 func (x ServiceEntryVisibility_Visibility) Number() protoreflect.EnumNumber {
@@ -2664,7 +2503,6 @@ type MeshConfig_ExtensionProvider struct {
 	//	*MeshConfig_ExtensionProvider_EnvoyOtelAls
 	//	*MeshConfig_ExtensionProvider_Sds
 	//	*MeshConfig_ExtensionProvider_EnvoyRateLimit
-	//	*MeshConfig_ExtensionProvider_EnvoyRateLimitQuota
 	Provider      isMeshConfig_ExtensionProvider_Provider `protobuf_oneof:"provider"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2860,15 +2698,6 @@ func (x *MeshConfig_ExtensionProvider) GetEnvoyRateLimit() *MeshConfig_Extension
 	return nil
 }
 
-func (x *MeshConfig_ExtensionProvider) GetEnvoyRateLimitQuota() *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider {
-	if x != nil {
-		if x, ok := x.Provider.(*MeshConfig_ExtensionProvider_EnvoyRateLimitQuota); ok {
-			return x.EnvoyRateLimitQuota
-		}
-	}
-	return nil
-}
-
 type isMeshConfig_ExtensionProvider_Provider interface {
 	isMeshConfig_ExtensionProvider_Provider()
 }
@@ -2966,13 +2795,6 @@ type MeshConfig_ExtensionProvider_EnvoyRateLimit struct {
 	EnvoyRateLimit *MeshConfig_ExtensionProvider_EnvoyRateLimitProvider `protobuf:"bytes,17,opt,name=envoy_rate_limit,json=envoyRateLimit,proto3,oneof"`
 }
 
-type MeshConfig_ExtensionProvider_EnvoyRateLimitQuota struct {
-	// Configures an external quota server that implements the Envoy Rate Limit Quota Service (RLQS)
-	// protocol. Proxies report usage per bucket over a stream and decide requests locally using
-	// the assignments the server returns.
-	EnvoyRateLimitQuota *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider `protobuf:"bytes,18,opt,name=envoy_rate_limit_quota,json=envoyRateLimitQuota,proto3,oneof"`
-}
-
 func (*MeshConfig_ExtensionProvider_EnvoyExtAuthzHttp) isMeshConfig_ExtensionProvider_Provider() {}
 
 func (*MeshConfig_ExtensionProvider_EnvoyExtAuthzGrpc) isMeshConfig_ExtensionProvider_Provider() {}
@@ -3004,8 +2826,6 @@ func (*MeshConfig_ExtensionProvider_EnvoyOtelAls) isMeshConfig_ExtensionProvider
 func (*MeshConfig_ExtensionProvider_Sds) isMeshConfig_ExtensionProvider_Provider() {}
 
 func (*MeshConfig_ExtensionProvider_EnvoyRateLimit) isMeshConfig_ExtensionProvider_Provider() {}
-
-func (*MeshConfig_ExtensionProvider_EnvoyRateLimitQuota) isMeshConfig_ExtensionProvider_Provider() {}
 
 // Holds the name references to the providers that will be used by default
 // in other Istio configuration resources if the provider is not specified.
@@ -3765,9 +3585,14 @@ type MeshConfig_ExtensionProvider_EnvoyRateLimitProvider struct {
 	Port uint32 `protobuf:"varint,2,opt,name=port,proto3" json:"port,omitempty"`
 	// The maximum duration that the proxy will wait for a response from the service, used when a
 	// rule does not set its own timeout (default timeout: 20ms).
-	// When this timeout condition is met, the request is allowed or rejected according to the `failOpen`
-	// field of the rule.
-	Timeout       *duration.Duration `protobuf:"bytes,3,opt,name=timeout,proto3" json:"timeout,omitempty"`
+	// When this timeout condition is met, the request is allowed, or rejected if the rule sets
+	// `failClosed`.
+	Timeout *duration.Duration `protobuf:"bytes,3,opt,name=timeout,proto3" json:"timeout,omitempty"`
+	// REQUIRED. The domain sent to the service with every request. The rate limit service
+	// matches its configured limits against it. A proxy's rate limit filter takes a single
+	// domain, so the global rules that apply to one gateway must name providers that have the
+	// same domain. A policy that does not meet this reports the conflict in its status.
+	Domain        string `protobuf:"bytes,4,opt,name=domain,proto3" json:"domain,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3823,90 +3648,11 @@ func (x *MeshConfig_ExtensionProvider_EnvoyRateLimitProvider) GetTimeout() *dura
 	return nil
 }
 
-type MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// REQUIRED. Specifies the service that implements the Envoy rate limit quota service (gRPC).
-	// The format is `[<Namespace>/]<Hostname>`. The specification of `<Namespace>` is required only when it is insufficient
-	// to unambiguously resolve a service in the service registry. The `<Hostname>` is a fully qualified host name of a
-	// service defined by the Kubernetes service or ServiceEntry.
-	//
-	// Example: "quota.rate-limit.svc.cluster.local" or "bar/quota.example.com".
-	Service string `protobuf:"bytes,1,opt,name=service,proto3" json:"service,omitempty"`
-	// REQUIRED. Specifies the port of the service.
-	Port uint32 `protobuf:"varint,2,opt,name=port,proto3" json:"port,omitempty"`
-	// REQUIRED. The domain sent to the quota server. It scopes the buckets of the proxies that use this provider.
-	Domain string `protobuf:"bytes,3,opt,name=domain,proto3" json:"domain,omitempty"`
-	// Behavior before the first assignment for a bucket arrives. Defaults to allowing requests.
-	NoAssignmentBehavior *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior `protobuf:"bytes,4,opt,name=no_assignment_behavior,json=noAssignmentBehavior,proto3" json:"no_assignment_behavior,omitempty"`
-	// Behavior after an assignment has expired. Defaults to allowing requests, and abandoning the bucket immediately.
-	ExpiredAssignmentBehavior *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior `protobuf:"bytes,5,opt,name=expired_assignment_behavior,json=expiredAssignmentBehavior,proto3" json:"expired_assignment_behavior,omitempty"`
-	unknownFields             protoimpl.UnknownFields
-	sizeCache                 protoimpl.SizeCache
-}
-
-func (x *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider) Reset() {
-	*x = MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider{}
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[23]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider) ProtoMessage() {}
-
-func (x *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider) ProtoReflect() protoreflect.Message {
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[23]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider.ProtoReflect.Descriptor instead.
-func (*MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider) Descriptor() ([]byte, []int) {
-	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 4}
-}
-
-func (x *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider) GetService() string {
-	if x != nil {
-		return x.Service
-	}
-	return ""
-}
-
-func (x *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider) GetPort() uint32 {
-	if x != nil {
-		return x.Port
-	}
-	return 0
-}
-
-func (x *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider) GetDomain() string {
+func (x *MeshConfig_ExtensionProvider_EnvoyRateLimitProvider) GetDomain() string {
 	if x != nil {
 		return x.Domain
 	}
 	return ""
-}
-
-func (x *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider) GetNoAssignmentBehavior() *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior {
-	if x != nil {
-		return x.NoAssignmentBehavior
-	}
-	return nil
-}
-
-func (x *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider) GetExpiredAssignmentBehavior() *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior {
-	if x != nil {
-		return x.ExpiredAssignmentBehavior
-	}
-	return nil
 }
 
 // Defines configuration for a Zipkin tracer.
@@ -3946,7 +3692,7 @@ type MeshConfig_ExtensionProvider_ZipkinTracingProvider struct {
 
 func (x *MeshConfig_ExtensionProvider_ZipkinTracingProvider) Reset() {
 	*x = MeshConfig_ExtensionProvider_ZipkinTracingProvider{}
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[24]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3958,7 +3704,7 @@ func (x *MeshConfig_ExtensionProvider_ZipkinTracingProvider) String() string {
 func (*MeshConfig_ExtensionProvider_ZipkinTracingProvider) ProtoMessage() {}
 
 func (x *MeshConfig_ExtensionProvider_ZipkinTracingProvider) ProtoReflect() protoreflect.Message {
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[24]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3971,7 +3717,7 @@ func (x *MeshConfig_ExtensionProvider_ZipkinTracingProvider) ProtoReflect() prot
 
 // Deprecated: Use MeshConfig_ExtensionProvider_ZipkinTracingProvider.ProtoReflect.Descriptor instead.
 func (*MeshConfig_ExtensionProvider_ZipkinTracingProvider) Descriptor() ([]byte, []int) {
-	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 5}
+	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 4}
 }
 
 func (x *MeshConfig_ExtensionProvider_ZipkinTracingProvider) GetService() string {
@@ -4055,7 +3801,7 @@ type MeshConfig_ExtensionProvider_LightstepTracingProvider struct {
 
 func (x *MeshConfig_ExtensionProvider_LightstepTracingProvider) Reset() {
 	*x = MeshConfig_ExtensionProvider_LightstepTracingProvider{}
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[25]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4067,7 +3813,7 @@ func (x *MeshConfig_ExtensionProvider_LightstepTracingProvider) String() string 
 func (*MeshConfig_ExtensionProvider_LightstepTracingProvider) ProtoMessage() {}
 
 func (x *MeshConfig_ExtensionProvider_LightstepTracingProvider) ProtoReflect() protoreflect.Message {
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[25]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4080,7 +3826,7 @@ func (x *MeshConfig_ExtensionProvider_LightstepTracingProvider) ProtoReflect() p
 
 // Deprecated: Use MeshConfig_ExtensionProvider_LightstepTracingProvider.ProtoReflect.Descriptor instead.
 func (*MeshConfig_ExtensionProvider_LightstepTracingProvider) Descriptor() ([]byte, []int) {
-	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 6}
+	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 5}
 }
 
 func (x *MeshConfig_ExtensionProvider_LightstepTracingProvider) GetService() string {
@@ -4132,7 +3878,7 @@ type MeshConfig_ExtensionProvider_DatadogTracingProvider struct {
 
 func (x *MeshConfig_ExtensionProvider_DatadogTracingProvider) Reset() {
 	*x = MeshConfig_ExtensionProvider_DatadogTracingProvider{}
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[26]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4144,7 +3890,7 @@ func (x *MeshConfig_ExtensionProvider_DatadogTracingProvider) String() string {
 func (*MeshConfig_ExtensionProvider_DatadogTracingProvider) ProtoMessage() {}
 
 func (x *MeshConfig_ExtensionProvider_DatadogTracingProvider) ProtoReflect() protoreflect.Message {
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[26]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4157,7 +3903,7 @@ func (x *MeshConfig_ExtensionProvider_DatadogTracingProvider) ProtoReflect() pro
 
 // Deprecated: Use MeshConfig_ExtensionProvider_DatadogTracingProvider.ProtoReflect.Descriptor instead.
 func (*MeshConfig_ExtensionProvider_DatadogTracingProvider) Descriptor() ([]byte, []int) {
-	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 7}
+	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 6}
 }
 
 func (x *MeshConfig_ExtensionProvider_DatadogTracingProvider) GetService() string {
@@ -4201,7 +3947,7 @@ type MeshConfig_ExtensionProvider_SkyWalkingTracingProvider struct {
 
 func (x *MeshConfig_ExtensionProvider_SkyWalkingTracingProvider) Reset() {
 	*x = MeshConfig_ExtensionProvider_SkyWalkingTracingProvider{}
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[27]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4213,7 +3959,7 @@ func (x *MeshConfig_ExtensionProvider_SkyWalkingTracingProvider) String() string
 func (*MeshConfig_ExtensionProvider_SkyWalkingTracingProvider) ProtoMessage() {}
 
 func (x *MeshConfig_ExtensionProvider_SkyWalkingTracingProvider) ProtoReflect() protoreflect.Message {
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[27]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4226,7 +3972,7 @@ func (x *MeshConfig_ExtensionProvider_SkyWalkingTracingProvider) ProtoReflect() 
 
 // Deprecated: Use MeshConfig_ExtensionProvider_SkyWalkingTracingProvider.ProtoReflect.Descriptor instead.
 func (*MeshConfig_ExtensionProvider_SkyWalkingTracingProvider) Descriptor() ([]byte, []int) {
-	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 8}
+	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 7}
 }
 
 func (x *MeshConfig_ExtensionProvider_SkyWalkingTracingProvider) GetService() string {
@@ -4291,7 +4037,7 @@ type MeshConfig_ExtensionProvider_StackdriverProvider struct {
 
 func (x *MeshConfig_ExtensionProvider_StackdriverProvider) Reset() {
 	*x = MeshConfig_ExtensionProvider_StackdriverProvider{}
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[28]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4303,7 +4049,7 @@ func (x *MeshConfig_ExtensionProvider_StackdriverProvider) String() string {
 func (*MeshConfig_ExtensionProvider_StackdriverProvider) ProtoMessage() {}
 
 func (x *MeshConfig_ExtensionProvider_StackdriverProvider) ProtoReflect() protoreflect.Message {
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[28]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4316,7 +4062,7 @@ func (x *MeshConfig_ExtensionProvider_StackdriverProvider) ProtoReflect() protor
 
 // Deprecated: Use MeshConfig_ExtensionProvider_StackdriverProvider.ProtoReflect.Descriptor instead.
 func (*MeshConfig_ExtensionProvider_StackdriverProvider) Descriptor() ([]byte, []int) {
-	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 9}
+	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 8}
 }
 
 // Deprecated: Marked as deprecated in mesh/v1alpha1/config.proto.
@@ -4400,7 +4146,7 @@ type MeshConfig_ExtensionProvider_OpenCensusAgentTracingProvider struct {
 
 func (x *MeshConfig_ExtensionProvider_OpenCensusAgentTracingProvider) Reset() {
 	*x = MeshConfig_ExtensionProvider_OpenCensusAgentTracingProvider{}
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[29]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4412,7 +4158,7 @@ func (x *MeshConfig_ExtensionProvider_OpenCensusAgentTracingProvider) String() s
 func (*MeshConfig_ExtensionProvider_OpenCensusAgentTracingProvider) ProtoMessage() {}
 
 func (x *MeshConfig_ExtensionProvider_OpenCensusAgentTracingProvider) ProtoReflect() protoreflect.Message {
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[29]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4425,7 +4171,7 @@ func (x *MeshConfig_ExtensionProvider_OpenCensusAgentTracingProvider) ProtoRefle
 
 // Deprecated: Use MeshConfig_ExtensionProvider_OpenCensusAgentTracingProvider.ProtoReflect.Descriptor instead.
 func (*MeshConfig_ExtensionProvider_OpenCensusAgentTracingProvider) Descriptor() ([]byte, []int) {
-	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 10}
+	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 9}
 }
 
 func (x *MeshConfig_ExtensionProvider_OpenCensusAgentTracingProvider) GetService() string {
@@ -4464,7 +4210,7 @@ type MeshConfig_ExtensionProvider_PrometheusMetricsProvider struct {
 
 func (x *MeshConfig_ExtensionProvider_PrometheusMetricsProvider) Reset() {
 	*x = MeshConfig_ExtensionProvider_PrometheusMetricsProvider{}
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[30]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4476,7 +4222,7 @@ func (x *MeshConfig_ExtensionProvider_PrometheusMetricsProvider) String() string
 func (*MeshConfig_ExtensionProvider_PrometheusMetricsProvider) ProtoMessage() {}
 
 func (x *MeshConfig_ExtensionProvider_PrometheusMetricsProvider) ProtoReflect() protoreflect.Message {
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[30]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4489,7 +4235,7 @@ func (x *MeshConfig_ExtensionProvider_PrometheusMetricsProvider) ProtoReflect() 
 
 // Deprecated: Use MeshConfig_ExtensionProvider_PrometheusMetricsProvider.ProtoReflect.Descriptor instead.
 func (*MeshConfig_ExtensionProvider_PrometheusMetricsProvider) Descriptor() ([]byte, []int) {
-	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 11}
+	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 10}
 }
 
 // Defines configuration for Envoy-based access logging that writes to
@@ -4512,7 +4258,7 @@ type MeshConfig_ExtensionProvider_EnvoyFileAccessLogProvider struct {
 
 func (x *MeshConfig_ExtensionProvider_EnvoyFileAccessLogProvider) Reset() {
 	*x = MeshConfig_ExtensionProvider_EnvoyFileAccessLogProvider{}
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[31]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4524,7 +4270,7 @@ func (x *MeshConfig_ExtensionProvider_EnvoyFileAccessLogProvider) String() strin
 func (*MeshConfig_ExtensionProvider_EnvoyFileAccessLogProvider) ProtoMessage() {}
 
 func (x *MeshConfig_ExtensionProvider_EnvoyFileAccessLogProvider) ProtoReflect() protoreflect.Message {
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[31]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4537,7 +4283,7 @@ func (x *MeshConfig_ExtensionProvider_EnvoyFileAccessLogProvider) ProtoReflect()
 
 // Deprecated: Use MeshConfig_ExtensionProvider_EnvoyFileAccessLogProvider.ProtoReflect.Descriptor instead.
 func (*MeshConfig_ExtensionProvider_EnvoyFileAccessLogProvider) Descriptor() ([]byte, []int) {
-	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 12}
+	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 11}
 }
 
 func (x *MeshConfig_ExtensionProvider_EnvoyFileAccessLogProvider) GetPath() string {
@@ -4593,7 +4339,7 @@ type MeshConfig_ExtensionProvider_EnvoyHttpGrpcV3LogProvider struct {
 
 func (x *MeshConfig_ExtensionProvider_EnvoyHttpGrpcV3LogProvider) Reset() {
 	*x = MeshConfig_ExtensionProvider_EnvoyHttpGrpcV3LogProvider{}
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[32]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4605,7 +4351,7 @@ func (x *MeshConfig_ExtensionProvider_EnvoyHttpGrpcV3LogProvider) String() strin
 func (*MeshConfig_ExtensionProvider_EnvoyHttpGrpcV3LogProvider) ProtoMessage() {}
 
 func (x *MeshConfig_ExtensionProvider_EnvoyHttpGrpcV3LogProvider) ProtoReflect() protoreflect.Message {
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[32]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4618,7 +4364,7 @@ func (x *MeshConfig_ExtensionProvider_EnvoyHttpGrpcV3LogProvider) ProtoReflect()
 
 // Deprecated: Use MeshConfig_ExtensionProvider_EnvoyHttpGrpcV3LogProvider.ProtoReflect.Descriptor instead.
 func (*MeshConfig_ExtensionProvider_EnvoyHttpGrpcV3LogProvider) Descriptor() ([]byte, []int) {
-	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 13}
+	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 12}
 }
 
 func (x *MeshConfig_ExtensionProvider_EnvoyHttpGrpcV3LogProvider) GetService() string {
@@ -4696,7 +4442,7 @@ type MeshConfig_ExtensionProvider_EnvoyTcpGrpcV3LogProvider struct {
 
 func (x *MeshConfig_ExtensionProvider_EnvoyTcpGrpcV3LogProvider) Reset() {
 	*x = MeshConfig_ExtensionProvider_EnvoyTcpGrpcV3LogProvider{}
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[33]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4708,7 +4454,7 @@ func (x *MeshConfig_ExtensionProvider_EnvoyTcpGrpcV3LogProvider) String() string
 func (*MeshConfig_ExtensionProvider_EnvoyTcpGrpcV3LogProvider) ProtoMessage() {}
 
 func (x *MeshConfig_ExtensionProvider_EnvoyTcpGrpcV3LogProvider) ProtoReflect() protoreflect.Message {
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[33]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4721,7 +4467,7 @@ func (x *MeshConfig_ExtensionProvider_EnvoyTcpGrpcV3LogProvider) ProtoReflect() 
 
 // Deprecated: Use MeshConfig_ExtensionProvider_EnvoyTcpGrpcV3LogProvider.ProtoReflect.Descriptor instead.
 func (*MeshConfig_ExtensionProvider_EnvoyTcpGrpcV3LogProvider) Descriptor() ([]byte, []int) {
-	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 14}
+	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 13}
 }
 
 func (x *MeshConfig_ExtensionProvider_EnvoyTcpGrpcV3LogProvider) GetService() string {
@@ -4777,7 +4523,7 @@ type MeshConfig_ExtensionProvider_EnvoyOpenTelemetryLogProvider struct {
 
 func (x *MeshConfig_ExtensionProvider_EnvoyOpenTelemetryLogProvider) Reset() {
 	*x = MeshConfig_ExtensionProvider_EnvoyOpenTelemetryLogProvider{}
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[34]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4789,7 +4535,7 @@ func (x *MeshConfig_ExtensionProvider_EnvoyOpenTelemetryLogProvider) String() st
 func (*MeshConfig_ExtensionProvider_EnvoyOpenTelemetryLogProvider) ProtoMessage() {}
 
 func (x *MeshConfig_ExtensionProvider_EnvoyOpenTelemetryLogProvider) ProtoReflect() protoreflect.Message {
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[34]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4802,7 +4548,7 @@ func (x *MeshConfig_ExtensionProvider_EnvoyOpenTelemetryLogProvider) ProtoReflec
 
 // Deprecated: Use MeshConfig_ExtensionProvider_EnvoyOpenTelemetryLogProvider.ProtoReflect.Descriptor instead.
 func (*MeshConfig_ExtensionProvider_EnvoyOpenTelemetryLogProvider) Descriptor() ([]byte, []int) {
-	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 15}
+	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 14}
 }
 
 func (x *MeshConfig_ExtensionProvider_EnvoyOpenTelemetryLogProvider) GetService() string {
@@ -4982,7 +4728,7 @@ type MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider struct {
 
 func (x *MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider) Reset() {
 	*x = MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider{}
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[35]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4994,7 +4740,7 @@ func (x *MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider) String() str
 func (*MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider) ProtoMessage() {}
 
 func (x *MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider) ProtoReflect() protoreflect.Message {
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[35]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5007,7 +4753,7 @@ func (x *MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider) ProtoReflect
 
 // Deprecated: Use MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider.ProtoReflect.Descriptor instead.
 func (*MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider) Descriptor() ([]byte, []int) {
-	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 16}
+	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 15}
 }
 
 func (x *MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider) GetService() string {
@@ -5126,7 +4872,7 @@ type MeshConfig_ExtensionProvider_SDSProvider struct {
 
 func (x *MeshConfig_ExtensionProvider_SDSProvider) Reset() {
 	*x = MeshConfig_ExtensionProvider_SDSProvider{}
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[36]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5138,7 +4884,7 @@ func (x *MeshConfig_ExtensionProvider_SDSProvider) String() string {
 func (*MeshConfig_ExtensionProvider_SDSProvider) ProtoMessage() {}
 
 func (x *MeshConfig_ExtensionProvider_SDSProvider) ProtoReflect() protoreflect.Message {
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[36]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5151,7 +4897,7 @@ func (x *MeshConfig_ExtensionProvider_SDSProvider) ProtoReflect() protoreflect.M
 
 // Deprecated: Use MeshConfig_ExtensionProvider_SDSProvider.ProtoReflect.Descriptor instead.
 func (*MeshConfig_ExtensionProvider_SDSProvider) Descriptor() ([]byte, []int) {
-	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 17}
+	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 16}
 }
 
 func (x *MeshConfig_ExtensionProvider_SDSProvider) GetName() string {
@@ -5193,7 +4939,7 @@ type MeshConfig_ExtensionProvider_HttpService struct {
 
 func (x *MeshConfig_ExtensionProvider_HttpService) Reset() {
 	*x = MeshConfig_ExtensionProvider_HttpService{}
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[37]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5205,7 +4951,7 @@ func (x *MeshConfig_ExtensionProvider_HttpService) String() string {
 func (*MeshConfig_ExtensionProvider_HttpService) ProtoMessage() {}
 
 func (x *MeshConfig_ExtensionProvider_HttpService) ProtoReflect() protoreflect.Message {
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[37]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5218,7 +4964,7 @@ func (x *MeshConfig_ExtensionProvider_HttpService) ProtoReflect() protoreflect.M
 
 // Deprecated: Use MeshConfig_ExtensionProvider_HttpService.ProtoReflect.Descriptor instead.
 func (*MeshConfig_ExtensionProvider_HttpService) Descriptor() ([]byte, []int) {
-	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 18}
+	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 17}
 }
 
 func (x *MeshConfig_ExtensionProvider_HttpService) GetPath() string {
@@ -5259,7 +5005,7 @@ type MeshConfig_ExtensionProvider_HttpHeader struct {
 
 func (x *MeshConfig_ExtensionProvider_HttpHeader) Reset() {
 	*x = MeshConfig_ExtensionProvider_HttpHeader{}
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[38]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5271,7 +5017,7 @@ func (x *MeshConfig_ExtensionProvider_HttpHeader) String() string {
 func (*MeshConfig_ExtensionProvider_HttpHeader) ProtoMessage() {}
 
 func (x *MeshConfig_ExtensionProvider_HttpHeader) ProtoReflect() protoreflect.Message {
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[38]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5284,7 +5030,7 @@ func (x *MeshConfig_ExtensionProvider_HttpHeader) ProtoReflect() protoreflect.Me
 
 // Deprecated: Use MeshConfig_ExtensionProvider_HttpHeader.ProtoReflect.Descriptor instead.
 func (*MeshConfig_ExtensionProvider_HttpHeader) Descriptor() ([]byte, []int) {
-	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 19}
+	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 18}
 }
 
 func (x *MeshConfig_ExtensionProvider_HttpHeader) GetName() string {
@@ -5353,7 +5099,7 @@ type MeshConfig_ExtensionProvider_ResourceDetectors struct {
 
 func (x *MeshConfig_ExtensionProvider_ResourceDetectors) Reset() {
 	*x = MeshConfig_ExtensionProvider_ResourceDetectors{}
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[39]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5365,7 +5111,7 @@ func (x *MeshConfig_ExtensionProvider_ResourceDetectors) String() string {
 func (*MeshConfig_ExtensionProvider_ResourceDetectors) ProtoMessage() {}
 
 func (x *MeshConfig_ExtensionProvider_ResourceDetectors) ProtoReflect() protoreflect.Message {
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[39]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5378,7 +5124,7 @@ func (x *MeshConfig_ExtensionProvider_ResourceDetectors) ProtoReflect() protoref
 
 // Deprecated: Use MeshConfig_ExtensionProvider_ResourceDetectors.ProtoReflect.Descriptor instead.
 func (*MeshConfig_ExtensionProvider_ResourceDetectors) Descriptor() ([]byte, []int) {
-	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 20}
+	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 19}
 }
 
 func (x *MeshConfig_ExtensionProvider_ResourceDetectors) GetEnvironment() *MeshConfig_ExtensionProvider_ResourceDetectors_EnvironmentResourceDetector {
@@ -5411,7 +5157,7 @@ type MeshConfig_ExtensionProvider_GrpcService struct {
 
 func (x *MeshConfig_ExtensionProvider_GrpcService) Reset() {
 	*x = MeshConfig_ExtensionProvider_GrpcService{}
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[40]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5423,7 +5169,7 @@ func (x *MeshConfig_ExtensionProvider_GrpcService) String() string {
 func (*MeshConfig_ExtensionProvider_GrpcService) ProtoMessage() {}
 
 func (x *MeshConfig_ExtensionProvider_GrpcService) ProtoReflect() protoreflect.Message {
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[40]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5436,7 +5182,7 @@ func (x *MeshConfig_ExtensionProvider_GrpcService) ProtoReflect() protoreflect.M
 
 // Deprecated: Use MeshConfig_ExtensionProvider_GrpcService.ProtoReflect.Descriptor instead.
 func (*MeshConfig_ExtensionProvider_GrpcService) Descriptor() ([]byte, []int) {
-	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 21}
+	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 20}
 }
 
 func (x *MeshConfig_ExtensionProvider_GrpcService) GetTimeout() *duration.Duration {
@@ -5449,187 +5195,6 @@ func (x *MeshConfig_ExtensionProvider_GrpcService) GetTimeout() *duration.Durati
 func (x *MeshConfig_ExtensionProvider_GrpcService) GetInitialMetadata() []*MeshConfig_ExtensionProvider_HttpHeader {
 	if x != nil {
 		return x.InitialMetadata
-	}
-	return nil
-}
-
-// A fixed local limit, used as a fallback while there is no usable assignment from the server.
-type MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// REQUIRED. The number of requests allowed per `per`, for each bucket.
-	Requests uint64 `protobuf:"varint,1,opt,name=requests,proto3" json:"requests,omitempty"`
-	// REQUIRED. The period `requests` refers to.
-	Per           MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit_Unit `protobuf:"varint,2,opt,name=per,proto3,enum=istio.mesh.v1alpha1.MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit_Unit" json:"per,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit) Reset() {
-	*x = MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit{}
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[42]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit) ProtoMessage() {}
-
-func (x *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit) ProtoReflect() protoreflect.Message {
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[42]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit.ProtoReflect.Descriptor instead.
-func (*MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit) Descriptor() ([]byte, []int) {
-	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 4, 0}
-}
-
-func (x *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit) GetRequests() uint64 {
-	if x != nil {
-		return x.Requests
-	}
-	return 0
-}
-
-func (x *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit) GetPer() MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit_Unit {
-	if x != nil {
-		return x.Per
-	}
-	return MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit_UNIT_UNSPECIFIED
-}
-
-// What the proxy does for a bucket after its first request matched and before the server
-// has sent the first assignment for it.
-type MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Defaults to `ALLOW`.
-	Action MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior_Action `protobuf:"varint,1,opt,name=action,proto3,enum=istio.mesh.v1alpha1.MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior_Action" json:"action,omitempty"`
-	// The limit to apply. Required when `action` is `LOCAL_LIMIT`, and must not be set otherwise.
-	FallbackLimit *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit `protobuf:"bytes,2,opt,name=fallback_limit,json=fallbackLimit,proto3" json:"fallback_limit,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior) Reset() {
-	*x = MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior{}
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[43]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior) ProtoMessage() {
-}
-
-func (x *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior) ProtoReflect() protoreflect.Message {
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[43]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior.ProtoReflect.Descriptor instead.
-func (*MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior) Descriptor() ([]byte, []int) {
-	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 4, 1}
-}
-
-func (x *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior) GetAction() MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior_Action {
-	if x != nil {
-		return x.Action
-	}
-	return MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior_ALLOW
-}
-
-func (x *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior) GetFallbackLimit() *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit {
-	if x != nil {
-		return x.FallbackLimit
-	}
-	return nil
-}
-
-// What the proxy does for a bucket whose assignment has expired without a new one arriving.
-// The lifetime of an assignment is set by the server in its response; there is no client side
-// lifetime.
-type MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Defaults to `ALLOW`.
-	Action MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior_Action `protobuf:"varint,1,opt,name=action,proto3,enum=istio.mesh.v1alpha1.MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior_Action" json:"action,omitempty"`
-	// The limit to apply. Required when `action` is `LOCAL_LIMIT`, and must not be set otherwise.
-	FallbackLimit *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit `protobuf:"bytes,2,opt,name=fallback_limit,json=fallbackLimit,proto3" json:"fallback_limit,omitempty"`
-	// How long this behavior applies after the assignment expired. After it elapses the bucket is
-	// abandoned and the next request starts again with `no_assignment_behavior`. If unset, the
-	// bucket is abandoned as soon as its assignment expires. Must be greater than zero.
-	ExpiredAssignmentBehaviorTimeout *duration.Duration `protobuf:"bytes,3,opt,name=expired_assignment_behavior_timeout,json=expiredAssignmentBehaviorTimeout,proto3" json:"expired_assignment_behavior_timeout,omitempty"`
-	unknownFields                    protoimpl.UnknownFields
-	sizeCache                        protoimpl.SizeCache
-}
-
-func (x *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior) Reset() {
-	*x = MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior{}
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[44]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior) ProtoMessage() {
-}
-
-func (x *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior) ProtoReflect() protoreflect.Message {
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[44]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior.ProtoReflect.Descriptor instead.
-func (*MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior) Descriptor() ([]byte, []int) {
-	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 4, 2}
-}
-
-func (x *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior) GetAction() MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior_Action {
-	if x != nil {
-		return x.Action
-	}
-	return MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior_ALLOW
-}
-
-func (x *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior) GetFallbackLimit() *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit {
-	if x != nil {
-		return x.FallbackLimit
-	}
-	return nil
-}
-
-func (x *MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior) GetExpiredAssignmentBehaviorTimeout() *duration.Duration {
-	if x != nil {
-		return x.ExpiredAssignmentBehaviorTimeout
 	}
 	return nil
 }
@@ -5651,7 +5216,7 @@ type MeshConfig_ExtensionProvider_StackdriverProvider_Logging struct {
 
 func (x *MeshConfig_ExtensionProvider_StackdriverProvider_Logging) Reset() {
 	*x = MeshConfig_ExtensionProvider_StackdriverProvider_Logging{}
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[45]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5663,7 +5228,7 @@ func (x *MeshConfig_ExtensionProvider_StackdriverProvider_Logging) String() stri
 func (*MeshConfig_ExtensionProvider_StackdriverProvider_Logging) ProtoMessage() {}
 
 func (x *MeshConfig_ExtensionProvider_StackdriverProvider_Logging) ProtoReflect() protoreflect.Message {
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[45]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5676,7 +5241,7 @@ func (x *MeshConfig_ExtensionProvider_StackdriverProvider_Logging) ProtoReflect(
 
 // Deprecated: Use MeshConfig_ExtensionProvider_StackdriverProvider_Logging.ProtoReflect.Descriptor instead.
 func (*MeshConfig_ExtensionProvider_StackdriverProvider_Logging) Descriptor() ([]byte, []int) {
-	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 9, 0}
+	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 8, 0}
 }
 
 func (x *MeshConfig_ExtensionProvider_StackdriverProvider_Logging) GetLabels() map[string]string {
@@ -5699,7 +5264,7 @@ type MeshConfig_ExtensionProvider_EnvoyFileAccessLogProvider_LogFormat struct {
 
 func (x *MeshConfig_ExtensionProvider_EnvoyFileAccessLogProvider_LogFormat) Reset() {
 	*x = MeshConfig_ExtensionProvider_EnvoyFileAccessLogProvider_LogFormat{}
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[47]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5711,7 +5276,7 @@ func (x *MeshConfig_ExtensionProvider_EnvoyFileAccessLogProvider_LogFormat) Stri
 func (*MeshConfig_ExtensionProvider_EnvoyFileAccessLogProvider_LogFormat) ProtoMessage() {}
 
 func (x *MeshConfig_ExtensionProvider_EnvoyFileAccessLogProvider_LogFormat) ProtoReflect() protoreflect.Message {
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[47]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5724,7 +5289,7 @@ func (x *MeshConfig_ExtensionProvider_EnvoyFileAccessLogProvider_LogFormat) Prot
 
 // Deprecated: Use MeshConfig_ExtensionProvider_EnvoyFileAccessLogProvider_LogFormat.ProtoReflect.Descriptor instead.
 func (*MeshConfig_ExtensionProvider_EnvoyFileAccessLogProvider_LogFormat) Descriptor() ([]byte, []int) {
-	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 12, 0}
+	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 11, 0}
 }
 
 func (x *MeshConfig_ExtensionProvider_EnvoyFileAccessLogProvider_LogFormat) GetLogFormat() isMeshConfig_ExtensionProvider_EnvoyFileAccessLogProvider_LogFormat_LogFormat {
@@ -5819,7 +5384,7 @@ type MeshConfig_ExtensionProvider_EnvoyOpenTelemetryLogProvider_LogFormat struct
 
 func (x *MeshConfig_ExtensionProvider_EnvoyOpenTelemetryLogProvider_LogFormat) Reset() {
 	*x = MeshConfig_ExtensionProvider_EnvoyOpenTelemetryLogProvider_LogFormat{}
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[48]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5831,7 +5396,7 @@ func (x *MeshConfig_ExtensionProvider_EnvoyOpenTelemetryLogProvider_LogFormat) S
 func (*MeshConfig_ExtensionProvider_EnvoyOpenTelemetryLogProvider_LogFormat) ProtoMessage() {}
 
 func (x *MeshConfig_ExtensionProvider_EnvoyOpenTelemetryLogProvider_LogFormat) ProtoReflect() protoreflect.Message {
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[48]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5844,7 +5409,7 @@ func (x *MeshConfig_ExtensionProvider_EnvoyOpenTelemetryLogProvider_LogFormat) P
 
 // Deprecated: Use MeshConfig_ExtensionProvider_EnvoyOpenTelemetryLogProvider_LogFormat.ProtoReflect.Descriptor instead.
 func (*MeshConfig_ExtensionProvider_EnvoyOpenTelemetryLogProvider_LogFormat) Descriptor() ([]byte, []int) {
-	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 15, 0}
+	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 14, 0}
 }
 
 func (x *MeshConfig_ExtensionProvider_EnvoyOpenTelemetryLogProvider_LogFormat) GetText() string {
@@ -5891,7 +5456,7 @@ type MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider_DynatraceSampler 
 
 func (x *MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider_DynatraceSampler) Reset() {
 	*x = MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider_DynatraceSampler{}
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[49]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5903,7 +5468,7 @@ func (x *MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider_DynatraceSamp
 func (*MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider_DynatraceSampler) ProtoMessage() {}
 
 func (x *MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider_DynatraceSampler) ProtoReflect() protoreflect.Message {
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[49]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5916,7 +5481,7 @@ func (x *MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider_DynatraceSamp
 
 // Deprecated: Use MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider_DynatraceSampler.ProtoReflect.Descriptor instead.
 func (*MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider_DynatraceSampler) Descriptor() ([]byte, []int) {
-	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 16, 0}
+	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 15, 0}
 }
 
 func (x *MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider_DynatraceSampler) GetTenant() string {
@@ -5965,7 +5530,7 @@ type MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider_DynatraceSampler_
 
 func (x *MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider_DynatraceSampler_DynatraceApi) Reset() {
 	*x = MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider_DynatraceSampler_DynatraceApi{}
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[50]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5978,7 +5543,7 @@ func (*MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider_DynatraceSample
 }
 
 func (x *MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider_DynatraceSampler_DynatraceApi) ProtoReflect() protoreflect.Message {
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[50]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5991,7 +5556,7 @@ func (x *MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider_DynatraceSamp
 
 // Deprecated: Use MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider_DynatraceSampler_DynatraceApi.ProtoReflect.Descriptor instead.
 func (*MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider_DynatraceSampler_DynatraceApi) Descriptor() ([]byte, []int) {
-	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 16, 0, 0}
+	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 15, 0, 0}
 }
 
 func (x *MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider_DynatraceSampler_DynatraceApi) GetService() string {
@@ -6028,7 +5593,7 @@ type MeshConfig_ExtensionProvider_ResourceDetectors_EnvironmentResourceDetector 
 
 func (x *MeshConfig_ExtensionProvider_ResourceDetectors_EnvironmentResourceDetector) Reset() {
 	*x = MeshConfig_ExtensionProvider_ResourceDetectors_EnvironmentResourceDetector{}
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[51]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6040,7 +5605,7 @@ func (x *MeshConfig_ExtensionProvider_ResourceDetectors_EnvironmentResourceDetec
 func (*MeshConfig_ExtensionProvider_ResourceDetectors_EnvironmentResourceDetector) ProtoMessage() {}
 
 func (x *MeshConfig_ExtensionProvider_ResourceDetectors_EnvironmentResourceDetector) ProtoReflect() protoreflect.Message {
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[51]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6053,7 +5618,7 @@ func (x *MeshConfig_ExtensionProvider_ResourceDetectors_EnvironmentResourceDetec
 
 // Deprecated: Use MeshConfig_ExtensionProvider_ResourceDetectors_EnvironmentResourceDetector.ProtoReflect.Descriptor instead.
 func (*MeshConfig_ExtensionProvider_ResourceDetectors_EnvironmentResourceDetector) Descriptor() ([]byte, []int) {
-	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 20, 0}
+	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 19, 0}
 }
 
 // Dynatrace Resource Detector.
@@ -6069,7 +5634,7 @@ type MeshConfig_ExtensionProvider_ResourceDetectors_DynatraceResourceDetector st
 
 func (x *MeshConfig_ExtensionProvider_ResourceDetectors_DynatraceResourceDetector) Reset() {
 	*x = MeshConfig_ExtensionProvider_ResourceDetectors_DynatraceResourceDetector{}
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[52]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6081,7 +5646,7 @@ func (x *MeshConfig_ExtensionProvider_ResourceDetectors_DynatraceResourceDetecto
 func (*MeshConfig_ExtensionProvider_ResourceDetectors_DynatraceResourceDetector) ProtoMessage() {}
 
 func (x *MeshConfig_ExtensionProvider_ResourceDetectors_DynatraceResourceDetector) ProtoReflect() protoreflect.Message {
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[52]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6094,7 +5659,7 @@ func (x *MeshConfig_ExtensionProvider_ResourceDetectors_DynatraceResourceDetecto
 
 // Deprecated: Use MeshConfig_ExtensionProvider_ResourceDetectors_DynatraceResourceDetector.ProtoReflect.Descriptor instead.
 func (*MeshConfig_ExtensionProvider_ResourceDetectors_DynatraceResourceDetector) Descriptor() ([]byte, []int) {
-	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 20, 1}
+	return file_mesh_v1alpha1_config_proto_rawDescGZIP(), []int{0, 6, 19, 1}
 }
 
 // Policy assigns a visibility to ServiceEntries that match all of its rules.
@@ -6111,7 +5676,7 @@ type ServiceEntryVisibility_Policy struct {
 
 func (x *ServiceEntryVisibility_Policy) Reset() {
 	*x = ServiceEntryVisibility_Policy{}
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[54]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6123,7 +5688,7 @@ func (x *ServiceEntryVisibility_Policy) String() string {
 func (*ServiceEntryVisibility_Policy) ProtoMessage() {}
 
 func (x *ServiceEntryVisibility_Policy) ProtoReflect() protoreflect.Message {
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[54]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6166,7 +5731,7 @@ type ServiceEntryVisibility_MatchRule struct {
 
 func (x *ServiceEntryVisibility_MatchRule) Reset() {
 	*x = ServiceEntryVisibility_MatchRule{}
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[55]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6178,7 +5743,7 @@ func (x *ServiceEntryVisibility_MatchRule) String() string {
 func (*ServiceEntryVisibility_MatchRule) ProtoMessage() {}
 
 func (x *ServiceEntryVisibility_MatchRule) ProtoReflect() protoreflect.Message {
-	mi := &file_mesh_v1alpha1_config_proto_msgTypes[55]
+	mi := &file_mesh_v1alpha1_config_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6227,7 +5792,7 @@ var File_mesh_v1alpha1_config_proto protoreflect.FileDescriptor
 
 const file_mesh_v1alpha1_config_proto_rawDesc = "" +
 	"\n" +
-	"\x1amesh/v1alpha1/config.proto\x12\x13istio.mesh.v1alpha1\x1a\x1egoogle/protobuf/duration.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x19mesh/v1alpha1/proxy.proto\x1a*networking/v1alpha3/destination_rule.proto\x1a)networking/v1alpha3/virtual_service.proto\"\xef\x88\x01\n" +
+	"\x1amesh/v1alpha1/config.proto\x12\x13istio.mesh.v1alpha1\x1a\x1egoogle/protobuf/duration.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1egoogle/protobuf/wrappers.proto\x1a\x19mesh/v1alpha1/proxy.proto\x1a*networking/v1alpha3/destination_rule.proto\x1a)networking/v1alpha3/virtual_service.proto\"\xc1|\n" +
 	"\n" +
 	"MeshConfig\x12*\n" +
 	"\x11proxy_listen_port\x18\x04 \x01(\x05R\x0fproxyListenPort\x129\n" +
@@ -6318,7 +5883,7 @@ const file_mesh_v1alpha1_config_proto_rawDesc = "" +
 	"\ftls_settings\x18\x02 \x01(\v2,.istio.networking.v1alpha3.ClientTLSSettingsR\vtlsSettings\x12B\n" +
 	"\x0frequest_timeout\x18\x03 \x01(\v2\x19.google.protobuf.DurationR\x0erequestTimeout\x12\x1f\n" +
 	"\vistiod_side\x18\x04 \x01(\bR\n" +
-	"istiodSide\x1a\xecQ\n" +
+	"istiodSide\x1a\xbeE\n" +
 	"\x11ExtensionProvider\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x8b\x01\n" +
 	"\x14envoy_ext_authz_http\x18\x02 \x01(\v2X.istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyExternalAuthorizationHttpProviderH\x00R\x11envoyExtAuthzHttp\x12\x8b\x01\n" +
@@ -6343,8 +5908,7 @@ const file_mesh_v1alpha1_config_proto_rawDesc = "" +
 	"\renvoy_tcp_als\x18\r \x01(\v2K.istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyTcpGrpcV3LogProviderH\x00R\venvoyTcpAls\x12w\n" +
 	"\x0eenvoy_otel_als\x18\x0e \x01(\v2O.istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyOpenTelemetryLogProviderH\x00R\fenvoyOtelAls\x12Q\n" +
 	"\x03sds\x18\x10 \x01(\v2=.istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.SDSProviderH\x00R\x03sds\x12t\n" +
-	"\x10envoy_rate_limit\x18\x11 \x01(\v2H.istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitProviderH\x00R\x0eenvoyRateLimit\x12\x84\x01\n" +
-	"\x16envoy_rate_limit_quota\x18\x12 \x01(\v2M.istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitQuotaProviderH\x00R\x13envoyRateLimitQuota\x1a\xab\x01\n" +
+	"\x10envoy_rate_limit\x18\x11 \x01(\v2H.istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitProviderH\x00R\x0eenvoyRateLimit\x1a\xab\x01\n" +
 	"%EnvoyExternalAuthorizationRequestBody\x12*\n" +
 	"\x11max_request_bytes\x18\x01 \x01(\rR\x0fmaxRequestBytes\x122\n" +
 	"\x15allow_partial_message\x18\x02 \x01(\bR\x13allowPartialMessage\x12\"\n" +
@@ -6376,43 +5940,12 @@ const file_mesh_v1alpha1_config_proto_rawDesc = "" +
 	"\tfail_open\x18\x03 \x01(\bR\bfailOpen\x12*\n" +
 	"\x11clear_route_cache\x18\a \x01(\bR\x0fclearRouteCache\x12&\n" +
 	"\x0fstatus_on_error\x18\x04 \x01(\tR\rstatusOnError\x12\x99\x01\n" +
-	"\x1dinclude_request_body_in_check\x18\x06 \x01(\v2W.istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyExternalAuthorizationRequestBodyR\x19includeRequestBodyInCheck\x1a{\n" +
+	"\x1dinclude_request_body_in_check\x18\x06 \x01(\v2W.istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyExternalAuthorizationRequestBodyR\x19includeRequestBodyInCheck\x1a\x93\x01\n" +
 	"\x16EnvoyRateLimitProvider\x12\x18\n" +
 	"\aservice\x18\x01 \x01(\tR\aservice\x12\x12\n" +
 	"\x04port\x18\x02 \x01(\rR\x04port\x123\n" +
-	"\atimeout\x18\x03 \x01(\v2\x19.google.protobuf.DurationR\atimeout\x1a\xbd\v\n" +
-	"\x1bEnvoyRateLimitQuotaProvider\x12\x18\n" +
-	"\aservice\x18\x01 \x01(\tR\aservice\x12\x12\n" +
-	"\x04port\x18\x02 \x01(\rR\x04port\x12\x16\n" +
-	"\x06domain\x18\x03 \x01(\tR\x06domain\x12\x98\x01\n" +
-	"\x16no_assignment_behavior\x18\x04 \x01(\v2b.istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitQuotaProvider.NoAssignmentBehaviorR\x14noAssignmentBehavior\x12\xa7\x01\n" +
-	"\x1bexpired_assignment_behavior\x18\x05 \x01(\v2g.istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitQuotaProvider.ExpiredAssignmentBehaviorR\x19expiredAssignmentBehavior\x1a\xdf\x01\n" +
-	"\rFallbackLimit\x12\x1a\n" +
-	"\brequests\x18\x01 \x01(\x04R\brequests\x12r\n" +
-	"\x03per\x18\x02 \x01(\x0e2`.istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitQuotaProvider.FallbackLimit.UnitR\x03per\">\n" +
-	"\x04Unit\x12\x14\n" +
-	"\x10UNIT_UNSPECIFIED\x10\x00\x12\n" +
-	"\n" +
-	"\x06SECOND\x10\x01\x12\n" +
-	"\n" +
-	"\x06MINUTE\x10\x02\x12\b\n" +
-	"\x04HOUR\x10\x03\x1a\xcf\x02\n" +
-	"\x14NoAssignmentBehavior\x12\x81\x01\n" +
-	"\x06action\x18\x01 \x01(\x0e2i.istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitQuotaProvider.NoAssignmentBehavior.ActionR\x06action\x12\x82\x01\n" +
-	"\x0efallback_limit\x18\x02 \x01(\v2[.istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitQuotaProvider.FallbackLimitR\rfallbackLimit\".\n" +
-	"\x06Action\x12\t\n" +
-	"\x05ALLOW\x10\x00\x12\b\n" +
-	"\x04DENY\x10\x01\x12\x0f\n" +
-	"\vLOCAL_LIMIT\x10\x02\x1a\xde\x03\n" +
-	"\x19ExpiredAssignmentBehavior\x12\x86\x01\n" +
-	"\x06action\x18\x01 \x01(\x0e2n.istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitQuotaProvider.ExpiredAssignmentBehavior.ActionR\x06action\x12\x82\x01\n" +
-	"\x0efallback_limit\x18\x02 \x01(\v2[.istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitQuotaProvider.FallbackLimitR\rfallbackLimit\x12h\n" +
-	"#expired_assignment_behavior_timeout\x18\x03 \x01(\v2\x19.google.protobuf.DurationR expiredAssignmentBehaviorTimeout\"I\n" +
-	"\x06Action\x12\t\n" +
-	"\x05ALLOW\x10\x00\x12\b\n" +
-	"\x04DENY\x10\x01\x12\x0f\n" +
-	"\vLOCAL_LIMIT\x10\x02\x12\x19\n" +
-	"\x15REUSE_LAST_ASSIGNMENT\x10\x03\x1a\x91\x04\n" +
+	"\atimeout\x18\x03 \x01(\v2\x19.google.protobuf.DurationR\atimeout\x12\x16\n" +
+	"\x06domain\x18\x04 \x01(\tR\x06domain\x1a\x91\x04\n" +
 	"\x15ZipkinTracingProvider\x12\x18\n" +
 	"\aservice\x18\x01 \x01(\tR\aservice\x12\x12\n" +
 	"\x04port\x18\x02 \x01(\rR\x04port\x12$\n" +
@@ -6641,213 +6174,197 @@ func file_mesh_v1alpha1_config_proto_rawDescGZIP() []byte {
 	return file_mesh_v1alpha1_config_proto_rawDescData
 }
 
-var file_mesh_v1alpha1_config_proto_enumTypes = make([]protoimpl.EnumInfo, 17)
-var file_mesh_v1alpha1_config_proto_msgTypes = make([]protoimpl.MessageInfo, 56)
+var file_mesh_v1alpha1_config_proto_enumTypes = make([]protoimpl.EnumInfo, 14)
+var file_mesh_v1alpha1_config_proto_msgTypes = make([]protoimpl.MessageInfo, 52)
 var file_mesh_v1alpha1_config_proto_goTypes = []any{
-	(Resource)(0),                                                                                  // 0: istio.mesh.v1alpha1.Resource
-	(MeshConfig_IngressControllerMode)(0),                                                          // 1: istio.mesh.v1alpha1.MeshConfig.IngressControllerMode
-	(MeshConfig_AuthPolicy)(0),                                                                     // 2: istio.mesh.v1alpha1.MeshConfig.AuthPolicy
-	(MeshConfig_AccessLogEncoding)(0),                                                              // 3: istio.mesh.v1alpha1.MeshConfig.AccessLogEncoding
-	(MeshConfig_H2UpgradePolicy)(0),                                                                // 4: istio.mesh.v1alpha1.MeshConfig.H2UpgradePolicy
-	(MeshConfig_OutboundTrafficPolicy_Mode)(0),                                                     // 5: istio.mesh.v1alpha1.MeshConfig.OutboundTrafficPolicy.Mode
-	(MeshConfig_InboundTrafficPolicy_Mode)(0),                                                      // 6: istio.mesh.v1alpha1.MeshConfig.InboundTrafficPolicy.Mode
-	(MeshConfig_ServiceScopeConfigs_Scope)(0),                                                      // 7: istio.mesh.v1alpha1.MeshConfig.ServiceScopeConfigs.Scope
-	(MeshConfig_ExtensionProvider_ServiceAttributeEnrichment)(0),                                   // 8: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.ServiceAttributeEnrichment
-	(MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit_Unit)(0),               // 9: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitQuotaProvider.FallbackLimit.Unit
-	(MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior_Action)(0),      // 10: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitQuotaProvider.NoAssignmentBehavior.Action
-	(MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior_Action)(0), // 11: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitQuotaProvider.ExpiredAssignmentBehavior.Action
-	(MeshConfig_ExtensionProvider_ZipkinTracingProvider_TraceContextOption)(0),                     // 12: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.ZipkinTracingProvider.TraceContextOption
-	(MeshConfig_ExtensionProvider_OpenCensusAgentTracingProvider_TraceContext)(0),                  // 13: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.OpenCensusAgentTracingProvider.TraceContext
-	(MeshConfig_ProxyPathNormalization_NormalizationType)(0),                                       // 14: istio.mesh.v1alpha1.MeshConfig.ProxyPathNormalization.NormalizationType
-	(MeshConfig_TLSConfig_TLSProtocol)(0),                                                          // 15: istio.mesh.v1alpha1.MeshConfig.TLSConfig.TLSProtocol
-	(ServiceEntryVisibility_Visibility)(0),                                                         // 16: istio.mesh.v1alpha1.ServiceEntryVisibility.Visibility
-	(*MeshConfig)(nil),                                                                             // 17: istio.mesh.v1alpha1.MeshConfig
-	(*LabelSelector)(nil),                                                                          // 18: istio.mesh.v1alpha1.LabelSelector
-	(*LabelSelectorRequirement)(nil),                                                               // 19: istio.mesh.v1alpha1.LabelSelectorRequirement
-	(*ServiceEntryVisibility)(nil),                                                                 // 20: istio.mesh.v1alpha1.ServiceEntryVisibility
-	(*ConfigSource)(nil),                                                                           // 21: istio.mesh.v1alpha1.ConfigSource
-	(*Certificate)(nil),                                                                            // 22: istio.mesh.v1alpha1.Certificate
-	(*MeshConfig_OutboundTrafficPolicy)(nil),                                                       // 23: istio.mesh.v1alpha1.MeshConfig.OutboundTrafficPolicy
-	(*MeshConfig_InboundTrafficPolicy)(nil),                                                        // 24: istio.mesh.v1alpha1.MeshConfig.InboundTrafficPolicy
-	(*MeshConfig_CertificateData)(nil),                                                             // 25: istio.mesh.v1alpha1.MeshConfig.CertificateData
-	(*MeshConfig_ServiceSettings)(nil),                                                             // 26: istio.mesh.v1alpha1.MeshConfig.ServiceSettings
-	(*MeshConfig_ServiceScopeConfigs)(nil),                                                         // 27: istio.mesh.v1alpha1.MeshConfig.ServiceScopeConfigs
-	(*MeshConfig_CA)(nil),                                                                          // 28: istio.mesh.v1alpha1.MeshConfig.CA
-	(*MeshConfig_ExtensionProvider)(nil),                                                           // 29: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider
-	(*MeshConfig_DefaultProviders)(nil),                                                            // 30: istio.mesh.v1alpha1.MeshConfig.DefaultProviders
-	(*MeshConfig_ProxyPathNormalization)(nil),                                                      // 31: istio.mesh.v1alpha1.MeshConfig.ProxyPathNormalization
-	(*MeshConfig_TLSConfig)(nil),                                                                   // 32: istio.mesh.v1alpha1.MeshConfig.TLSConfig
-	(*MeshConfig_DefaultTrafficPolicy)(nil),                                                        // 33: istio.mesh.v1alpha1.MeshConfig.DefaultTrafficPolicy
-	nil,                                                                                            // 34: istio.mesh.v1alpha1.MeshConfig.CertSignerNamespaceMapEntry
-	(*MeshConfig_ServiceSettings_Settings)(nil),                                                    // 35: istio.mesh.v1alpha1.MeshConfig.ServiceSettings.Settings
-	(*MeshConfig_ExtensionProvider_EnvoyExternalAuthorizationRequestBody)(nil),                     // 36: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyExternalAuthorizationRequestBody
-	(*MeshConfig_ExtensionProvider_EnvoyExternalAuthorizationHttpProvider)(nil),                    // 37: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyExternalAuthorizationHttpProvider
-	(*MeshConfig_ExtensionProvider_EnvoyExternalAuthorizationGrpcProvider)(nil),                    // 38: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyExternalAuthorizationGrpcProvider
-	(*MeshConfig_ExtensionProvider_EnvoyRateLimitProvider)(nil),                                    // 39: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitProvider
-	(*MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider)(nil),                               // 40: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitQuotaProvider
-	(*MeshConfig_ExtensionProvider_ZipkinTracingProvider)(nil),                                     // 41: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.ZipkinTracingProvider
-	(*MeshConfig_ExtensionProvider_LightstepTracingProvider)(nil),                                  // 42: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.LightstepTracingProvider
-	(*MeshConfig_ExtensionProvider_DatadogTracingProvider)(nil),                                    // 43: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.DatadogTracingProvider
-	(*MeshConfig_ExtensionProvider_SkyWalkingTracingProvider)(nil),                                 // 44: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.SkyWalkingTracingProvider
-	(*MeshConfig_ExtensionProvider_StackdriverProvider)(nil),                                       // 45: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.StackdriverProvider
-	(*MeshConfig_ExtensionProvider_OpenCensusAgentTracingProvider)(nil),                            // 46: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.OpenCensusAgentTracingProvider
-	(*MeshConfig_ExtensionProvider_PrometheusMetricsProvider)(nil),                                 // 47: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.PrometheusMetricsProvider
-	(*MeshConfig_ExtensionProvider_EnvoyFileAccessLogProvider)(nil),                                // 48: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyFileAccessLogProvider
-	(*MeshConfig_ExtensionProvider_EnvoyHttpGrpcV3LogProvider)(nil),                                // 49: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyHttpGrpcV3LogProvider
-	(*MeshConfig_ExtensionProvider_EnvoyTcpGrpcV3LogProvider)(nil),                                 // 50: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyTcpGrpcV3LogProvider
-	(*MeshConfig_ExtensionProvider_EnvoyOpenTelemetryLogProvider)(nil),                             // 51: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyOpenTelemetryLogProvider
-	(*MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider)(nil),                              // 52: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.OpenTelemetryTracingProvider
-	(*MeshConfig_ExtensionProvider_SDSProvider)(nil),                                               // 53: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.SDSProvider
-	(*MeshConfig_ExtensionProvider_HttpService)(nil),                                               // 54: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.HttpService
-	(*MeshConfig_ExtensionProvider_HttpHeader)(nil),                                                // 55: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.HttpHeader
-	(*MeshConfig_ExtensionProvider_ResourceDetectors)(nil),                                         // 56: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.ResourceDetectors
-	(*MeshConfig_ExtensionProvider_GrpcService)(nil),                                               // 57: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.GrpcService
-	nil, // 58: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyExternalAuthorizationHttpProvider.IncludeAdditionalHeadersInCheckEntry
-	(*MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_FallbackLimit)(nil),             // 59: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitQuotaProvider.FallbackLimit
-	(*MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_NoAssignmentBehavior)(nil),      // 60: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitQuotaProvider.NoAssignmentBehavior
-	(*MeshConfig_ExtensionProvider_EnvoyRateLimitQuotaProvider_ExpiredAssignmentBehavior)(nil), // 61: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitQuotaProvider.ExpiredAssignmentBehavior
-	(*MeshConfig_ExtensionProvider_StackdriverProvider_Logging)(nil),                           // 62: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.StackdriverProvider.Logging
-	nil, // 63: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.StackdriverProvider.Logging.LabelsEntry
-	(*MeshConfig_ExtensionProvider_EnvoyFileAccessLogProvider_LogFormat)(nil),                       // 64: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyFileAccessLogProvider.LogFormat
-	(*MeshConfig_ExtensionProvider_EnvoyOpenTelemetryLogProvider_LogFormat)(nil),                    // 65: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyOpenTelemetryLogProvider.LogFormat
-	(*MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider_DynatraceSampler)(nil),              // 66: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.OpenTelemetryTracingProvider.DynatraceSampler
-	(*MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider_DynatraceSampler_DynatraceApi)(nil), // 67: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.OpenTelemetryTracingProvider.DynatraceSampler.DynatraceApi
-	(*MeshConfig_ExtensionProvider_ResourceDetectors_EnvironmentResourceDetector)(nil),              // 68: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.ResourceDetectors.EnvironmentResourceDetector
-	(*MeshConfig_ExtensionProvider_ResourceDetectors_DynatraceResourceDetector)(nil),                // 69: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.ResourceDetectors.DynatraceResourceDetector
-	nil,                                      // 70: istio.mesh.v1alpha1.LabelSelector.MatchLabelsEntry
-	(*ServiceEntryVisibility_Policy)(nil),    // 71: istio.mesh.v1alpha1.ServiceEntryVisibility.Policy
-	(*ServiceEntryVisibility_MatchRule)(nil), // 72: istio.mesh.v1alpha1.ServiceEntryVisibility.MatchRule
-	(*duration.Duration)(nil),                // 73: google.protobuf.Duration
-	(*v1alpha3.ConnectionPoolSettings_TCPSettings_TcpKeepalive)(nil), // 74: istio.networking.v1alpha3.ConnectionPoolSettings.TCPSettings.TcpKeepalive
-	(*ProxyConfig)(nil),                           // 75: istio.mesh.v1alpha1.ProxyConfig
-	(*wrappers.BoolValue)(nil),                    // 76: google.protobuf.BoolValue
-	(*v1alpha3.LocalityLoadBalancerSetting)(nil),  // 77: istio.networking.v1alpha3.LocalityLoadBalancerSetting
-	(*v1alpha3.ZoneAwareLoadBalancerSetting)(nil), // 78: istio.networking.v1alpha3.ZoneAwareLoadBalancerSetting
-	(*v1alpha3.HTTPRetry)(nil),                    // 79: istio.networking.v1alpha3.HTTPRetry
-	(*v1alpha3.ClientTLSSettings)(nil),            // 80: istio.networking.v1alpha3.ClientTLSSettings
-	(*v1alpha3.ConnectionPoolSettings)(nil),       // 81: istio.networking.v1alpha3.ConnectionPoolSettings
-	(*v1alpha3.OutlierDetection)(nil),             // 82: istio.networking.v1alpha3.OutlierDetection
-	(*wrappers.Int64Value)(nil),                   // 83: google.protobuf.Int64Value
-	(*_struct.Struct)(nil),                        // 84: google.protobuf.Struct
+	(Resource)(0),                                                                 // 0: istio.mesh.v1alpha1.Resource
+	(MeshConfig_IngressControllerMode)(0),                                         // 1: istio.mesh.v1alpha1.MeshConfig.IngressControllerMode
+	(MeshConfig_AuthPolicy)(0),                                                    // 2: istio.mesh.v1alpha1.MeshConfig.AuthPolicy
+	(MeshConfig_AccessLogEncoding)(0),                                             // 3: istio.mesh.v1alpha1.MeshConfig.AccessLogEncoding
+	(MeshConfig_H2UpgradePolicy)(0),                                               // 4: istio.mesh.v1alpha1.MeshConfig.H2UpgradePolicy
+	(MeshConfig_OutboundTrafficPolicy_Mode)(0),                                    // 5: istio.mesh.v1alpha1.MeshConfig.OutboundTrafficPolicy.Mode
+	(MeshConfig_InboundTrafficPolicy_Mode)(0),                                     // 6: istio.mesh.v1alpha1.MeshConfig.InboundTrafficPolicy.Mode
+	(MeshConfig_ServiceScopeConfigs_Scope)(0),                                     // 7: istio.mesh.v1alpha1.MeshConfig.ServiceScopeConfigs.Scope
+	(MeshConfig_ExtensionProvider_ServiceAttributeEnrichment)(0),                  // 8: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.ServiceAttributeEnrichment
+	(MeshConfig_ExtensionProvider_ZipkinTracingProvider_TraceContextOption)(0),    // 9: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.ZipkinTracingProvider.TraceContextOption
+	(MeshConfig_ExtensionProvider_OpenCensusAgentTracingProvider_TraceContext)(0), // 10: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.OpenCensusAgentTracingProvider.TraceContext
+	(MeshConfig_ProxyPathNormalization_NormalizationType)(0),                      // 11: istio.mesh.v1alpha1.MeshConfig.ProxyPathNormalization.NormalizationType
+	(MeshConfig_TLSConfig_TLSProtocol)(0),                                         // 12: istio.mesh.v1alpha1.MeshConfig.TLSConfig.TLSProtocol
+	(ServiceEntryVisibility_Visibility)(0),                                        // 13: istio.mesh.v1alpha1.ServiceEntryVisibility.Visibility
+	(*MeshConfig)(nil),                                                            // 14: istio.mesh.v1alpha1.MeshConfig
+	(*LabelSelector)(nil),                                                         // 15: istio.mesh.v1alpha1.LabelSelector
+	(*LabelSelectorRequirement)(nil),                                              // 16: istio.mesh.v1alpha1.LabelSelectorRequirement
+	(*ServiceEntryVisibility)(nil),                                                // 17: istio.mesh.v1alpha1.ServiceEntryVisibility
+	(*ConfigSource)(nil),                                                          // 18: istio.mesh.v1alpha1.ConfigSource
+	(*Certificate)(nil),                                                           // 19: istio.mesh.v1alpha1.Certificate
+	(*MeshConfig_OutboundTrafficPolicy)(nil),                                      // 20: istio.mesh.v1alpha1.MeshConfig.OutboundTrafficPolicy
+	(*MeshConfig_InboundTrafficPolicy)(nil),                                       // 21: istio.mesh.v1alpha1.MeshConfig.InboundTrafficPolicy
+	(*MeshConfig_CertificateData)(nil),                                            // 22: istio.mesh.v1alpha1.MeshConfig.CertificateData
+	(*MeshConfig_ServiceSettings)(nil),                                            // 23: istio.mesh.v1alpha1.MeshConfig.ServiceSettings
+	(*MeshConfig_ServiceScopeConfigs)(nil),                                        // 24: istio.mesh.v1alpha1.MeshConfig.ServiceScopeConfigs
+	(*MeshConfig_CA)(nil),                                                         // 25: istio.mesh.v1alpha1.MeshConfig.CA
+	(*MeshConfig_ExtensionProvider)(nil),                                          // 26: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider
+	(*MeshConfig_DefaultProviders)(nil),                                           // 27: istio.mesh.v1alpha1.MeshConfig.DefaultProviders
+	(*MeshConfig_ProxyPathNormalization)(nil),                                     // 28: istio.mesh.v1alpha1.MeshConfig.ProxyPathNormalization
+	(*MeshConfig_TLSConfig)(nil),                                                  // 29: istio.mesh.v1alpha1.MeshConfig.TLSConfig
+	(*MeshConfig_DefaultTrafficPolicy)(nil),                                       // 30: istio.mesh.v1alpha1.MeshConfig.DefaultTrafficPolicy
+	nil,                                                                           // 31: istio.mesh.v1alpha1.MeshConfig.CertSignerNamespaceMapEntry
+	(*MeshConfig_ServiceSettings_Settings)(nil),                                   // 32: istio.mesh.v1alpha1.MeshConfig.ServiceSettings.Settings
+	(*MeshConfig_ExtensionProvider_EnvoyExternalAuthorizationRequestBody)(nil),    // 33: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyExternalAuthorizationRequestBody
+	(*MeshConfig_ExtensionProvider_EnvoyExternalAuthorizationHttpProvider)(nil),   // 34: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyExternalAuthorizationHttpProvider
+	(*MeshConfig_ExtensionProvider_EnvoyExternalAuthorizationGrpcProvider)(nil),   // 35: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyExternalAuthorizationGrpcProvider
+	(*MeshConfig_ExtensionProvider_EnvoyRateLimitProvider)(nil),                   // 36: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitProvider
+	(*MeshConfig_ExtensionProvider_ZipkinTracingProvider)(nil),                    // 37: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.ZipkinTracingProvider
+	(*MeshConfig_ExtensionProvider_LightstepTracingProvider)(nil),                 // 38: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.LightstepTracingProvider
+	(*MeshConfig_ExtensionProvider_DatadogTracingProvider)(nil),                   // 39: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.DatadogTracingProvider
+	(*MeshConfig_ExtensionProvider_SkyWalkingTracingProvider)(nil),                // 40: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.SkyWalkingTracingProvider
+	(*MeshConfig_ExtensionProvider_StackdriverProvider)(nil),                      // 41: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.StackdriverProvider
+	(*MeshConfig_ExtensionProvider_OpenCensusAgentTracingProvider)(nil),           // 42: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.OpenCensusAgentTracingProvider
+	(*MeshConfig_ExtensionProvider_PrometheusMetricsProvider)(nil),                // 43: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.PrometheusMetricsProvider
+	(*MeshConfig_ExtensionProvider_EnvoyFileAccessLogProvider)(nil),               // 44: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyFileAccessLogProvider
+	(*MeshConfig_ExtensionProvider_EnvoyHttpGrpcV3LogProvider)(nil),               // 45: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyHttpGrpcV3LogProvider
+	(*MeshConfig_ExtensionProvider_EnvoyTcpGrpcV3LogProvider)(nil),                // 46: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyTcpGrpcV3LogProvider
+	(*MeshConfig_ExtensionProvider_EnvoyOpenTelemetryLogProvider)(nil),            // 47: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyOpenTelemetryLogProvider
+	(*MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider)(nil),             // 48: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.OpenTelemetryTracingProvider
+	(*MeshConfig_ExtensionProvider_SDSProvider)(nil),                              // 49: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.SDSProvider
+	(*MeshConfig_ExtensionProvider_HttpService)(nil),                              // 50: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.HttpService
+	(*MeshConfig_ExtensionProvider_HttpHeader)(nil),                               // 51: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.HttpHeader
+	(*MeshConfig_ExtensionProvider_ResourceDetectors)(nil),                        // 52: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.ResourceDetectors
+	(*MeshConfig_ExtensionProvider_GrpcService)(nil),                              // 53: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.GrpcService
+	nil, // 54: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyExternalAuthorizationHttpProvider.IncludeAdditionalHeadersInCheckEntry
+	(*MeshConfig_ExtensionProvider_StackdriverProvider_Logging)(nil), // 55: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.StackdriverProvider.Logging
+	nil, // 56: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.StackdriverProvider.Logging.LabelsEntry
+	(*MeshConfig_ExtensionProvider_EnvoyFileAccessLogProvider_LogFormat)(nil),                       // 57: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyFileAccessLogProvider.LogFormat
+	(*MeshConfig_ExtensionProvider_EnvoyOpenTelemetryLogProvider_LogFormat)(nil),                    // 58: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyOpenTelemetryLogProvider.LogFormat
+	(*MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider_DynatraceSampler)(nil),              // 59: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.OpenTelemetryTracingProvider.DynatraceSampler
+	(*MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider_DynatraceSampler_DynatraceApi)(nil), // 60: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.OpenTelemetryTracingProvider.DynatraceSampler.DynatraceApi
+	(*MeshConfig_ExtensionProvider_ResourceDetectors_EnvironmentResourceDetector)(nil),              // 61: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.ResourceDetectors.EnvironmentResourceDetector
+	(*MeshConfig_ExtensionProvider_ResourceDetectors_DynatraceResourceDetector)(nil),                // 62: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.ResourceDetectors.DynatraceResourceDetector
+	nil,                                      // 63: istio.mesh.v1alpha1.LabelSelector.MatchLabelsEntry
+	(*ServiceEntryVisibility_Policy)(nil),    // 64: istio.mesh.v1alpha1.ServiceEntryVisibility.Policy
+	(*ServiceEntryVisibility_MatchRule)(nil), // 65: istio.mesh.v1alpha1.ServiceEntryVisibility.MatchRule
+	(*duration.Duration)(nil),                // 66: google.protobuf.Duration
+	(*v1alpha3.ConnectionPoolSettings_TCPSettings_TcpKeepalive)(nil), // 67: istio.networking.v1alpha3.ConnectionPoolSettings.TCPSettings.TcpKeepalive
+	(*ProxyConfig)(nil),                           // 68: istio.mesh.v1alpha1.ProxyConfig
+	(*wrappers.BoolValue)(nil),                    // 69: google.protobuf.BoolValue
+	(*v1alpha3.LocalityLoadBalancerSetting)(nil),  // 70: istio.networking.v1alpha3.LocalityLoadBalancerSetting
+	(*v1alpha3.ZoneAwareLoadBalancerSetting)(nil), // 71: istio.networking.v1alpha3.ZoneAwareLoadBalancerSetting
+	(*v1alpha3.HTTPRetry)(nil),                    // 72: istio.networking.v1alpha3.HTTPRetry
+	(*v1alpha3.ClientTLSSettings)(nil),            // 73: istio.networking.v1alpha3.ClientTLSSettings
+	(*v1alpha3.ConnectionPoolSettings)(nil),       // 74: istio.networking.v1alpha3.ConnectionPoolSettings
+	(*v1alpha3.OutlierDetection)(nil),             // 75: istio.networking.v1alpha3.OutlierDetection
+	(*wrappers.Int64Value)(nil),                   // 76: google.protobuf.Int64Value
+	(*_struct.Struct)(nil),                        // 77: google.protobuf.Struct
 }
 var file_mesh_v1alpha1_config_proto_depIdxs = []int32{
-	73,  // 0: istio.mesh.v1alpha1.MeshConfig.connect_timeout:type_name -> google.protobuf.Duration
-	73,  // 1: istio.mesh.v1alpha1.MeshConfig.hbone_idle_timeout:type_name -> google.protobuf.Duration
-	73,  // 2: istio.mesh.v1alpha1.MeshConfig.protocol_detection_timeout:type_name -> google.protobuf.Duration
-	74,  // 3: istio.mesh.v1alpha1.MeshConfig.tcp_keepalive:type_name -> istio.networking.v1alpha3.ConnectionPoolSettings.TCPSettings.TcpKeepalive
+	66,  // 0: istio.mesh.v1alpha1.MeshConfig.connect_timeout:type_name -> google.protobuf.Duration
+	66,  // 1: istio.mesh.v1alpha1.MeshConfig.hbone_idle_timeout:type_name -> google.protobuf.Duration
+	66,  // 2: istio.mesh.v1alpha1.MeshConfig.protocol_detection_timeout:type_name -> google.protobuf.Duration
+	67,  // 3: istio.mesh.v1alpha1.MeshConfig.tcp_keepalive:type_name -> istio.networking.v1alpha3.ConnectionPoolSettings.TCPSettings.TcpKeepalive
 	1,   // 4: istio.mesh.v1alpha1.MeshConfig.ingress_controller_mode:type_name -> istio.mesh.v1alpha1.MeshConfig.IngressControllerMode
 	3,   // 5: istio.mesh.v1alpha1.MeshConfig.access_log_encoding:type_name -> istio.mesh.v1alpha1.MeshConfig.AccessLogEncoding
-	75,  // 6: istio.mesh.v1alpha1.MeshConfig.default_config:type_name -> istio.mesh.v1alpha1.ProxyConfig
-	23,  // 7: istio.mesh.v1alpha1.MeshConfig.outbound_traffic_policy:type_name -> istio.mesh.v1alpha1.MeshConfig.OutboundTrafficPolicy
-	24,  // 8: istio.mesh.v1alpha1.MeshConfig.inbound_traffic_policy:type_name -> istio.mesh.v1alpha1.MeshConfig.InboundTrafficPolicy
-	21,  // 9: istio.mesh.v1alpha1.MeshConfig.config_sources:type_name -> istio.mesh.v1alpha1.ConfigSource
-	76,  // 10: istio.mesh.v1alpha1.MeshConfig.enable_auto_mtls:type_name -> google.protobuf.BoolValue
-	25,  // 11: istio.mesh.v1alpha1.MeshConfig.ca_certificates:type_name -> istio.mesh.v1alpha1.MeshConfig.CertificateData
-	77,  // 12: istio.mesh.v1alpha1.MeshConfig.locality_lb_setting:type_name -> istio.networking.v1alpha3.LocalityLoadBalancerSetting
-	78,  // 13: istio.mesh.v1alpha1.MeshConfig.zone_aware_lb_setting:type_name -> istio.networking.v1alpha3.ZoneAwareLoadBalancerSetting
-	73,  // 14: istio.mesh.v1alpha1.MeshConfig.dns_refresh_rate:type_name -> google.protobuf.Duration
+	68,  // 6: istio.mesh.v1alpha1.MeshConfig.default_config:type_name -> istio.mesh.v1alpha1.ProxyConfig
+	20,  // 7: istio.mesh.v1alpha1.MeshConfig.outbound_traffic_policy:type_name -> istio.mesh.v1alpha1.MeshConfig.OutboundTrafficPolicy
+	21,  // 8: istio.mesh.v1alpha1.MeshConfig.inbound_traffic_policy:type_name -> istio.mesh.v1alpha1.MeshConfig.InboundTrafficPolicy
+	18,  // 9: istio.mesh.v1alpha1.MeshConfig.config_sources:type_name -> istio.mesh.v1alpha1.ConfigSource
+	69,  // 10: istio.mesh.v1alpha1.MeshConfig.enable_auto_mtls:type_name -> google.protobuf.BoolValue
+	22,  // 11: istio.mesh.v1alpha1.MeshConfig.ca_certificates:type_name -> istio.mesh.v1alpha1.MeshConfig.CertificateData
+	70,  // 12: istio.mesh.v1alpha1.MeshConfig.locality_lb_setting:type_name -> istio.networking.v1alpha3.LocalityLoadBalancerSetting
+	71,  // 13: istio.mesh.v1alpha1.MeshConfig.zone_aware_lb_setting:type_name -> istio.networking.v1alpha3.ZoneAwareLoadBalancerSetting
+	66,  // 14: istio.mesh.v1alpha1.MeshConfig.dns_refresh_rate:type_name -> google.protobuf.Duration
 	4,   // 15: istio.mesh.v1alpha1.MeshConfig.h2_upgrade_policy:type_name -> istio.mesh.v1alpha1.MeshConfig.H2UpgradePolicy
-	22,  // 16: istio.mesh.v1alpha1.MeshConfig.certificates:type_name -> istio.mesh.v1alpha1.Certificate
-	26,  // 17: istio.mesh.v1alpha1.MeshConfig.service_settings:type_name -> istio.mesh.v1alpha1.MeshConfig.ServiceSettings
-	27,  // 18: istio.mesh.v1alpha1.MeshConfig.service_scope_configs:type_name -> istio.mesh.v1alpha1.MeshConfig.ServiceScopeConfigs
-	76,  // 19: istio.mesh.v1alpha1.MeshConfig.enable_prometheus_merge:type_name -> google.protobuf.BoolValue
-	76,  // 20: istio.mesh.v1alpha1.MeshConfig.verify_certificate_at_client:type_name -> google.protobuf.BoolValue
-	28,  // 21: istio.mesh.v1alpha1.MeshConfig.ca:type_name -> istio.mesh.v1alpha1.MeshConfig.CA
-	29,  // 22: istio.mesh.v1alpha1.MeshConfig.extension_providers:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider
-	30,  // 23: istio.mesh.v1alpha1.MeshConfig.default_providers:type_name -> istio.mesh.v1alpha1.MeshConfig.DefaultProviders
-	18,  // 24: istio.mesh.v1alpha1.MeshConfig.discovery_selectors:type_name -> istio.mesh.v1alpha1.LabelSelector
-	31,  // 25: istio.mesh.v1alpha1.MeshConfig.path_normalization:type_name -> istio.mesh.v1alpha1.MeshConfig.ProxyPathNormalization
-	79,  // 26: istio.mesh.v1alpha1.MeshConfig.default_http_retry_policy:type_name -> istio.networking.v1alpha3.HTTPRetry
-	79,  // 27: istio.mesh.v1alpha1.MeshConfig.default_inbound_http_retry_policy:type_name -> istio.networking.v1alpha3.HTTPRetry
-	32,  // 28: istio.mesh.v1alpha1.MeshConfig.mesh_mTLS:type_name -> istio.mesh.v1alpha1.MeshConfig.TLSConfig
-	32,  // 29: istio.mesh.v1alpha1.MeshConfig.tls_defaults:type_name -> istio.mesh.v1alpha1.MeshConfig.TLSConfig
-	33,  // 30: istio.mesh.v1alpha1.MeshConfig.default_traffic_policy:type_name -> istio.mesh.v1alpha1.MeshConfig.DefaultTrafficPolicy
-	20,  // 31: istio.mesh.v1alpha1.MeshConfig.service_entry_visibility:type_name -> istio.mesh.v1alpha1.ServiceEntryVisibility
-	34,  // 32: istio.mesh.v1alpha1.MeshConfig.cert_signer_namespace_map:type_name -> istio.mesh.v1alpha1.MeshConfig.CertSignerNamespaceMapEntry
-	70,  // 33: istio.mesh.v1alpha1.LabelSelector.matchLabels:type_name -> istio.mesh.v1alpha1.LabelSelector.MatchLabelsEntry
-	19,  // 34: istio.mesh.v1alpha1.LabelSelector.matchExpressions:type_name -> istio.mesh.v1alpha1.LabelSelectorRequirement
-	16,  // 35: istio.mesh.v1alpha1.ServiceEntryVisibility.default_visibility:type_name -> istio.mesh.v1alpha1.ServiceEntryVisibility.Visibility
-	71,  // 36: istio.mesh.v1alpha1.ServiceEntryVisibility.policies:type_name -> istio.mesh.v1alpha1.ServiceEntryVisibility.Policy
-	80,  // 37: istio.mesh.v1alpha1.ConfigSource.tls_settings:type_name -> istio.networking.v1alpha3.ClientTLSSettings
+	19,  // 16: istio.mesh.v1alpha1.MeshConfig.certificates:type_name -> istio.mesh.v1alpha1.Certificate
+	23,  // 17: istio.mesh.v1alpha1.MeshConfig.service_settings:type_name -> istio.mesh.v1alpha1.MeshConfig.ServiceSettings
+	24,  // 18: istio.mesh.v1alpha1.MeshConfig.service_scope_configs:type_name -> istio.mesh.v1alpha1.MeshConfig.ServiceScopeConfigs
+	69,  // 19: istio.mesh.v1alpha1.MeshConfig.enable_prometheus_merge:type_name -> google.protobuf.BoolValue
+	69,  // 20: istio.mesh.v1alpha1.MeshConfig.verify_certificate_at_client:type_name -> google.protobuf.BoolValue
+	25,  // 21: istio.mesh.v1alpha1.MeshConfig.ca:type_name -> istio.mesh.v1alpha1.MeshConfig.CA
+	26,  // 22: istio.mesh.v1alpha1.MeshConfig.extension_providers:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider
+	27,  // 23: istio.mesh.v1alpha1.MeshConfig.default_providers:type_name -> istio.mesh.v1alpha1.MeshConfig.DefaultProviders
+	15,  // 24: istio.mesh.v1alpha1.MeshConfig.discovery_selectors:type_name -> istio.mesh.v1alpha1.LabelSelector
+	28,  // 25: istio.mesh.v1alpha1.MeshConfig.path_normalization:type_name -> istio.mesh.v1alpha1.MeshConfig.ProxyPathNormalization
+	72,  // 26: istio.mesh.v1alpha1.MeshConfig.default_http_retry_policy:type_name -> istio.networking.v1alpha3.HTTPRetry
+	72,  // 27: istio.mesh.v1alpha1.MeshConfig.default_inbound_http_retry_policy:type_name -> istio.networking.v1alpha3.HTTPRetry
+	29,  // 28: istio.mesh.v1alpha1.MeshConfig.mesh_mTLS:type_name -> istio.mesh.v1alpha1.MeshConfig.TLSConfig
+	29,  // 29: istio.mesh.v1alpha1.MeshConfig.tls_defaults:type_name -> istio.mesh.v1alpha1.MeshConfig.TLSConfig
+	30,  // 30: istio.mesh.v1alpha1.MeshConfig.default_traffic_policy:type_name -> istio.mesh.v1alpha1.MeshConfig.DefaultTrafficPolicy
+	17,  // 31: istio.mesh.v1alpha1.MeshConfig.service_entry_visibility:type_name -> istio.mesh.v1alpha1.ServiceEntryVisibility
+	31,  // 32: istio.mesh.v1alpha1.MeshConfig.cert_signer_namespace_map:type_name -> istio.mesh.v1alpha1.MeshConfig.CertSignerNamespaceMapEntry
+	63,  // 33: istio.mesh.v1alpha1.LabelSelector.matchLabels:type_name -> istio.mesh.v1alpha1.LabelSelector.MatchLabelsEntry
+	16,  // 34: istio.mesh.v1alpha1.LabelSelector.matchExpressions:type_name -> istio.mesh.v1alpha1.LabelSelectorRequirement
+	13,  // 35: istio.mesh.v1alpha1.ServiceEntryVisibility.default_visibility:type_name -> istio.mesh.v1alpha1.ServiceEntryVisibility.Visibility
+	64,  // 36: istio.mesh.v1alpha1.ServiceEntryVisibility.policies:type_name -> istio.mesh.v1alpha1.ServiceEntryVisibility.Policy
+	73,  // 37: istio.mesh.v1alpha1.ConfigSource.tls_settings:type_name -> istio.networking.v1alpha3.ClientTLSSettings
 	0,   // 38: istio.mesh.v1alpha1.ConfigSource.subscribed_resources:type_name -> istio.mesh.v1alpha1.Resource
 	5,   // 39: istio.mesh.v1alpha1.MeshConfig.OutboundTrafficPolicy.mode:type_name -> istio.mesh.v1alpha1.MeshConfig.OutboundTrafficPolicy.Mode
-	80,  // 40: istio.mesh.v1alpha1.MeshConfig.OutboundTrafficPolicy.tls:type_name -> istio.networking.v1alpha3.ClientTLSSettings
+	73,  // 40: istio.mesh.v1alpha1.MeshConfig.OutboundTrafficPolicy.tls:type_name -> istio.networking.v1alpha3.ClientTLSSettings
 	6,   // 41: istio.mesh.v1alpha1.MeshConfig.InboundTrafficPolicy.mode:type_name -> istio.mesh.v1alpha1.MeshConfig.InboundTrafficPolicy.Mode
-	35,  // 42: istio.mesh.v1alpha1.MeshConfig.ServiceSettings.settings:type_name -> istio.mesh.v1alpha1.MeshConfig.ServiceSettings.Settings
-	18,  // 43: istio.mesh.v1alpha1.MeshConfig.ServiceScopeConfigs.namespace_selector:type_name -> istio.mesh.v1alpha1.LabelSelector
-	18,  // 44: istio.mesh.v1alpha1.MeshConfig.ServiceScopeConfigs.services_selector:type_name -> istio.mesh.v1alpha1.LabelSelector
+	32,  // 42: istio.mesh.v1alpha1.MeshConfig.ServiceSettings.settings:type_name -> istio.mesh.v1alpha1.MeshConfig.ServiceSettings.Settings
+	15,  // 43: istio.mesh.v1alpha1.MeshConfig.ServiceScopeConfigs.namespace_selector:type_name -> istio.mesh.v1alpha1.LabelSelector
+	15,  // 44: istio.mesh.v1alpha1.MeshConfig.ServiceScopeConfigs.services_selector:type_name -> istio.mesh.v1alpha1.LabelSelector
 	7,   // 45: istio.mesh.v1alpha1.MeshConfig.ServiceScopeConfigs.scope:type_name -> istio.mesh.v1alpha1.MeshConfig.ServiceScopeConfigs.Scope
-	80,  // 46: istio.mesh.v1alpha1.MeshConfig.CA.tls_settings:type_name -> istio.networking.v1alpha3.ClientTLSSettings
-	73,  // 47: istio.mesh.v1alpha1.MeshConfig.CA.request_timeout:type_name -> google.protobuf.Duration
-	37,  // 48: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.envoy_ext_authz_http:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyExternalAuthorizationHttpProvider
-	38,  // 49: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.envoy_ext_authz_grpc:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyExternalAuthorizationGrpcProvider
-	41,  // 50: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.zipkin:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.ZipkinTracingProvider
-	42,  // 51: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.lightstep:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.LightstepTracingProvider
-	43,  // 52: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.datadog:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.DatadogTracingProvider
-	45,  // 53: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.stackdriver:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.StackdriverProvider
-	46,  // 54: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.opencensus:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.OpenCensusAgentTracingProvider
-	44,  // 55: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.skywalking:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.SkyWalkingTracingProvider
-	52,  // 56: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.opentelemetry:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.OpenTelemetryTracingProvider
-	47,  // 57: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.prometheus:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.PrometheusMetricsProvider
-	48,  // 58: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.envoy_file_access_log:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyFileAccessLogProvider
-	49,  // 59: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.envoy_http_als:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyHttpGrpcV3LogProvider
-	50,  // 60: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.envoy_tcp_als:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyTcpGrpcV3LogProvider
-	51,  // 61: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.envoy_otel_als:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyOpenTelemetryLogProvider
-	53,  // 62: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.sds:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.SDSProvider
-	39,  // 63: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.envoy_rate_limit:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitProvider
-	40,  // 64: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.envoy_rate_limit_quota:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitQuotaProvider
-	14,  // 65: istio.mesh.v1alpha1.MeshConfig.ProxyPathNormalization.normalization:type_name -> istio.mesh.v1alpha1.MeshConfig.ProxyPathNormalization.NormalizationType
-	15,  // 66: istio.mesh.v1alpha1.MeshConfig.TLSConfig.min_protocol_version:type_name -> istio.mesh.v1alpha1.MeshConfig.TLSConfig.TLSProtocol
-	81,  // 67: istio.mesh.v1alpha1.MeshConfig.DefaultTrafficPolicy.connection_pool:type_name -> istio.networking.v1alpha3.ConnectionPoolSettings
-	82,  // 68: istio.mesh.v1alpha1.MeshConfig.DefaultTrafficPolicy.outlier_detection:type_name -> istio.networking.v1alpha3.OutlierDetection
-	73,  // 69: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyExternalAuthorizationHttpProvider.timeout:type_name -> google.protobuf.Duration
-	58,  // 70: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyExternalAuthorizationHttpProvider.include_additional_headers_in_check:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyExternalAuthorizationHttpProvider.IncludeAdditionalHeadersInCheckEntry
-	36,  // 71: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyExternalAuthorizationHttpProvider.include_request_body_in_check:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyExternalAuthorizationRequestBody
-	73,  // 72: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyExternalAuthorizationGrpcProvider.timeout:type_name -> google.protobuf.Duration
-	36,  // 73: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyExternalAuthorizationGrpcProvider.include_request_body_in_check:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyExternalAuthorizationRequestBody
-	73,  // 74: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitProvider.timeout:type_name -> google.protobuf.Duration
-	60,  // 75: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitQuotaProvider.no_assignment_behavior:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitQuotaProvider.NoAssignmentBehavior
-	61,  // 76: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitQuotaProvider.expired_assignment_behavior:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitQuotaProvider.ExpiredAssignmentBehavior
-	12,  // 77: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.ZipkinTracingProvider.trace_context_option:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.ZipkinTracingProvider.TraceContextOption
-	73,  // 78: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.ZipkinTracingProvider.timeout:type_name -> google.protobuf.Duration
-	55,  // 79: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.ZipkinTracingProvider.headers:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.HttpHeader
-	83,  // 80: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.StackdriverProvider.max_number_of_attributes:type_name -> google.protobuf.Int64Value
-	83,  // 81: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.StackdriverProvider.max_number_of_annotations:type_name -> google.protobuf.Int64Value
-	83,  // 82: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.StackdriverProvider.max_number_of_message_events:type_name -> google.protobuf.Int64Value
-	62,  // 83: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.StackdriverProvider.logging:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.StackdriverProvider.Logging
-	13,  // 84: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.OpenCensusAgentTracingProvider.context:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.OpenCensusAgentTracingProvider.TraceContext
-	64,  // 85: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyFileAccessLogProvider.log_format:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyFileAccessLogProvider.LogFormat
-	65,  // 86: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyOpenTelemetryLogProvider.log_format:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyOpenTelemetryLogProvider.LogFormat
-	54,  // 87: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.OpenTelemetryTracingProvider.http:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.HttpService
-	57,  // 88: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.OpenTelemetryTracingProvider.grpc:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.GrpcService
-	56,  // 89: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.OpenTelemetryTracingProvider.resource_detectors:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.ResourceDetectors
-	8,   // 90: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.OpenTelemetryTracingProvider.service_attribute_enrichment:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.ServiceAttributeEnrichment
-	66,  // 91: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.OpenTelemetryTracingProvider.dynatrace_sampler:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.OpenTelemetryTracingProvider.DynatraceSampler
-	73,  // 92: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.HttpService.timeout:type_name -> google.protobuf.Duration
-	55,  // 93: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.HttpService.headers:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.HttpHeader
-	68,  // 94: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.ResourceDetectors.environment:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.ResourceDetectors.EnvironmentResourceDetector
-	69,  // 95: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.ResourceDetectors.dynatrace:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.ResourceDetectors.DynatraceResourceDetector
-	73,  // 96: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.GrpcService.timeout:type_name -> google.protobuf.Duration
-	55,  // 97: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.GrpcService.initial_metadata:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.HttpHeader
-	9,   // 98: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitQuotaProvider.FallbackLimit.per:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitQuotaProvider.FallbackLimit.Unit
-	10,  // 99: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitQuotaProvider.NoAssignmentBehavior.action:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitQuotaProvider.NoAssignmentBehavior.Action
-	59,  // 100: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitQuotaProvider.NoAssignmentBehavior.fallback_limit:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitQuotaProvider.FallbackLimit
-	11,  // 101: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitQuotaProvider.ExpiredAssignmentBehavior.action:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitQuotaProvider.ExpiredAssignmentBehavior.Action
-	59,  // 102: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitQuotaProvider.ExpiredAssignmentBehavior.fallback_limit:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitQuotaProvider.FallbackLimit
-	73,  // 103: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitQuotaProvider.ExpiredAssignmentBehavior.expired_assignment_behavior_timeout:type_name -> google.protobuf.Duration
-	63,  // 104: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.StackdriverProvider.Logging.labels:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.StackdriverProvider.Logging.LabelsEntry
-	84,  // 105: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyFileAccessLogProvider.LogFormat.labels:type_name -> google.protobuf.Struct
-	84,  // 106: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyOpenTelemetryLogProvider.LogFormat.labels:type_name -> google.protobuf.Struct
-	67,  // 107: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.OpenTelemetryTracingProvider.DynatraceSampler.http_service:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.OpenTelemetryTracingProvider.DynatraceSampler.DynatraceApi
-	54,  // 108: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.OpenTelemetryTracingProvider.DynatraceSampler.DynatraceApi.http:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.HttpService
-	16,  // 109: istio.mesh.v1alpha1.ServiceEntryVisibility.Policy.visibility:type_name -> istio.mesh.v1alpha1.ServiceEntryVisibility.Visibility
-	72,  // 110: istio.mesh.v1alpha1.ServiceEntryVisibility.Policy.matching_rules:type_name -> istio.mesh.v1alpha1.ServiceEntryVisibility.MatchRule
-	18,  // 111: istio.mesh.v1alpha1.ServiceEntryVisibility.MatchRule.namespace_selector:type_name -> istio.mesh.v1alpha1.LabelSelector
-	112, // [112:112] is the sub-list for method output_type
-	112, // [112:112] is the sub-list for method input_type
-	112, // [112:112] is the sub-list for extension type_name
-	112, // [112:112] is the sub-list for extension extendee
-	0,   // [0:112] is the sub-list for field type_name
+	73,  // 46: istio.mesh.v1alpha1.MeshConfig.CA.tls_settings:type_name -> istio.networking.v1alpha3.ClientTLSSettings
+	66,  // 47: istio.mesh.v1alpha1.MeshConfig.CA.request_timeout:type_name -> google.protobuf.Duration
+	34,  // 48: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.envoy_ext_authz_http:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyExternalAuthorizationHttpProvider
+	35,  // 49: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.envoy_ext_authz_grpc:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyExternalAuthorizationGrpcProvider
+	37,  // 50: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.zipkin:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.ZipkinTracingProvider
+	38,  // 51: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.lightstep:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.LightstepTracingProvider
+	39,  // 52: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.datadog:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.DatadogTracingProvider
+	41,  // 53: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.stackdriver:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.StackdriverProvider
+	42,  // 54: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.opencensus:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.OpenCensusAgentTracingProvider
+	40,  // 55: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.skywalking:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.SkyWalkingTracingProvider
+	48,  // 56: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.opentelemetry:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.OpenTelemetryTracingProvider
+	43,  // 57: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.prometheus:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.PrometheusMetricsProvider
+	44,  // 58: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.envoy_file_access_log:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyFileAccessLogProvider
+	45,  // 59: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.envoy_http_als:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyHttpGrpcV3LogProvider
+	46,  // 60: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.envoy_tcp_als:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyTcpGrpcV3LogProvider
+	47,  // 61: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.envoy_otel_als:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyOpenTelemetryLogProvider
+	49,  // 62: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.sds:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.SDSProvider
+	36,  // 63: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.envoy_rate_limit:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitProvider
+	11,  // 64: istio.mesh.v1alpha1.MeshConfig.ProxyPathNormalization.normalization:type_name -> istio.mesh.v1alpha1.MeshConfig.ProxyPathNormalization.NormalizationType
+	12,  // 65: istio.mesh.v1alpha1.MeshConfig.TLSConfig.min_protocol_version:type_name -> istio.mesh.v1alpha1.MeshConfig.TLSConfig.TLSProtocol
+	74,  // 66: istio.mesh.v1alpha1.MeshConfig.DefaultTrafficPolicy.connection_pool:type_name -> istio.networking.v1alpha3.ConnectionPoolSettings
+	75,  // 67: istio.mesh.v1alpha1.MeshConfig.DefaultTrafficPolicy.outlier_detection:type_name -> istio.networking.v1alpha3.OutlierDetection
+	66,  // 68: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyExternalAuthorizationHttpProvider.timeout:type_name -> google.protobuf.Duration
+	54,  // 69: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyExternalAuthorizationHttpProvider.include_additional_headers_in_check:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyExternalAuthorizationHttpProvider.IncludeAdditionalHeadersInCheckEntry
+	33,  // 70: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyExternalAuthorizationHttpProvider.include_request_body_in_check:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyExternalAuthorizationRequestBody
+	66,  // 71: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyExternalAuthorizationGrpcProvider.timeout:type_name -> google.protobuf.Duration
+	33,  // 72: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyExternalAuthorizationGrpcProvider.include_request_body_in_check:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyExternalAuthorizationRequestBody
+	66,  // 73: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyRateLimitProvider.timeout:type_name -> google.protobuf.Duration
+	9,   // 74: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.ZipkinTracingProvider.trace_context_option:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.ZipkinTracingProvider.TraceContextOption
+	66,  // 75: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.ZipkinTracingProvider.timeout:type_name -> google.protobuf.Duration
+	51,  // 76: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.ZipkinTracingProvider.headers:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.HttpHeader
+	76,  // 77: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.StackdriverProvider.max_number_of_attributes:type_name -> google.protobuf.Int64Value
+	76,  // 78: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.StackdriverProvider.max_number_of_annotations:type_name -> google.protobuf.Int64Value
+	76,  // 79: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.StackdriverProvider.max_number_of_message_events:type_name -> google.protobuf.Int64Value
+	55,  // 80: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.StackdriverProvider.logging:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.StackdriverProvider.Logging
+	10,  // 81: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.OpenCensusAgentTracingProvider.context:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.OpenCensusAgentTracingProvider.TraceContext
+	57,  // 82: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyFileAccessLogProvider.log_format:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyFileAccessLogProvider.LogFormat
+	58,  // 83: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyOpenTelemetryLogProvider.log_format:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyOpenTelemetryLogProvider.LogFormat
+	50,  // 84: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.OpenTelemetryTracingProvider.http:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.HttpService
+	53,  // 85: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.OpenTelemetryTracingProvider.grpc:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.GrpcService
+	52,  // 86: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.OpenTelemetryTracingProvider.resource_detectors:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.ResourceDetectors
+	8,   // 87: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.OpenTelemetryTracingProvider.service_attribute_enrichment:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.ServiceAttributeEnrichment
+	59,  // 88: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.OpenTelemetryTracingProvider.dynatrace_sampler:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.OpenTelemetryTracingProvider.DynatraceSampler
+	66,  // 89: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.HttpService.timeout:type_name -> google.protobuf.Duration
+	51,  // 90: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.HttpService.headers:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.HttpHeader
+	61,  // 91: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.ResourceDetectors.environment:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.ResourceDetectors.EnvironmentResourceDetector
+	62,  // 92: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.ResourceDetectors.dynatrace:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.ResourceDetectors.DynatraceResourceDetector
+	66,  // 93: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.GrpcService.timeout:type_name -> google.protobuf.Duration
+	51,  // 94: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.GrpcService.initial_metadata:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.HttpHeader
+	56,  // 95: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.StackdriverProvider.Logging.labels:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.StackdriverProvider.Logging.LabelsEntry
+	77,  // 96: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyFileAccessLogProvider.LogFormat.labels:type_name -> google.protobuf.Struct
+	77,  // 97: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.EnvoyOpenTelemetryLogProvider.LogFormat.labels:type_name -> google.protobuf.Struct
+	60,  // 98: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.OpenTelemetryTracingProvider.DynatraceSampler.http_service:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.OpenTelemetryTracingProvider.DynatraceSampler.DynatraceApi
+	50,  // 99: istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.OpenTelemetryTracingProvider.DynatraceSampler.DynatraceApi.http:type_name -> istio.mesh.v1alpha1.MeshConfig.ExtensionProvider.HttpService
+	13,  // 100: istio.mesh.v1alpha1.ServiceEntryVisibility.Policy.visibility:type_name -> istio.mesh.v1alpha1.ServiceEntryVisibility.Visibility
+	65,  // 101: istio.mesh.v1alpha1.ServiceEntryVisibility.Policy.matching_rules:type_name -> istio.mesh.v1alpha1.ServiceEntryVisibility.MatchRule
+	15,  // 102: istio.mesh.v1alpha1.ServiceEntryVisibility.MatchRule.namespace_selector:type_name -> istio.mesh.v1alpha1.LabelSelector
+	103, // [103:103] is the sub-list for method output_type
+	103, // [103:103] is the sub-list for method input_type
+	103, // [103:103] is the sub-list for extension type_name
+	103, // [103:103] is the sub-list for extension extendee
+	0,   // [0:103] is the sub-list for field type_name
 }
 
 func init() { file_mesh_v1alpha1_config_proto_init() }
@@ -6877,20 +6394,19 @@ func file_mesh_v1alpha1_config_proto_init() {
 		(*MeshConfig_ExtensionProvider_EnvoyOtelAls)(nil),
 		(*MeshConfig_ExtensionProvider_Sds)(nil),
 		(*MeshConfig_ExtensionProvider_EnvoyRateLimit)(nil),
-		(*MeshConfig_ExtensionProvider_EnvoyRateLimitQuota)(nil),
 	}
-	file_mesh_v1alpha1_config_proto_msgTypes[35].OneofWrappers = []any{
+	file_mesh_v1alpha1_config_proto_msgTypes[34].OneofWrappers = []any{
 		(*MeshConfig_ExtensionProvider_OpenTelemetryTracingProvider_DynatraceSampler_)(nil),
 	}
-	file_mesh_v1alpha1_config_proto_msgTypes[38].OneofWrappers = []any{
+	file_mesh_v1alpha1_config_proto_msgTypes[37].OneofWrappers = []any{
 		(*MeshConfig_ExtensionProvider_HttpHeader_Value)(nil),
 		(*MeshConfig_ExtensionProvider_HttpHeader_EnvName)(nil),
 	}
-	file_mesh_v1alpha1_config_proto_msgTypes[47].OneofWrappers = []any{
+	file_mesh_v1alpha1_config_proto_msgTypes[43].OneofWrappers = []any{
 		(*MeshConfig_ExtensionProvider_EnvoyFileAccessLogProvider_LogFormat_Text)(nil),
 		(*MeshConfig_ExtensionProvider_EnvoyFileAccessLogProvider_LogFormat_Labels)(nil),
 	}
-	file_mesh_v1alpha1_config_proto_msgTypes[55].OneofWrappers = []any{
+	file_mesh_v1alpha1_config_proto_msgTypes[51].OneofWrappers = []any{
 		(*ServiceEntryVisibility_MatchRule_NamespaceSelector)(nil),
 	}
 	type x struct{}
@@ -6898,8 +6414,8 @@ func file_mesh_v1alpha1_config_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mesh_v1alpha1_config_proto_rawDesc), len(file_mesh_v1alpha1_config_proto_rawDesc)),
-			NumEnums:      17,
-			NumMessages:   56,
+			NumEnums:      14,
+			NumMessages:   52,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

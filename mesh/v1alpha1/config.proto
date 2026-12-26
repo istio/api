@@ -640,13 +640,9 @@ message MeshConfig {
       // Configures an external rate limit service that implements the Envoy rate limit service
       // protocol (envoyproxy/ratelimit), which is asked for a decision on each request.
       EnvoyRateLimitProvider envoy_rate_limit = 17;
-      // Configures an external quota server that implements the Envoy Rate Limit Quota Service (RLQS)
-      // protocol. Proxies report usage per bucket over a stream and decide requests locally using
-      // the assignments the server returns.
-      EnvoyRateLimitQuotaProvider envoy_rate_limit_quota = 18;
 
       // $hide_from_docs
-      // next id: 19
+      // next id: 18
     }
 
     message EnvoyExternalAuthorizationRequestBody {
@@ -836,94 +832,15 @@ message MeshConfig {
 
       // The maximum duration that the proxy will wait for a response from the service, used when a
       // rule does not set its own timeout (default timeout: 20ms).
-      // When this timeout condition is met, the request is allowed or rejected according to the `failOpen`
-      // field of the rule.
+      // When this timeout condition is met, the request is allowed, or rejected if the rule sets
+      // `failClosed`.
       google.protobuf.Duration timeout = 3;
-    }
 
-    message EnvoyRateLimitQuotaProvider {
-      // A fixed local limit, used as a fallback while there is no usable assignment from the server.
-      message FallbackLimit {
-        // Unit is the period the `requests` count refers to.
-        enum Unit {
-          UNIT_UNSPECIFIED = 0;
-          SECOND = 1;
-          MINUTE = 2;
-          HOUR = 3;
-        }
-
-        // REQUIRED. The number of requests allowed per `per`, for each bucket.
-        uint64 requests = 1;
-
-        // REQUIRED. The period `requests` refers to.
-        Unit per = 2;
-      }
-
-      // What the proxy does for a bucket after its first request matched and before the server
-      // has sent the first assignment for it.
-      message NoAssignmentBehavior {
-        enum Action {
-          // Requests are allowed.
-          ALLOW = 0;
-          // Requests are rejected.
-          DENY = 1;
-          // Requests are limited by `fallback_limit`.
-          LOCAL_LIMIT = 2;
-        }
-
-        // Defaults to `ALLOW`.
-        Action action = 1;
-
-        // The limit to apply. Required when `action` is `LOCAL_LIMIT`, and must not be set otherwise.
-        FallbackLimit fallback_limit = 2;
-      }
-
-      // What the proxy does for a bucket whose assignment has expired without a new one arriving.
-      // The lifetime of an assignment is set by the server in its response; there is no client side
-      // lifetime.
-      message ExpiredAssignmentBehavior {
-        enum Action {
-          // Requests are allowed.
-          ALLOW = 0;
-          // Requests are rejected.
-          DENY = 1;
-          // Requests are limited by `fallback_limit`.
-          LOCAL_LIMIT = 2;
-          // The last assignment received for the bucket keeps being applied.
-          REUSE_LAST_ASSIGNMENT = 3;
-        }
-
-        // Defaults to `ALLOW`.
-        Action action = 1;
-
-        // The limit to apply. Required when `action` is `LOCAL_LIMIT`, and must not be set otherwise.
-        FallbackLimit fallback_limit = 2;
-
-        // How long this behavior applies after the assignment expired. After it elapses the bucket is
-        // abandoned and the next request starts again with `no_assignment_behavior`. If unset, the
-        // bucket is abandoned as soon as its assignment expires. Must be greater than zero.
-        google.protobuf.Duration expired_assignment_behavior_timeout = 3;
-      }
-
-      // REQUIRED. Specifies the service that implements the Envoy rate limit quota service (gRPC).
-      // The format is `[<Namespace>/]<Hostname>`. The specification of `<Namespace>` is required only when it is insufficient
-      // to unambiguously resolve a service in the service registry. The `<Hostname>` is a fully qualified host name of a
-      // service defined by the Kubernetes service or ServiceEntry.
-      //
-      // Example: "quota.rate-limit.svc.cluster.local" or "bar/quota.example.com".
-      string service = 1;
-
-      // REQUIRED. Specifies the port of the service.
-      uint32 port = 2;
-
-      // REQUIRED. The domain sent to the quota server. It scopes the buckets of the proxies that use this provider.
-      string domain = 3;
-
-      // Behavior before the first assignment for a bucket arrives. Defaults to allowing requests.
-      NoAssignmentBehavior no_assignment_behavior = 4;
-
-      // Behavior after an assignment has expired. Defaults to allowing requests, and abandoning the bucket immediately.
-      ExpiredAssignmentBehavior expired_assignment_behavior = 5;
+      // REQUIRED. The domain sent to the service with every request. The rate limit service
+      // matches its configured limits against it. A proxy's rate limit filter takes a single
+      // domain, so the global rules that apply to one gateway must name providers that have the
+      // same domain. A policy that does not meet this reports the conflict in its status.
+      string domain = 4;
     }
 
     // Defines configuration for a Zipkin tracer.
