@@ -10724,6 +10724,530 @@ metadata:
     chart: istio
     heritage: Tiller
     release: istio
+  name: ratelimitpolicies.networking.istio.io
+spec:
+  group: networking.istio.io
+  names:
+    categories:
+    - istio-io
+    - networking-istio-io
+    kind: RateLimitPolicy
+    listKind: RateLimitPolicyList
+    plural: ratelimitpolicies
+    singular: ratelimitpolicy
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - description: 'CreationTimestamp is a timestamp representing the server time
+        when this object was created. It is not guaranteed to be set in happens-before
+        order across separate operations. Clients may not set this value. It is represented
+        in RFC3339 form and is in UTC. Populated by the system. Read-only. Null for
+        lists. More info: https://git.k8s.io/community/contributors/devel/api-conventions.md#metadata'
+      jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        properties:
+          spec:
+            description: 'Configure local and global request rate limits on gateways,
+              before or after authentication. See more details at: https://istio.io/docs/reference/config/networking/rate-limit-policy.html'
+            properties:
+              response:
+                description: How a rejected request is answered.
+                properties:
+                  headers:
+                    description: |-
+                      Which rate limit headers are set on responses.
+
+                      Valid Options: NONE, STANDARD
+                    enum:
+                    - NONE
+                    - STANDARD
+                    type: string
+                  status:
+                    description: The HTTP status code of a rejected request.
+                    maximum: 599
+                    minimum: 400
+                    type: integer
+                type: object
+              rules:
+                description: The rules of the policy.
+                items:
+                  properties:
+                    key:
+                      description: The values that identify a bucket.
+                      items:
+                        properties:
+                          claim:
+                            description: 'For source `JWT_CLAIM`: the claim name.'
+                            maxLength: 256
+                            type: string
+                          descriptorKey:
+                            description: The name this key has in the descriptor sent
+                              to a rate limit service.
+                            maxLength: 256
+                            type: string
+                          ipv6MaskBits:
+                            description: 'For source `REMOTE_ADDRESS`: the number
+                              of leading bits of an IPv6 address that identify a bucket.'
+                            maximum: 128
+                            minimum: 0
+                            nullable: true
+                            type: integer
+                          maskBits:
+                            description: 'For source `REMOTE_ADDRESS`: the number
+                              of leading bits of an IPv4 address that identify a bucket.'
+                            maximum: 32
+                            minimum: 0
+                            nullable: true
+                            type: integer
+                          name:
+                            description: 'For source `HEADER`: the header name.'
+                            maxLength: 256
+                            type: string
+                          source:
+                            description: |-
+                              REQUIRED.
+
+                              Valid Options: REMOTE_ADDRESS, HOST, METHOD, PATH, HEADER, JWT_CLAIM, PRINCIPAL, STATIC
+                            enum:
+                            - SOURCE_UNSPECIFIED
+                            - REMOTE_ADDRESS
+                            - HOST
+                            - METHOD
+                            - PATH
+                            - HEADER
+                            - JWT_CLAIM
+                            - PRINCIPAL
+                            - STATIC
+                            type: string
+                            x-kubernetes-validations:
+                            - message: source must be set
+                              rule: self != "SOURCE_UNSPECIFIED"
+                          transform:
+                            description: |-
+                              For source `HEADER`: a transform applied to the value.
+
+                              Valid Options: NONE, SHA256
+                            enum:
+                            - NONE
+                            - SHA256
+                            type: string
+                          value:
+                            description: 'For source `STATIC`: the value.'
+                            maxLength: 256
+                            type: string
+                        required:
+                        - source
+                        type: object
+                        x-kubernetes-validations:
+                        - message: maskBits and ipv6MaskBits are only valid for source
+                            REMOTE_ADDRESS
+                          rule: '!has(self.maskBits) && !has(self.ipv6MaskBits) ||
+                            self.source == "REMOTE_ADDRESS"'
+                        - message: source HEADER requires name, and name is only valid
+                            for source HEADER
+                          rule: self.source == "HEADER" == has(self.name)
+                        - message: transform is only valid for source HEADER
+                          rule: self.source == "HEADER" || !has(self.transform)
+                        - message: source JWT_CLAIM requires claim, and claim is only
+                            valid for source JWT_CLAIM
+                          rule: self.source == "JWT_CLAIM" == has(self.claim)
+                        - message: source STATIC requires value, and value is only
+                            valid for source STATIC
+                          rule: self.source == "STATIC" == has(self.value)
+                      maxItems: 8
+                      type: array
+                    limit:
+                      description: REQUIRED.
+                      oneOf:
+                      - not:
+                          anyOf:
+                          - required:
+                            - local
+                          - required:
+                            - global
+                      - required:
+                        - local
+                      - required:
+                        - global
+                      properties:
+                        global:
+                          description: A limit decided by an external service.
+                          properties:
+                            failClosed:
+                              description: If true, requests are rejected with the
+                                response status when the service cannot be reached
+                                or does not answer within `timeout`.
+                              type: boolean
+                            provider:
+                              description: REQUIRED.
+                              maxLength: 253
+                              minLength: 1
+                              type: string
+                            timeout:
+                              description: The time to wait for the service.
+                              type: string
+                              x-kubernetes-validations:
+                              - message: must be a valid duration greater than 1ms
+                                rule: duration(self) >= duration('1ms')
+                          required:
+                          - provider
+                          type: object
+                        local:
+                          description: A limit enforced by the proxy, with no external
+                            service.
+                          properties:
+                            burst:
+                              description: The largest number of requests that can
+                                be accepted at once.
+                              maximum: 4294967295
+                              minimum: 0
+                              type: integer
+                            maxBuckets:
+                              description: The most distinct buckets kept for the
+                                rule, when the rule has a `key`.
+                              maximum: 100000
+                              minimum: 1
+                              nullable: true
+                              type: integer
+                            per:
+                              description: |-
+                                REQUIRED.
+
+                                Valid Options: SECOND, MINUTE, HOUR
+                              enum:
+                              - UNIT_UNSPECIFIED
+                              - SECOND
+                              - MINUTE
+                              - HOUR
+                              type: string
+                              x-kubernetes-validations:
+                              - message: per must be SECOND, MINUTE or HOUR
+                                rule: self != "UNIT_UNSPECIFIED"
+                            requests:
+                              description: REQUIRED.
+                              maximum: 4294967295
+                              minimum: 1
+                              type: integer
+                            scope:
+                              description: |-
+                                Whether the budget is per proxy or shared.
+
+                                Valid Options: PROXY, GATEWAY
+                              enum:
+                              - PROXY
+                              - GATEWAY
+                              type: string
+                          required:
+                          - requests
+                          - per
+                          type: object
+                          x-kubernetes-validations:
+                          - message: burst must not be smaller than requests
+                            rule: '!has(self.burst) || self.burst >= self.requests'
+                      type: object
+                      x-kubernetes-validations:
+                      - message: exactly one of local or global must be set
+                        rule: '(has(self.local) ? 1 : 0) + (has(self.global) ? 1 :
+                          0) == 1'
+                    match:
+                      description: The traffic the rule applies to.
+                      properties:
+                        headers:
+                          description: Header conditions.
+                          items:
+                            oneOf:
+                            - not:
+                                anyOf:
+                                - required:
+                                  - exact
+                                - required:
+                                  - prefix
+                                - required:
+                                  - regex
+                                - required:
+                                  - present
+                            - required:
+                              - exact
+                            - required:
+                              - prefix
+                            - required:
+                              - regex
+                            - required:
+                              - present
+                            properties:
+                              exact:
+                                description: The value must be equal to this string.
+                                maxLength: 1024
+                                type: string
+                              invert:
+                                description: If true, the condition is satisfied when
+                                  the header does not match.
+                                type: boolean
+                              name:
+                                description: REQUIRED.
+                                maxLength: 256
+                                minLength: 1
+                                type: string
+                              prefix:
+                                description: The value must start with this string.
+                                maxLength: 1024
+                                type: string
+                              present:
+                                description: If true, the header must be present with
+                                  any value.
+                                type: boolean
+                              regex:
+                                description: The value must match this RE2 regular
+                                  expression in full.
+                                maxLength: 1024
+                                type: string
+                            required:
+                            - name
+                            type: object
+                            x-kubernetes-validations:
+                            - message: exactly one of exact, prefix, regex or present
+                                must be set
+                              rule: '(has(self.exact) ? 1 : 0) + (has(self.prefix)
+                                ? 1 : 0) + (has(self.regex) ? 1 : 0) + (has(self.present)
+                                ? 1 : 0) == 1'
+                          maxItems: 16
+                          type: array
+                        hosts:
+                          description: Host names matched against the request authority,
+                            port excluded.
+                          items:
+                            maxLength: 255
+                            minLength: 1
+                            type: string
+                          maxItems: 64
+                          type: array
+                        methods:
+                          description: HTTP methods, in upper case, for example `GET`.
+                          items:
+                            maxLength: 32
+                            minLength: 1
+                            type: string
+                          maxItems: 16
+                          type: array
+                        paths:
+                          description: Path matches.
+                          items:
+                            oneOf:
+                            - not:
+                                anyOf:
+                                - required:
+                                  - exact
+                                - required:
+                                  - prefix
+                            - required:
+                              - exact
+                            - required:
+                              - prefix
+                            properties:
+                              exact:
+                                description: The path must be equal to this value.
+                                maxLength: 1024
+                                type: string
+                              prefix:
+                                description: The path must start with this value.
+                                maxLength: 1024
+                                type: string
+                            type: object
+                            x-kubernetes-validations:
+                            - message: exactly one of exact or prefix must be set
+                              rule: '(has(self.exact) ? 1 : 0) + (has(self.prefix)
+                                ? 1 : 0) == 1'
+                          maxItems: 64
+                          type: array
+                      type: object
+                    mode:
+                      description: |-
+                        Whether a request over the limit is rejected.
+
+                        Valid Options: ENFORCE, SHADOW
+                      enum:
+                      - ENFORCE
+                      - SHADOW
+                      type: string
+                    name:
+                      description: REQUIRED.
+                      maxLength: 63
+                      minLength: 1
+                      pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+                      type: string
+                    stage:
+                      description: |-
+                        REQUIRED.
+
+                        Valid Options: PRE_AUTH, POST_AUTH
+                      enum:
+                      - STAGE_UNSPECIFIED
+                      - PRE_AUTH
+                      - POST_AUTH
+                      type: string
+                      x-kubernetes-validations:
+                      - message: stage must be PRE_AUTH or POST_AUTH
+                        rule: self != "STAGE_UNSPECIFIED"
+                  required:
+                  - name
+                  - stage
+                  - limit
+                  type: object
+                  x-kubernetes-validations:
+                  - message: a HEADER key is chosen by the client and is not allowed
+                      on a global rule at stage PRE_AUTH
+                    rule: |-
+                      !(self.stage == "PRE_AUTH" && has(self.limit) && has(self.limit.global) && has(self.key) &&
+                      self.key.exists(k, k.source == "HEADER"))
+                  - message: identity keys (JWT_CLAIM, PRINCIPAL) require stage POST_AUTH
+                    rule: |-
+                      !has(self.key) || self.stage == "POST_AUTH" || !(self.key.exists(k, k.source == "JWT_CLAIM" ||
+                      k.source == "PRINCIPAL"))
+                maxItems: 64
+                minItems: 1
+                type: array
+              targetRefs:
+                description: Selects the proxies the policy applies to.
+                items:
+                  properties:
+                    group:
+                      description: group is the group of the target resource.
+                      maxLength: 253
+                      pattern: ^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$
+                      type: string
+                    kind:
+                      description: kind is kind of the target resource.
+                      maxLength: 63
+                      minLength: 1
+                      pattern: ^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$
+                      type: string
+                    name:
+                      description: name is the name of the target resource.
+                      maxLength: 253
+                      minLength: 1
+                      type: string
+                    namespace:
+                      description: namespace is the namespace of the referent.
+                      type: string
+                      x-kubernetes-validations:
+                      - message: cross namespace referencing is not currently supported
+                        rule: self.size() == 0
+                  required:
+                  - kind
+                  - name
+                  type: object
+                maxItems: 16
+                minItems: 1
+                type: array
+                x-kubernetes-validations:
+                - message: targetRefs must reference a Gateway in group gateway.networking.k8s.io
+                  rule: self.all(t, t.kind == "Gateway" && has(t.group) && t.group
+                    == "gateway.networking.k8s.io")
+            required:
+            - targetRefs
+            - rules
+            type: object
+            x-kubernetes-validations:
+            - message: rule names must be unique
+              rule: '!has(self.rules) || self.rules.all(r, self.rules.filter(q, q.name
+                == r.name).size() == 1)'
+          status:
+            properties:
+              conditions:
+                description: Current service state of the resource.
+                items:
+                  properties:
+                    lastProbeTime:
+                      description: Last time we probed the condition.
+                      format: date-time
+                      type: string
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      format: date-time
+                      type: string
+                    message:
+                      description: Human-readable message indicating details about
+                        last transition.
+                      type: string
+                    observedGeneration:
+                      anyOf:
+                      - type: integer
+                      - type: string
+                      description: Resource Generation to which the Condition refers.
+                      x-kubernetes-int-or-string: true
+                    reason:
+                      description: Unique, one-word, CamelCase reason for the condition's
+                        last transition.
+                      type: string
+                    status:
+                      description: Status is the status of the condition.
+                      type: string
+                    type:
+                      description: Type is the type of the condition.
+                      type: string
+                  type: object
+                type: array
+              observedGeneration:
+                anyOf:
+                - type: integer
+                - type: string
+                x-kubernetes-int-or-string: true
+              validationMessages:
+                description: Includes any errors or warnings detected by Istio's analyzers.
+                items:
+                  properties:
+                    documentationUrl:
+                      description: A url pointing to the Istio documentation for this
+                        specific error type.
+                      type: string
+                    level:
+                      description: |-
+                        Represents how severe a message is.
+
+                        Valid Options: UNKNOWN, ERROR, WARNING, INFO
+                      enum:
+                      - UNKNOWN
+                      - ERROR
+                      - WARNING
+                      - INFO
+                      type: string
+                    type:
+                      properties:
+                        code:
+                          description: A 7 character code matching `^IST[0-9]{4}$`
+                            intended to uniquely identify the message type.
+                          type: string
+                        name:
+                          description: A human-readable name for the message type.
+                          type: string
+                      type: object
+                  type: object
+                type: array
+            type: object
+            x-kubernetes-preserve-unknown-fields: true
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    "helm.sh/resource-policy": keep
+  labels:
+    app: istio-pilot
+    chart: istio
+    heritage: Tiller
+    release: istio
   name: serviceentries.networking.istio.io
 spec:
   group: networking.istio.io

@@ -637,9 +637,12 @@ message MeshConfig {
       // This is useful for scenarios where the secrets are stored in an external secret store like Vault.
       // The secret should be configured with sds://provider-name format.
       SDSProvider sds = 16;
+      // Configures an external rate limit service that implements the Envoy rate limit service
+      // protocol (envoyproxy/ratelimit), which is asked for a decision on each request.
+      EnvoyRateLimitProvider envoy_rate_limit = 17;
 
       // $hide_from_docs
-      // next id: 17
+      // next id: 18
     }
 
     message EnvoyExternalAuthorizationRequestBody {
@@ -813,6 +816,31 @@ message MeshConfig {
 
       // $hide_from_docs
       // Next available field number: 8
+    }
+
+    message EnvoyRateLimitProvider {
+      // REQUIRED. Specifies the service that implements the Envoy rate limit service (gRPC).
+      // The format is `[<Namespace>/]<Hostname>`. The specification of `<Namespace>` is required only when it is insufficient
+      // to unambiguously resolve a service in the service registry. The `<Hostname>` is a fully qualified host name of a
+      // service defined by the Kubernetes service or ServiceEntry.
+      //
+      // Example: "ratelimit.rate-limit.svc.cluster.local" or "bar/ratelimit.example.com".
+      string service = 1;
+
+      // REQUIRED. Specifies the port of the service.
+      uint32 port = 2;
+
+      // The maximum duration that the proxy will wait for a response from the service, used when a
+      // rule does not set its own timeout (default timeout: 20ms).
+      // When this timeout condition is met, the request is allowed, or rejected if the rule sets
+      // `failClosed`.
+      google.protobuf.Duration timeout = 3;
+
+      // REQUIRED. The domain sent to the service with every request. The rate limit service
+      // matches its configured limits against it. A proxy's rate limit filter takes a single
+      // domain, so the global rules that apply to one gateway must name providers that have the
+      // same domain. A policy that does not meet this reports the conflict in its status.
+      string domain = 4;
     }
 
     // Defines configuration for a Zipkin tracer.

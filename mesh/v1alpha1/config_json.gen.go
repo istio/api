@@ -138,6 +138,17 @@ func (this *MeshConfig_ExtensionProvider_EnvoyExternalAuthorizationGrpcProvider)
 	return ConfigUnmarshaler.Unmarshal(bytes.NewReader(b), this)
 }
 
+// MarshalJSON is a custom marshaler for MeshConfig_ExtensionProvider_EnvoyRateLimitProvider
+func (this *MeshConfig_ExtensionProvider_EnvoyRateLimitProvider) MarshalJSON() ([]byte, error) {
+	str, err := ConfigMarshaler.MarshalToString(this)
+	return []byte(str), err
+}
+
+// UnmarshalJSON is a custom unmarshaler for MeshConfig_ExtensionProvider_EnvoyRateLimitProvider
+func (this *MeshConfig_ExtensionProvider_EnvoyRateLimitProvider) UnmarshalJSON(b []byte) error {
+	return ConfigUnmarshaler.Unmarshal(bytes.NewReader(b), this)
+}
+
 // MarshalJSON is a custom marshaler for MeshConfig_ExtensionProvider_ZipkinTracingProvider
 func (this *MeshConfig_ExtensionProvider_ZipkinTracingProvider) MarshalJSON() ([]byte, error) {
 	str, err := ConfigMarshaler.MarshalToString(this)
