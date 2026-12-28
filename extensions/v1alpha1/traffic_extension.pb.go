@@ -591,7 +591,7 @@ type WasmConfig struct {
 	// hosted remotely.
 	//
 	// +kubebuilder:validation:MinLength=1
-	// +kubebuilder:validation:XValidation:message="url must have schema one of [http, https, file, oci]",rule="isURL(self) ? (url(self).getScheme() in ['', 'http', 'https', 'file', 'oci']) : (isURL('http://' + self) && url('http://' + self).getScheme() in ['', 'http', 'https', 'file', 'oci'])"
+	// +kubebuilder:validation:XValidation:message="url must have schema one of [http, https, file, oci]",rule="self.contains('://') ? (isURL(self) && url(self).getScheme() in ['http', 'https', 'file', 'oci']) : isURL('oci://' + self)"
 	Url string `protobuf:"bytes,1,opt,name=url,proto3" json:"url,omitempty"`
 	// SHA256 checksum that will be used to verify Wasm module or OCI container.
 	// If the `url` field already references a SHA256 (using the `@sha256:`
@@ -809,7 +809,7 @@ type DynamicModuleConfig struct {
 	// The same platform requirements apply to local files and HTTP(S) downloads.
 	//
 	// +kubebuilder:validation:MinLength=1
-	// +kubebuilder:validation:XValidation:message="url must have schema one of [http, https, file, oci]",rule="isURL(self) ? (url(self).getScheme() in ['', 'http', 'https', 'file', 'oci']) : (isURL('http://' + self) && url('http://' + self).getScheme() in ['', 'http', 'https', 'file', 'oci'])"
+	// +kubebuilder:validation:XValidation:message="url must have schema one of [http, https, file, oci]",rule="self.contains('://') ? (isURL(self) && url(self).getScheme() in ['http', 'https', 'file', 'oci']) : isURL('oci://' + self)"
 	Url string `protobuf:"bytes,1,opt,name=url,proto3" json:"url,omitempty"`
 	// SHA256 checksum that will be used to verify the DynamicModule library or OCI container.
 	// If the `url` field already references a SHA256 (using the `@sha256:`
