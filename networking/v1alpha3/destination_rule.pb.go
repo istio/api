@@ -937,7 +937,7 @@ type LoadBalancerSettings struct {
 	// Please note that this is most effective when few new endpoints come up like scale event in Kubernetes. When all the
 	// endpoints are relatively new like new deployment, this is not very effective as all endpoints end up getting same
 	// amount of requests.
-	// Currently this is only supported for round robin, least request, and backend utilization load balancers.
+	// Currently this is only supported for ROUND_ROBIN and LEAST_REQUEST load balancers.
 	Warmup        *WarmupConfiguration `protobuf:"bytes,5,opt,name=warmup,proto3" json:"warmup,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
