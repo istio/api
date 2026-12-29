@@ -358,14 +358,14 @@ _err: in body should be
 apiVersion: networking.istio.io/v1alpha1
 kind: InboundTrafficPolicy
 metadata:
-  name: zstd-chunksize-invalid-65537
+  name: zstd-chunksize-invalid-131592
 spec:
   http:
     compression:
       response:
         compressors:
         - zstd:
-            chunkSize: 65537
+            chunkSize: 131592
 ---
 _err: minContentLength in body should be
 apiVersion: networking.istio.io/v1alpha1

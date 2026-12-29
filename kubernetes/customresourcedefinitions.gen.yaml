@@ -10215,7 +10215,7 @@ spec:
                                   properties:
                                     chunkSize:
                                       description: Output buffer size in bytes.
-                                      maximum: 65536
+                                      maximum: 131591
                                       minimum: 4096
                                       nullable: true
                                       type: integer
@@ -10358,7 +10358,7 @@ spec:
                                         properties:
                                           chunkSize:
                                             description: Output buffer size in bytes.
-                                            maximum: 65536
+                                            maximum: 131591
                                             minimum: 4096
                                             nullable: true
                                             type: integer
