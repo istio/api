@@ -98,7 +98,7 @@ const (
 // +cue-gen:InboundTrafficPolicy:spec:required
 // +cue-gen:InboundTrafficPolicy:scope:Namespaced
 // +cue-gen:InboundTrafficPolicy:releaseChannel:extended
-// +cue-gen:InboundTrafficPolicy:resource:categories=istio-io,networking-istio-io,plural=inboundtrafficpolicies
+// +cue-gen:InboundTrafficPolicy:resource:categories=istio-io,networking-istio-io,shortNames=itp,plural=inboundtrafficpolicies
 // -->
 //
 // <!-- go code generation tags
