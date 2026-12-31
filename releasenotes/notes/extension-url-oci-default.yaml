@@ -1,0 +1,9 @@
+apiVersion: release-notes/v2
+kind: bug-fix
+area: extensibility
+releaseNotes:
+  - |
+    **Fixed** CRD validation of the `url` field in `WasmPlugin` and `TrafficExtension` to treat a URL without
+    a scheme as an OCI reference, as documented. References to a registry with a port, such as
+    `localhost:5000/filter:v1`, are now accepted, and URLs with an empty scheme, such as `://example.com/filter`,
+    are now rejected.
