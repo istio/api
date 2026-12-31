@@ -1,0 +1,41 @@
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: checkout-to-payments
+spec:
+  host: payments.shop.svc.cluster.local
+  workloadSelector:
+    matchLabels:
+      app: checkout
+    matchExpressions:
+    - key: environment
+      operator: In
+      values: [prod, staging]
+  trafficPolicy:
+    connectionPool:
+      tcp:
+        maxConnections: 100
+---
+_err: 'Unsupported value: "Equals"'
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: invalid-operator
+spec:
+  host: payments.shop.svc.cluster.local
+  workloadSelector:
+    matchExpressions:
+    - key: environment
+      operator: Equals
+      values: [prod]
+---
+_err: "matchExpressions is supported only by DestinationRule"
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: unsupported-expressions
+spec:
+  selector:
+    matchExpressions:
+    - key: environment
+      operator: Exists

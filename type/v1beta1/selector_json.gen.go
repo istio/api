@@ -17,6 +17,17 @@ func (this *WorkloadSelector) UnmarshalJSON(b []byte) error {
 	return SelectorUnmarshaler.Unmarshal(bytes.NewReader(b), this)
 }
 
+// MarshalJSON is a custom marshaler for WorkloadSelector_LabelSelectorRequirement
+func (this *WorkloadSelector_LabelSelectorRequirement) MarshalJSON() ([]byte, error) {
+	str, err := SelectorMarshaler.MarshalToString(this)
+	return []byte(str), err
+}
+
+// UnmarshalJSON is a custom unmarshaler for WorkloadSelector_LabelSelectorRequirement
+func (this *WorkloadSelector_LabelSelectorRequirement) UnmarshalJSON(b []byte) error {
+	return SelectorUnmarshaler.Unmarshal(bytes.NewReader(b), this)
+}
+
 // MarshalJSON is a custom marshaler for PortSelector
 func (this *PortSelector) MarshalJSON() ([]byte, error) {
 	str, err := SelectorMarshaler.MarshalToString(this)

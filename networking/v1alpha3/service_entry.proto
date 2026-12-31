@@ -600,6 +600,7 @@ message ServiceEntry {
   // `WorkloadEntry`) based on their labels. The `WorkloadEntry` object
   // representing the VMs should be defined in the same namespace as
   // the ServiceEntry.
+  // +kubebuilder:validation:XValidation:message="matchExpressions is supported only by Sidecar",rule="!has(self.matchExpressions)"
   WorkloadSelector workload_selector = 9;
 
   // A list of namespaces to which this service is exported. Exporting a service

@@ -896,9 +896,12 @@ type WorkloadSelector struct {
 	// +kubebuilder:validation:MaxProperties=256
 	// +protoc-gen-crd:map-value-validation:MaxLength=63
 	// +protoc-gen-crd:map-value-validation:XValidation:message="wildcard is not supported in selector",rule="!self.contains('*')"
-	Labels        map[string]string `protobuf:"bytes,1,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Labels map[string]string `protobuf:"bytes,1,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// Label requirements that must all match the workload, along with all
+	// entries in `labels`. Currently supported only by `Sidecar`.
+	MatchExpressions []*WorkloadSelector_LabelSelectorRequirement `protobuf:"bytes,2,rep,name=match_expressions,json=matchExpressions,proto3" json:"match_expressions,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *WorkloadSelector) Reset() {
@@ -934,6 +937,13 @@ func (*WorkloadSelector) Descriptor() ([]byte, []int) {
 func (x *WorkloadSelector) GetLabels() map[string]string {
 	if x != nil {
 		return x.Labels
+	}
+	return nil
+}
+
+func (x *WorkloadSelector) GetMatchExpressions() []*WorkloadSelector_LabelSelectorRequirement {
+	if x != nil {
+		return x.MatchExpressions
 	}
 	return nil
 }
@@ -1087,6 +1097,74 @@ func (x *SidecarPort) GetTargetPort() uint32 {
 	return 0
 }
 
+// A set-based requirement on a workload label.
+type WorkloadSelector_LabelSelectorRequirement struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The label key that the requirement applies to.
+	Key string `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	// The relationship between the label key and values.
+	// Supported operators are `In`, `NotIn`, `Exists`, and `DoesNotExist`.
+	// `NotIn` also matches workloads without the label key.
+	// +kubebuilder:validation:Enum=In;NotIn;Exists;DoesNotExist
+	Operator string `protobuf:"bytes,2,opt,name=operator,proto3" json:"operator,omitempty"`
+	// The values to match. `In` and `NotIn` require at least one value.
+	// `Exists` and `DoesNotExist` require an empty list.
+	Values        []string `protobuf:"bytes,3,rep,name=values,proto3" json:"values,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WorkloadSelector_LabelSelectorRequirement) Reset() {
+	*x = WorkloadSelector_LabelSelectorRequirement{}
+	mi := &file_networking_v1alpha3_sidecar_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WorkloadSelector_LabelSelectorRequirement) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WorkloadSelector_LabelSelectorRequirement) ProtoMessage() {}
+
+func (x *WorkloadSelector_LabelSelectorRequirement) ProtoReflect() protoreflect.Message {
+	mi := &file_networking_v1alpha3_sidecar_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WorkloadSelector_LabelSelectorRequirement.ProtoReflect.Descriptor instead.
+func (*WorkloadSelector_LabelSelectorRequirement) Descriptor() ([]byte, []int) {
+	return file_networking_v1alpha3_sidecar_proto_rawDescGZIP(), []int{3, 1}
+}
+
+func (x *WorkloadSelector_LabelSelectorRequirement) GetKey() string {
+	if x != nil {
+		return x.Key
+	}
+	return ""
+}
+
+func (x *WorkloadSelector_LabelSelectorRequirement) GetOperator() string {
+	if x != nil {
+		return x.Operator
+	}
+	return ""
+}
+
+func (x *WorkloadSelector_LabelSelectorRequirement) GetValues() []string {
+	if x != nil {
+		return x.Values
+	}
+	return nil
+}
+
 var File_networking_v1alpha3_sidecar_proto protoreflect.FileDescriptor
 
 const file_networking_v1alpha3_sidecar_proto_rawDesc = "" +
@@ -1109,12 +1187,17 @@ const file_networking_v1alpha3_sidecar_proto_rawDesc = "" +
 	"\x04port\x18\x01 \x01(\v2&.istio.networking.v1alpha3.SidecarPortR\x04port\x12\x12\n" +
 	"\x04bind\x18\x02 \x01(\tR\x04bind\x12I\n" +
 	"\fcapture_mode\x18\x03 \x01(\x0e2&.istio.networking.v1alpha3.CaptureModeR\vcaptureMode\x12\x1a\n" +
-	"\x05hosts\x18\x04 \x03(\tB\x04\xe2A\x01\x02R\x05hostsJ\x04\b\x05\x10\x06J\x04\b\x06\x10\aR\x14localhost_server_tls\"\x9e\x01\n" +
+	"\x05hosts\x18\x04 \x03(\tB\x04\xe2A\x01\x02R\x05hostsJ\x04\b\x05\x10\x06J\x04\b\x06\x10\aR\x14localhost_server_tls\"\xff\x02\n" +
 	"\x10WorkloadSelector\x12O\n" +
-	"\x06labels\x18\x01 \x03(\v27.istio.networking.v1alpha3.WorkloadSelector.LabelsEntryR\x06labels\x1a9\n" +
+	"\x06labels\x18\x01 \x03(\v27.istio.networking.v1alpha3.WorkloadSelector.LabelsEntryR\x06labels\x12q\n" +
+	"\x11match_expressions\x18\x02 \x03(\v2D.istio.networking.v1alpha3.WorkloadSelector.LabelSelectorRequirementR\x10matchExpressions\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xd7\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1al\n" +
+	"\x18LabelSelectorRequirement\x12\x16\n" +
+	"\x03key\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x03key\x12 \n" +
+	"\boperator\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\boperator\x12\x16\n" +
+	"\x06values\x18\x03 \x03(\tR\x06values\"\xd7\x01\n" +
 	"\x15OutboundTrafficPolicy\x12I\n" +
 	"\x04mode\x18\x01 \x01(\x0e25.istio.networking.v1alpha3.OutboundTrafficPolicy.ModeR\x04mode\x12I\n" +
 	"\fegress_proxy\x18\x02 \x01(\v2&.istio.networking.v1alpha3.DestinationR\vegressProxy\"(\n" +
@@ -1145,7 +1228,7 @@ func file_networking_v1alpha3_sidecar_proto_rawDescGZIP() []byte {
 }
 
 var file_networking_v1alpha3_sidecar_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_networking_v1alpha3_sidecar_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_networking_v1alpha3_sidecar_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_networking_v1alpha3_sidecar_proto_goTypes = []any{
 	(CaptureMode)(0),                // 0: istio.networking.v1alpha3.CaptureMode
 	(OutboundTrafficPolicy_Mode)(0), // 1: istio.networking.v1alpha3.OutboundTrafficPolicy.Mode
@@ -1156,30 +1239,32 @@ var file_networking_v1alpha3_sidecar_proto_goTypes = []any{
 	(*OutboundTrafficPolicy)(nil),   // 6: istio.networking.v1alpha3.OutboundTrafficPolicy
 	(*SidecarPort)(nil),             // 7: istio.networking.v1alpha3.SidecarPort
 	nil,                             // 8: istio.networking.v1alpha3.WorkloadSelector.LabelsEntry
-	(*ConnectionPoolSettings)(nil),  // 9: istio.networking.v1alpha3.ConnectionPoolSettings
-	(*ServerTLSSettings)(nil),       // 10: istio.networking.v1alpha3.ServerTLSSettings
-	(*Destination)(nil),             // 11: istio.networking.v1alpha3.Destination
+	(*WorkloadSelector_LabelSelectorRequirement)(nil), // 9: istio.networking.v1alpha3.WorkloadSelector.LabelSelectorRequirement
+	(*ConnectionPoolSettings)(nil),                    // 10: istio.networking.v1alpha3.ConnectionPoolSettings
+	(*ServerTLSSettings)(nil),                         // 11: istio.networking.v1alpha3.ServerTLSSettings
+	(*Destination)(nil),                               // 12: istio.networking.v1alpha3.Destination
 }
 var file_networking_v1alpha3_sidecar_proto_depIdxs = []int32{
 	5,  // 0: istio.networking.v1alpha3.Sidecar.workload_selector:type_name -> istio.networking.v1alpha3.WorkloadSelector
 	3,  // 1: istio.networking.v1alpha3.Sidecar.ingress:type_name -> istio.networking.v1alpha3.IstioIngressListener
 	4,  // 2: istio.networking.v1alpha3.Sidecar.egress:type_name -> istio.networking.v1alpha3.IstioEgressListener
-	9,  // 3: istio.networking.v1alpha3.Sidecar.inbound_connection_pool:type_name -> istio.networking.v1alpha3.ConnectionPoolSettings
+	10, // 3: istio.networking.v1alpha3.Sidecar.inbound_connection_pool:type_name -> istio.networking.v1alpha3.ConnectionPoolSettings
 	6,  // 4: istio.networking.v1alpha3.Sidecar.outbound_traffic_policy:type_name -> istio.networking.v1alpha3.OutboundTrafficPolicy
 	7,  // 5: istio.networking.v1alpha3.IstioIngressListener.port:type_name -> istio.networking.v1alpha3.SidecarPort
 	0,  // 6: istio.networking.v1alpha3.IstioIngressListener.capture_mode:type_name -> istio.networking.v1alpha3.CaptureMode
-	10, // 7: istio.networking.v1alpha3.IstioIngressListener.tls:type_name -> istio.networking.v1alpha3.ServerTLSSettings
-	9,  // 8: istio.networking.v1alpha3.IstioIngressListener.connection_pool:type_name -> istio.networking.v1alpha3.ConnectionPoolSettings
+	11, // 7: istio.networking.v1alpha3.IstioIngressListener.tls:type_name -> istio.networking.v1alpha3.ServerTLSSettings
+	10, // 8: istio.networking.v1alpha3.IstioIngressListener.connection_pool:type_name -> istio.networking.v1alpha3.ConnectionPoolSettings
 	7,  // 9: istio.networking.v1alpha3.IstioEgressListener.port:type_name -> istio.networking.v1alpha3.SidecarPort
 	0,  // 10: istio.networking.v1alpha3.IstioEgressListener.capture_mode:type_name -> istio.networking.v1alpha3.CaptureMode
 	8,  // 11: istio.networking.v1alpha3.WorkloadSelector.labels:type_name -> istio.networking.v1alpha3.WorkloadSelector.LabelsEntry
-	1,  // 12: istio.networking.v1alpha3.OutboundTrafficPolicy.mode:type_name -> istio.networking.v1alpha3.OutboundTrafficPolicy.Mode
-	11, // 13: istio.networking.v1alpha3.OutboundTrafficPolicy.egress_proxy:type_name -> istio.networking.v1alpha3.Destination
-	14, // [14:14] is the sub-list for method output_type
-	14, // [14:14] is the sub-list for method input_type
-	14, // [14:14] is the sub-list for extension type_name
-	14, // [14:14] is the sub-list for extension extendee
-	0,  // [0:14] is the sub-list for field type_name
+	9,  // 12: istio.networking.v1alpha3.WorkloadSelector.match_expressions:type_name -> istio.networking.v1alpha3.WorkloadSelector.LabelSelectorRequirement
+	1,  // 13: istio.networking.v1alpha3.OutboundTrafficPolicy.mode:type_name -> istio.networking.v1alpha3.OutboundTrafficPolicy.Mode
+	12, // 14: istio.networking.v1alpha3.OutboundTrafficPolicy.egress_proxy:type_name -> istio.networking.v1alpha3.Destination
+	15, // [15:15] is the sub-list for method output_type
+	15, // [15:15] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_networking_v1alpha3_sidecar_proto_init() }
@@ -1196,7 +1281,7 @@ func file_networking_v1alpha3_sidecar_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_networking_v1alpha3_sidecar_proto_rawDesc), len(file_networking_v1alpha3_sidecar_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   7,
+			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

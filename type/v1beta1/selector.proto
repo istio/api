@@ -29,6 +29,7 @@ option go_package = "istio.io/api/type/v1beta1";
 // that the proxy provides to Istio during the initial handshake. If multiple conditions are
 // specified, all conditions need to match in order for the workload instance to be
 // selected. Currently, only label based selection mechanism is supported.
+// +kubebuilder:validation:XValidation:message="matchExpressions is supported only by DestinationRule",rule="!has(self.matchExpressions)"
 message WorkloadSelector {
   // One or more labels that indicate a specific set of pods/VMs
   // on which a policy should be applied. The scope of label search is restricted to
@@ -39,6 +40,27 @@ message WorkloadSelector {
   // +protoc-gen-crd:map-value-validation:MaxLength=63
   // +kubebuilder:validation:MaxProperties=4096
   map<string, string> match_labels = 1;
+
+  // Label requirements that must all match the workload, along with all
+  // entries in `matchLabels`. Currently supported only by `DestinationRule`.
+  // +cue-gen:DestinationRule:releaseChannel:extended
+  repeated LabelSelectorRequirement match_expressions = 2;
+
+  // A set-based requirement on a workload label.
+  message LabelSelectorRequirement {
+    // The label key that the requirement applies to.
+    string key = 1 [(google.api.field_behavior) = REQUIRED];
+
+    // The relationship between the label key and values.
+    // Supported operators are `In`, `NotIn`, `Exists`, and `DoesNotExist`.
+    // `NotIn` also matches workloads without the label key.
+    // +kubebuilder:validation:Enum=In;NotIn;Exists;DoesNotExist
+    string operator = 2 [(google.api.field_behavior) = REQUIRED];
+
+    // The values to match. `In` and `NotIn` require at least one value.
+    // `Exists` and `DoesNotExist` require an empty list.
+    repeated string values = 3;
+  }
 }
 
 // PortSelector is the criteria for specifying if a policy can be applied to

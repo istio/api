@@ -4,7 +4,7 @@ description: Definition of a workload selector.
 location: https://istio.io/docs/reference/config/type/workload-selector.html
 layout: protoc-gen-docs
 generator: protoc-gen-docs
-number_of_entries: 4
+number_of_entries: 5
 ---
 <h2 id="WorkloadSelector">WorkloadSelector</h2>
 <section>
@@ -31,6 +31,63 @@ selected. Currently, only label based selection mechanism is supported.</p>
 <p>One or more labels that indicate a specific set of pods/VMs
 on which a policy should be applied. The scope of label search is restricted to
 the configuration namespace in which the resource is present.</p>
+
+</td>
+</tr>
+<tr id="WorkloadSelector-match_expressions">
+<td><div class="field"><div class="name"><code><a href="#WorkloadSelector-match_expressions">matchExpressions</a></code></div>
+<div class="type"><a href="#WorkloadSelector-LabelSelectorRequirement">LabelSelectorRequirement[]</a></div>
+</div></td>
+<td>
+<p>Label requirements that must all match the workload, along with all
+entries in <code>matchLabels</code>. Currently supported only by <code>DestinationRule</code>.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h3 id="WorkloadSelector-LabelSelectorRequirement">LabelSelectorRequirement</h3>
+<section>
+<p>A set-based requirement on a workload label.</p>
+
+<table class="message-fields">
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="WorkloadSelector-LabelSelectorRequirement-key">
+<td><div class="field"><div class="name"><code><a href="#WorkloadSelector-LabelSelectorRequirement-key">key</a></code></div>
+<div class="type">string</div>
+<div class="required">Required</div>
+</div></td>
+<td>
+<p>The label key that the requirement applies to.</p>
+
+</td>
+</tr>
+<tr id="WorkloadSelector-LabelSelectorRequirement-operator">
+<td><div class="field"><div class="name"><code><a href="#WorkloadSelector-LabelSelectorRequirement-operator">operator</a></code></div>
+<div class="type">string</div>
+<div class="required">Required</div>
+</div></td>
+<td>
+<p>The relationship between the label key and values.
+Supported operators are <code>In</code>, <code>NotIn</code>, <code>Exists</code>, and <code>DoesNotExist</code>.
+<code>NotIn</code> also matches workloads without the label key.</p>
+
+</td>
+</tr>
+<tr id="WorkloadSelector-LabelSelectorRequirement-values">
+<td><div class="field"><div class="name"><code><a href="#WorkloadSelector-LabelSelectorRequirement-values">values</a></code></div>
+<div class="type">string[]</div>
+</div></td>
+<td>
+<p>The values to match. <code>In</code> and <code>NotIn</code> require at least one value.
+<code>Exists</code> and <code>DoesNotExist</code> require an empty list.</p>
 
 </td>
 </tr>

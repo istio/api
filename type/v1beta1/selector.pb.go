@@ -112,6 +112,7 @@ func (WorkloadMode) EnumDescriptor() ([]byte, []int) {
 // that the proxy provides to Istio during the initial handshake. If multiple conditions are
 // specified, all conditions need to match in order for the workload instance to be
 // selected. Currently, only label based selection mechanism is supported.
+// +kubebuilder:validation:XValidation:message="matchExpressions is supported only by DestinationRule",rule="!has(self.matchExpressions)"
 type WorkloadSelector struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// One or more labels that indicate a specific set of pods/VMs
@@ -122,9 +123,13 @@ type WorkloadSelector struct {
 	// +protoc-gen-crd:map-value-validation:XValidation:message="wildcard not allowed in label value match",rule="!self.contains('*')"
 	// +protoc-gen-crd:map-value-validation:MaxLength=63
 	// +kubebuilder:validation:MaxProperties=4096
-	MatchLabels   map[string]string `protobuf:"bytes,1,rep,name=match_labels,json=matchLabels,proto3" json:"match_labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	MatchLabels map[string]string `protobuf:"bytes,1,rep,name=match_labels,json=matchLabels,proto3" json:"match_labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// Label requirements that must all match the workload, along with all
+	// entries in `matchLabels`. Currently supported only by `DestinationRule`.
+	// +cue-gen:DestinationRule:releaseChannel:extended
+	MatchExpressions []*WorkloadSelector_LabelSelectorRequirement `protobuf:"bytes,2,rep,name=match_expressions,json=matchExpressions,proto3" json:"match_expressions,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *WorkloadSelector) Reset() {
@@ -160,6 +165,13 @@ func (*WorkloadSelector) Descriptor() ([]byte, []int) {
 func (x *WorkloadSelector) GetMatchLabels() map[string]string {
 	if x != nil {
 		return x.MatchLabels
+	}
+	return nil
+}
+
+func (x *WorkloadSelector) GetMatchExpressions() []*WorkloadSelector_LabelSelectorRequirement {
+	if x != nil {
+		return x.MatchExpressions
 	}
 	return nil
 }
@@ -332,16 +344,89 @@ func (x *PolicyTargetReference) GetNamespace() string {
 	return ""
 }
 
+// A set-based requirement on a workload label.
+type WorkloadSelector_LabelSelectorRequirement struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The label key that the requirement applies to.
+	Key string `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	// The relationship between the label key and values.
+	// Supported operators are `In`, `NotIn`, `Exists`, and `DoesNotExist`.
+	// `NotIn` also matches workloads without the label key.
+	// +kubebuilder:validation:Enum=In;NotIn;Exists;DoesNotExist
+	Operator string `protobuf:"bytes,2,opt,name=operator,proto3" json:"operator,omitempty"`
+	// The values to match. `In` and `NotIn` require at least one value.
+	// `Exists` and `DoesNotExist` require an empty list.
+	Values        []string `protobuf:"bytes,3,rep,name=values,proto3" json:"values,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WorkloadSelector_LabelSelectorRequirement) Reset() {
+	*x = WorkloadSelector_LabelSelectorRequirement{}
+	mi := &file_type_v1beta1_selector_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WorkloadSelector_LabelSelectorRequirement) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WorkloadSelector_LabelSelectorRequirement) ProtoMessage() {}
+
+func (x *WorkloadSelector_LabelSelectorRequirement) ProtoReflect() protoreflect.Message {
+	mi := &file_type_v1beta1_selector_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WorkloadSelector_LabelSelectorRequirement.ProtoReflect.Descriptor instead.
+func (*WorkloadSelector_LabelSelectorRequirement) Descriptor() ([]byte, []int) {
+	return file_type_v1beta1_selector_proto_rawDescGZIP(), []int{0, 1}
+}
+
+func (x *WorkloadSelector_LabelSelectorRequirement) GetKey() string {
+	if x != nil {
+		return x.Key
+	}
+	return ""
+}
+
+func (x *WorkloadSelector_LabelSelectorRequirement) GetOperator() string {
+	if x != nil {
+		return x.Operator
+	}
+	return ""
+}
+
+func (x *WorkloadSelector_LabelSelectorRequirement) GetValues() []string {
+	if x != nil {
+		return x.Values
+	}
+	return nil
+}
+
 var File_type_v1beta1_selector_proto protoreflect.FileDescriptor
 
 const file_type_v1beta1_selector_proto_rawDesc = "" +
 	"\n" +
-	"\x1btype/v1beta1/selector.proto\x12\x12istio.type.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\"\xac\x01\n" +
+	"\x1btype/v1beta1/selector.proto\x12\x12istio.type.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\"\x86\x03\n" +
 	"\x10WorkloadSelector\x12X\n" +
-	"\fmatch_labels\x18\x01 \x03(\v25.istio.type.v1beta1.WorkloadSelector.MatchLabelsEntryR\vmatchLabels\x1a>\n" +
+	"\fmatch_labels\x18\x01 \x03(\v25.istio.type.v1beta1.WorkloadSelector.MatchLabelsEntryR\vmatchLabels\x12j\n" +
+	"\x11match_expressions\x18\x02 \x03(\v2=.istio.type.v1beta1.WorkloadSelector.LabelSelectorRequirementR\x10matchExpressions\x1a>\n" +
 	"\x10MatchLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\",\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1al\n" +
+	"\x18LabelSelectorRequirement\x12\x16\n" +
+	"\x03key\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x03key\x12 \n" +
+	"\boperator\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\boperator\x12\x16\n" +
+	"\x06values\x18\x03 \x03(\tR\x06values\",\n" +
 	"\fPortSelector\x12\x1c\n" +
 	"\x06number\x18\x01 \x01(\rB\x04\xe2A\x01\x02R\x06number\"\x7f\n" +
 	"\x15PolicyTargetReference\x12\x14\n" +
@@ -370,21 +455,23 @@ func file_type_v1beta1_selector_proto_rawDescGZIP() []byte {
 }
 
 var file_type_v1beta1_selector_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_type_v1beta1_selector_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_type_v1beta1_selector_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_type_v1beta1_selector_proto_goTypes = []any{
 	(WorkloadMode)(0),             // 0: istio.type.v1beta1.WorkloadMode
 	(*WorkloadSelector)(nil),      // 1: istio.type.v1beta1.WorkloadSelector
 	(*PortSelector)(nil),          // 2: istio.type.v1beta1.PortSelector
 	(*PolicyTargetReference)(nil), // 3: istio.type.v1beta1.PolicyTargetReference
 	nil,                           // 4: istio.type.v1beta1.WorkloadSelector.MatchLabelsEntry
+	(*WorkloadSelector_LabelSelectorRequirement)(nil), // 5: istio.type.v1beta1.WorkloadSelector.LabelSelectorRequirement
 }
 var file_type_v1beta1_selector_proto_depIdxs = []int32{
 	4, // 0: istio.type.v1beta1.WorkloadSelector.match_labels:type_name -> istio.type.v1beta1.WorkloadSelector.MatchLabelsEntry
-	1, // [1:1] is the sub-list for method output_type
-	1, // [1:1] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	5, // 1: istio.type.v1beta1.WorkloadSelector.match_expressions:type_name -> istio.type.v1beta1.WorkloadSelector.LabelSelectorRequirement
+	2, // [2:2] is the sub-list for method output_type
+	2, // [2:2] is the sub-list for method input_type
+	2, // [2:2] is the sub-list for extension type_name
+	2, // [2:2] is the sub-list for extension extendee
+	0, // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_type_v1beta1_selector_proto_init() }
@@ -398,7 +485,7 @@ func file_type_v1beta1_selector_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_type_v1beta1_selector_proto_rawDesc), len(file_type_v1beta1_selector_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   4,
+			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
