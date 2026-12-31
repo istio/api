@@ -819,7 +819,8 @@ type ServerTLSSettings struct {
 	// Optional: Maximum TLS protocol version.
 	MaxProtocolVersion ServerTLSSettings_TLSProtocol `protobuf:"varint,8,opt,name=max_protocol_version,json=maxProtocolVersion,proto3,enum=istio.networking.v1alpha3.ServerTLSSettings_TLSProtocol" json:"max_protocol_version,omitempty"`
 	// Optional: If specified, only support the specified cipher list.
-	// Otherwise default to the default cipher list supported by Envoy
+	// If not specified, `meshConfig.tlsDefaults.cipherSuites` is used
+	// when set, and otherwise the default cipher list supported by Envoy is used,
 	// as specified [here](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/common.proto).
 	// The supported list of ciphers are:
 	// * `ECDHE-ECDSA-AES128-GCM-SHA256`
@@ -847,7 +848,8 @@ type ServerTLSSettings struct {
 	// backend can verify the certificate.
 	InsecureSkipVerify *wrappers.BoolValue `protobuf:"bytes,17,opt,name=insecure_skip_verify,json=insecureSkipVerify,proto3" json:"insecure_skip_verify,omitempty"`
 	// Optional: If specified, only support the specified ecdh curves.
-	// Otherwise default to the default ecdh list supported by Envoy
+	// If not specified, `meshConfig.tlsDefaults.ecdhCurves` is used
+	// when set, and otherwise the default ecdh list supported by Envoy is used,
 	// as specified [here](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/common.proto).
 	EcdhCurves []string `protobuf:"bytes,18,rep,name=ecdh_curves,json=ecdhCurves,proto3" json:"ecdh_curves,omitempty"`
 	// Optional: If specified, the ALPN protocols advertised by the proxy during
@@ -862,7 +864,8 @@ type ServerTLSSettings struct {
 	// its own certificate and for the client certificates it verifies.
 	// For example, to accept P-521 client certificates over TLS 1.3, add
 	// `ecdsa_secp521r1_sha512` to the default algorithms.
-	// If not specified, the default list supported by Envoy is used.
+	// If not specified, `meshConfig.tlsDefaults.signatureAlgorithms` is used
+	// when set, and otherwise the default list supported by Envoy is used.
 	// For the default and supported values, see
 	// [signature_algorithms](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/common.proto#envoy-v3-api-field-extensions-transport-sockets-tls-v3-tlsparameters-signature-algorithms).
 	SignatureAlgorithms []string `protobuf:"bytes,20,rep,name=signature_algorithms,json=signatureAlgorithms,proto3" json:"signature_algorithms,omitempty"`

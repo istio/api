@@ -1678,6 +1678,7 @@ message MeshConfig {
   //
   // Configuration of TLS for all traffic except for ISTIO_MUTUAL mode.
   // For ISTIO_MUTUAL TLS settings, use meshMTLS configuration.
+  // A list set in a Gateway server or Sidecar ingress TLS setting overrides the matching list here.
   TLSConfig tls_defaults = 64;
 
   // DefaultTrafficPolicy defines mesh-wide baseline traffic settings for outbound

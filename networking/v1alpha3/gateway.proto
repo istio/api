@@ -559,7 +559,8 @@ message ServerTLSSettings {
   TLSProtocol max_protocol_version = 8;
 
   // Optional: If specified, only support the specified cipher list.
-  // Otherwise default to the default cipher list supported by Envoy
+  // If not specified, `meshConfig.tlsDefaults.cipherSuites` is used
+  // when set, and otherwise the default cipher list supported by Envoy is used,
   // as specified [here](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/common.proto).
   // The supported list of ciphers are:
   // * `ECDHE-ECDSA-AES128-GCM-SHA256`
@@ -589,7 +590,8 @@ message ServerTLSSettings {
   google.protobuf.BoolValue insecure_skip_verify = 17;
 
   // Optional: If specified, only support the specified ecdh curves.
-  // Otherwise default to the default ecdh list supported by Envoy
+  // If not specified, `meshConfig.tlsDefaults.ecdhCurves` is used
+  // when set, and otherwise the default ecdh list supported by Envoy is used,
   // as specified [here](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/common.proto).
   repeated string ecdh_curves = 18;
 
@@ -606,7 +608,8 @@ message ServerTLSSettings {
   // its own certificate and for the client certificates it verifies.
   // For example, to accept P-521 client certificates over TLS 1.3, add
   // `ecdsa_secp521r1_sha512` to the default algorithms.
-  // If not specified, the default list supported by Envoy is used.
+  // If not specified, `meshConfig.tlsDefaults.signatureAlgorithms` is used
+  // when set, and otherwise the default list supported by Envoy is used.
   // For the default and supported values, see
   // [signature_algorithms](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/tls/v3/common.proto#envoy-v3-api-field-extensions-transport-sockets-tls-v3-tlsparameters-signature-algorithms).
   repeated string signature_algorithms = 20;

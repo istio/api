@@ -1222,6 +1222,7 @@ type MeshConfig struct {
 	//
 	// Configuration of TLS for all traffic except for ISTIO_MUTUAL mode.
 	// For ISTIO_MUTUAL TLS settings, use meshMTLS configuration.
+	// A list set in a Gateway server or Sidecar ingress TLS setting overrides the matching list here.
 	TlsDefaults *MeshConfig_TLSConfig `protobuf:"bytes,64,opt,name=tls_defaults,json=tlsDefaults,proto3" json:"tls_defaults,omitempty"`
 	// The default traffic policy applied to outbound clusters in the mesh, providing a
 	// baseline that DestinationRules inherit and override per block. Without this, a
