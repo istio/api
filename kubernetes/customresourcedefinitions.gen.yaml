@@ -10099,6 +10099,8 @@ spec:
     kind: InboundTrafficPolicy
     listKind: InboundTrafficPolicyList
     plural: inboundtrafficpolicies
+    shortNames:
+    - itp
     singular: inboundtrafficpolicy
   scope: Namespaced
   versions:
