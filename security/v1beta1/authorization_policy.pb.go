@@ -1081,10 +1081,15 @@ func (x *AuthorizationPolicy_ExtensionProvider) GetName() string {
 }
 
 // From includes a list of sources.
+// +kubebuilder:validation:XValidation:message="cannot set source with any",rule="(has(self.any) && self.any) ? !has(self.source) : true"
 type Rule_From struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Source specifies the source of a request.
-	Source        *Source `protobuf:"bytes,1,opt,name=source,proto3" json:"source,omitempty"`
+	Source *Source `protobuf:"bytes,1,opt,name=source,proto3" json:"source,omitempty"`
+	// Explicitly allows any source, with the same meaning as leaving
+	// `from` unset. It cannot be set together with `source`, and an entry
+	// that sets it must be the only entry in `from`.
+	Any           bool `protobuf:"varint,2,opt,name=any,proto3" json:"any,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1126,11 +1131,23 @@ func (x *Rule_From) GetSource() *Source {
 	return nil
 }
 
+func (x *Rule_From) GetAny() bool {
+	if x != nil {
+		return x.Any
+	}
+	return false
+}
+
 // To includes a list of operations.
+// +kubebuilder:validation:XValidation:message="cannot set operation with any",rule="(has(self.any) && self.any) ? !has(self.operation) : true"
 type Rule_To struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Operation specifies the operation of a request.
-	Operation     *Operation `protobuf:"bytes,1,opt,name=operation,proto3" json:"operation,omitempty"`
+	Operation *Operation `protobuf:"bytes,1,opt,name=operation,proto3" json:"operation,omitempty"`
+	// Explicitly allows any operation, with the same meaning as leaving
+	// `to` unset. It cannot be set together with `operation`, and an entry
+	// that sets it must be the only entry in `to`.
+	Any           bool `protobuf:"varint,2,opt,name=any,proto3" json:"any,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1172,6 +1189,13 @@ func (x *Rule_To) GetOperation() *Operation {
 	return nil
 }
 
+func (x *Rule_To) GetAny() bool {
+	if x != nil {
+		return x.Any
+	}
+	return false
+}
+
 var File_security_v1beta1_authorization_policy_proto protoreflect.FileDescriptor
 
 const file_security_v1beta1_authorization_policy_proto_rawDesc = "" +
@@ -1194,15 +1218,17 @@ const file_security_v1beta1_authorization_policy_proto_rawDesc = "" +
 	"\x05AUDIT\x10\x02\x12\n" +
 	"\n" +
 	"\x06CUSTOM\x10\x03B\x0f\n" +
-	"\raction_detail\"\xac\x02\n" +
+	"\raction_detail\"\xd0\x02\n" +
 	"\x04Rule\x125\n" +
 	"\x04from\x18\x01 \x03(\v2!.istio.security.v1beta1.Rule.FromR\x04from\x12/\n" +
 	"\x02to\x18\x02 \x03(\v2\x1f.istio.security.v1beta1.Rule.ToR\x02to\x125\n" +
-	"\x04when\x18\x03 \x03(\v2!.istio.security.v1beta1.ConditionR\x04when\x1a>\n" +
+	"\x04when\x18\x03 \x03(\v2!.istio.security.v1beta1.ConditionR\x04when\x1aP\n" +
 	"\x04From\x126\n" +
-	"\x06source\x18\x01 \x01(\v2\x1e.istio.security.v1beta1.SourceR\x06source\x1aE\n" +
+	"\x06source\x18\x01 \x01(\v2\x1e.istio.security.v1beta1.SourceR\x06source\x12\x10\n" +
+	"\x03any\x18\x02 \x01(\bR\x03any\x1aW\n" +
 	"\x02To\x12?\n" +
-	"\toperation\x18\x01 \x01(\v2!.istio.security.v1beta1.OperationR\toperation\"\xc5\x04\n" +
+	"\toperation\x18\x01 \x01(\v2!.istio.security.v1beta1.OperationR\toperation\x12\x10\n" +
+	"\x03any\x18\x02 \x01(\bR\x03any\"\xc5\x04\n" +
 	"\x06Source\x12\x1e\n" +
 	"\n" +
 	"principals\x18\x01 \x03(\tR\n" +
