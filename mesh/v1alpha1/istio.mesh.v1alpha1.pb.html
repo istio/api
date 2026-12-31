@@ -614,7 +614,8 @@ For example, a user could enable min TLS version for ISTIO_MUTUAL traffic and sp
       - P-512
 </code></pre>
 <p>Configuration of mTLS for traffic between workloads with ISTIO_MUTUAL TLS traffic.</p>
-<p>Note: Mesh mTLS does not respect ECDH curves or signature algorithms.</p>
+<p>The <code>ecdhCurves</code> and <code>signatureAlgorithms</code> settings apply to Envoy proxies.
+These settings are not applied by ztunnel.</p>
 
 </td>
 </tr>
