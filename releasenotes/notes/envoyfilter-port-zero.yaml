@@ -1,0 +1,10 @@
+apiVersion: release-notes/v2
+kind: bug-fix
+area: traffic-management
+issue:
+  - https://github.com/istio/istio/issues/62528
+
+releaseNotes:
+  - |
+    **Fixed** `EnvoyFilter` listener, cluster and route configuration matches silently accepting `portNumber: 0`.
+    Port 0 was treated the same as an unset port and matched every port; it is now rejected. Omit the field to match all ports.
