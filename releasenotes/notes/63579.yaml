@@ -1,0 +1,8 @@
+apiVersion: release-notes/v2
+kind: feature
+area: traffic-management
+issue:
+  - 63579
+releaseNotes:
+  - |
+    **Added** the `requestCookies` field to `VirtualService` HTTP routes, to select which request cookies are forwarded to the destination.

@@ -6,7 +6,7 @@ layout: protoc-gen-docs
 generator: protoc-gen-docs
 schema: istio.networking.v1alpha3.VirtualService
 aliases: [/docs/reference/config/networking/v1alpha3/virtual-service]
-number_of_entries: 30
+number_of_entries: 31
 ---
 <p>Configuration affecting traffic routing. Here are a few terms useful to define
 in the context of traffic routing.</p>
@@ -577,6 +577,16 @@ for further details about cross origin resource sharing.</p>
 </div></td>
 <td>
 <p>Header manipulation rules</p>
+
+</td>
+</tr>
+<tr id="HTTPRoute-request_cookies">
+<td><div class="field"><div class="name"><code><a href="#HTTPRoute-request_cookies">requestCookies</a></code></div>
+<div class="type"><a href="#RequestCookies">RequestCookies</a></div>
+</div></td>
+<td>
+<p>Rules that select which request cookies are forwarded to the destination.
+If not set, request cookies are not changed.</p>
 
 </td>
 </tr>
@@ -2181,6 +2191,87 @@ will be forwarded to the upstream.</p>
 <td>
 <p>Preflight requests not matching the configured allowed origin
 will not be forwarded to the upstream.</p>
+
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<h2 id="RequestCookies">RequestCookies</h2>
+<section>
+<p>Describes which request cookies are forwarded to the destination. Rules match
+the names of the cookies, not their values. At least one of <code>allow</code> and <code>deny</code>
+must be set:</p>
+<ul>
+<li>If only <code>allow</code> is set, only the cookies that match it are forwarded.</li>
+<li>If only <code>deny</code> is set, the cookies that match it are removed.</li>
+<li>If both are set, only the cookies that match <code>allow</code> and do not match <code>deny</code>
+are forwarded.</li>
+</ul>
+<p>A <code>regex</code> must match the whole name. A cookie without a name, which has no <code>=</code>,
+never matches <code>allow</code>, and its whole text is compared with <code>deny</code>.</p>
+<p>The following example forwards only the <code>SESSION</code> and <code>PAYMENT_TOKEN</code> cookies to
+<code>/orders/payment</code>, and only the <code>SESSION</code> cookie to the rest of <code>/orders</code>.</p>
+<pre><code class="language-yaml">apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: orders-route
+spec:
+  hosts:
+  - orders.prod.svc.cluster.local
+  http:
+  - match:
+    - uri:
+        prefix: /orders/payment
+    requestCookies:
+      allow:
+      - exact: SESSION
+      - exact: PAYMENT_TOKEN
+    route:
+    - destination:
+        host: orders.prod.svc.cluster.local
+  - match:
+    - uri:
+        prefix: /orders
+    requestCookies:
+      allow:
+      - exact: SESSION
+    route:
+    - destination:
+        host: orders.prod.svc.cluster.local
+</code></pre>
+<p>The proxy that applies the route removes cookies after its own authentication and
+authorization, and before the <code>headers</code> rules are applied. Forward the cookies
+that are needed by <code>consistentHash</code> load balancing in a <code>DestinationRule</code>, or by
+the authentication and authorization of later proxies, such as a waypoint or the
+sidecar of the destination.</p>
+<p><em>Note:</em> Sidecars, gateways and waypoints older than 1.33, and proxyless gRPC
+clients, ignore this field and forward all cookies. Upgrade all proxies before
+relying on it.</p>
+
+<table class="message-fields">
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr id="RequestCookies-allow">
+<td><div class="field"><div class="name"><code><a href="#RequestCookies-allow">allow</a></code></div>
+<div class="type"><a href="#StringMatch">StringMatch[]</a></div>
+</div></td>
+<td>
+<p>Cookies to forward. All other cookies are removed.</p>
+
+</td>
+</tr>
+<tr id="RequestCookies-deny">
+<td><div class="field"><div class="name"><code><a href="#RequestCookies-deny">deny</a></code></div>
+<div class="type"><a href="#StringMatch">StringMatch[]</a></div>
+</div></td>
+<td>
+<p>Cookies to remove. This takes precedence over <code>allow</code>.</p>
 
 </td>
 </tr>

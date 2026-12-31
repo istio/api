@@ -780,6 +780,66 @@ const CorsPolicy_FORWARD CorsPolicy_UnmatchedPreflights = v1alpha3.CorsPolicy_FO
 // will not be forwarded to the upstream.
 const CorsPolicy_IGNORE CorsPolicy_UnmatchedPreflights = v1alpha3.CorsPolicy_IGNORE
 
+// Describes which request cookies are forwarded to the destination. Rules match
+// the names of the cookies, not their values. At least one of `allow` and `deny`
+// must be set:
+//
+//   - If only `allow` is set, only the cookies that match it are forwarded.
+//   - If only `deny` is set, the cookies that match it are removed.
+//   - If both are set, only the cookies that match `allow` and do not match `deny`
+//     are forwarded.
+//
+// A `regex` must match the whole name. A cookie without a name, which has no `=`,
+// never matches `allow`, and its whole text is compared with `deny`.
+//
+// The following example forwards only the `SESSION` and `PAYMENT_TOKEN` cookies to
+// `/orders/payment`, and only the `SESSION` cookie to the rest of `/orders`.
+//
+// ```yaml
+// apiVersion: networking.istio.io/v1
+// kind: VirtualService
+// metadata:
+//
+//	name: orders-route
+//
+// spec:
+//
+//	hosts:
+//	- orders.prod.svc.cluster.local
+//	http:
+//	- match:
+//	  - uri:
+//	      prefix: /orders/payment
+//	  requestCookies:
+//	    allow:
+//	    - exact: SESSION
+//	    - exact: PAYMENT_TOKEN
+//	  route:
+//	  - destination:
+//	      host: orders.prod.svc.cluster.local
+//	- match:
+//	  - uri:
+//	      prefix: /orders
+//	  requestCookies:
+//	    allow:
+//	    - exact: SESSION
+//	  route:
+//	  - destination:
+//	      host: orders.prod.svc.cluster.local
+//
+// ```
+//
+// The proxy that applies the route removes cookies after its own authentication and
+// authorization, and before the `headers` rules are applied. Forward the cookies
+// that are needed by `consistentHash` load balancing in a `DestinationRule`, or by
+// the authentication and authorization of later proxies, such as a waypoint or the
+// sidecar of the destination.
+//
+// *Note:* Sidecars, gateways and waypoints older than 1.33, and proxyless gRPC
+// clients, ignore this field and forward all cookies. Upgrade all proxies before
+// relying on it.
+type RequestCookies = v1alpha3.RequestCookies
+
 // HTTPFaultInjection can be used to specify one or more faults to inject
 // while forwarding HTTP requests to the destination specified in a route.
 // Fault specification is part of a VirtualService rule. Faults include
