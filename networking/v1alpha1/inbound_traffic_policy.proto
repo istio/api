@@ -247,8 +247,8 @@ message ZstdCompressor {
   // +kubebuilder:validation:Maximum=22
   google.protobuf.UInt32Value compression_level = 1;
   // Output buffer size in bytes. If unset, uses zstd's recommended output buffer
-  // size (approximately 128 KiB). Explicit values are limited to 4096–65536 bytes.
+  // size (approximately 128 KiB). Explicit values are limited to 4096–131591 bytes.
   // +kubebuilder:validation:Minimum=4096
-  // +kubebuilder:validation:Maximum=65536
+  // +kubebuilder:validation:Maximum=131591
   google.protobuf.UInt32Value chunk_size = 2;
 }

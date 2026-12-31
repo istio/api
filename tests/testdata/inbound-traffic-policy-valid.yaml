@@ -386,3 +386,27 @@ spec:
         compressors:
         - zstd:
             chunkSize: 65536
+---
+apiVersion: networking.istio.io/v1alpha1
+kind: InboundTrafficPolicy
+metadata:
+  name: zstd-chunksize-65537
+spec:
+  http:
+    compression:
+      response:
+        compressors:
+        - zstd:
+            chunkSize: 65537
+---
+apiVersion: networking.istio.io/v1alpha1
+kind: InboundTrafficPolicy
+metadata:
+  name: zstd-chunksize-131591
+spec:
+  http:
+    compression:
+      response:
+        compressors:
+        - zstd:
+            chunkSize: 131591

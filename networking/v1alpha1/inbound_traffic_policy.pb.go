@@ -646,9 +646,9 @@ type ZstdCompressor struct {
 	// +kubebuilder:validation:Maximum=22
 	CompressionLevel *wrappers.UInt32Value `protobuf:"bytes,1,opt,name=compression_level,json=compressionLevel,proto3" json:"compression_level,omitempty"`
 	// Output buffer size in bytes. If unset, uses zstd's recommended output buffer
-	// size (approximately 128 KiB). Explicit values are limited to 4096–65536 bytes.
+	// size (approximately 128 KiB). Explicit values are limited to 4096–131591 bytes.
 	// +kubebuilder:validation:Minimum=4096
-	// +kubebuilder:validation:Maximum=65536
+	// +kubebuilder:validation:Maximum=131591
 	ChunkSize     *wrappers.UInt32Value `protobuf:"bytes,2,opt,name=chunk_size,json=chunkSize,proto3" json:"chunk_size,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
