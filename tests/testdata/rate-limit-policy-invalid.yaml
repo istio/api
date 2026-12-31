@@ -1,0 +1,374 @@
+_err: 'identity keys (JWT_CLAIM, PRINCIPAL) require stage POST_AUTH'
+apiVersion: networking.istio.io/v1alpha1
+kind: RateLimitPolicy
+metadata:
+  name: identity-key-pre-auth
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: edge
+  rules:
+  - name: bad
+    stage: PRE_AUTH
+    key:
+    - source: JWT_CLAIM
+      claim: sub
+    limit:
+      local:
+        requests: 1
+        per: SECOND
+---
+_err: 'identity keys (JWT_CLAIM, PRINCIPAL) require stage POST_AUTH'
+apiVersion: networking.istio.io/v1alpha1
+kind: RateLimitPolicy
+metadata:
+  name: principal-pre-auth
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: edge
+  rules:
+  - name: bad
+    stage: PRE_AUTH
+    key:
+    - source: PRINCIPAL
+    limit:
+      local:
+        requests: 1
+        per: SECOND
+---
+_err: 'must validate one and only one schema (oneOf)'
+apiVersion: networking.istio.io/v1alpha1
+kind: RateLimitPolicy
+metadata:
+  name: both-limits
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: edge
+  rules:
+  - name: bad
+    stage: POST_AUTH
+    limit:
+      local:
+        requests: 1
+        per: SECOND
+      global:
+        provider: ratelimit
+---
+_err: 'exactly one of local or global must be set'
+apiVersion: networking.istio.io/v1alpha1
+kind: RateLimitPolicy
+metadata:
+  name: empty-limit
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: edge
+  rules:
+  - name: bad
+    stage: POST_AUTH
+    limit: {}
+---
+_err: 'rule names must be unique'
+apiVersion: networking.istio.io/v1alpha1
+kind: RateLimitPolicy
+metadata:
+  name: duplicate-rule-names
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: edge
+  rules:
+  - name: same
+    stage: POST_AUTH
+    limit:
+      local: {requests: 1, per: SECOND}
+  - name: same
+    stage: POST_AUTH
+    limit:
+      local: {requests: 2, per: SECOND}
+---
+_err: 'targetRefs must reference a Gateway'
+apiVersion: networking.istio.io/v1alpha1
+kind: RateLimitPolicy
+metadata:
+  name: target-service
+spec:
+  targetRefs:
+  - kind: Service
+    name: reviews
+  rules:
+  - name: r
+    stage: POST_AUTH
+    limit:
+      local: {requests: 1, per: SECOND}
+---
+_err: 'spec.targetRefs: Required value'
+apiVersion: networking.istio.io/v1alpha1
+kind: RateLimitPolicy
+metadata:
+  name: no-targets
+spec:
+  rules:
+  - name: r
+    stage: POST_AUTH
+    limit:
+      local: {requests: 1, per: SECOND}
+---
+_err: 'burst must not be smaller than requests'
+apiVersion: networking.istio.io/v1alpha1
+kind: RateLimitPolicy
+metadata:
+  name: burst-below-requests
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: edge
+  rules:
+  - name: r
+    stage: POST_AUTH
+    limit:
+      local: {requests: 10, per: SECOND, burst: 5}
+---
+_err: 'source HEADER requires name'
+apiVersion: networking.istio.io/v1alpha1
+kind: RateLimitPolicy
+metadata:
+  name: header-without-name
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: edge
+  rules:
+  - name: r
+    stage: PRE_AUTH
+    key:
+    - source: HEADER
+    limit:
+      local: {requests: 1, per: SECOND}
+---
+_err: 'source JWT_CLAIM requires claim'
+apiVersion: networking.istio.io/v1alpha1
+kind: RateLimitPolicy
+metadata:
+  name: claim-without-name
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: edge
+  rules:
+  - name: r
+    stage: POST_AUTH
+    key:
+    - source: JWT_CLAIM
+    limit:
+      local: {requests: 1, per: SECOND}
+---
+_err: 'maskBits and ipv6MaskBits are only valid for source REMOTE_ADDRESS'
+apiVersion: networking.istio.io/v1alpha1
+kind: RateLimitPolicy
+metadata:
+  name: mask-on-host
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: edge
+  rules:
+  - name: r
+    stage: PRE_AUTH
+    key:
+    - source: HOST
+      maskBits: 24
+    limit:
+      local: {requests: 1, per: SECOND}
+---
+_err: 'transform is only valid for source HEADER'
+apiVersion: networking.istio.io/v1alpha1
+kind: RateLimitPolicy
+metadata:
+  name: transform-on-path
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: edge
+  rules:
+  - name: r
+    stage: PRE_AUTH
+    key:
+    - source: PATH
+      transform: SHA256
+    limit:
+      local: {requests: 1, per: SECOND}
+---
+_err: 'stage must be PRE_AUTH or POST_AUTH'
+apiVersion: networking.istio.io/v1alpha1
+kind: RateLimitPolicy
+metadata:
+  name: unspecified-stage
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: edge
+  rules:
+  - name: r
+    stage: STAGE_UNSPECIFIED
+    limit:
+      local: {requests: 1, per: SECOND}
+---
+_err: 'Unsupported value'
+apiVersion: networking.istio.io/v1alpha1
+kind: RateLimitPolicy
+metadata:
+  name: unknown-stage
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: edge
+  rules:
+  - name: r
+    stage: MIDDLE
+    limit:
+      local: {requests: 1, per: SECOND}
+---
+_err: 'should be greater than or equal to 400'
+apiVersion: networking.istio.io/v1alpha1
+kind: RateLimitPolicy
+metadata:
+  name: bad-status
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: edge
+  response:
+    status: 200
+  rules:
+  - name: r
+    stage: POST_AUTH
+    limit:
+      local: {requests: 1, per: SECOND}
+---
+_err: 'should be greater than or equal to 1'
+apiVersion: networking.istio.io/v1alpha1
+kind: RateLimitPolicy
+metadata:
+  name: zero-requests
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: edge
+  rules:
+  - name: r
+    stage: POST_AUTH
+    limit:
+      local: {requests: 0, per: SECOND}
+---
+_err: 'must validate one and only one schema (oneOf)'
+apiVersion: networking.istio.io/v1alpha1
+kind: RateLimitPolicy
+metadata:
+  name: path-both
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: edge
+  rules:
+  - name: r
+    stage: POST_AUTH
+    match:
+      paths:
+      - exact: /a
+        prefix: /b
+    limit:
+      local: {requests: 1, per: SECOND}
+---
+_err: 'must validate one and only one schema (oneOf)'
+apiVersion: networking.istio.io/v1alpha1
+kind: RateLimitPolicy
+metadata:
+  name: header-match-two-types
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: edge
+  rules:
+  - name: r
+    stage: POST_AUTH
+    match:
+      headers:
+      - name: x-api-key
+        exact: a
+        present: true
+    limit:
+      local: {requests: 1, per: SECOND}
+---
+_err: 'spec.rules[0].match.headers[0].name'
+apiVersion: networking.istio.io/v1alpha1
+kind: RateLimitPolicy
+metadata:
+  name: header-match-no-name
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: edge
+  rules:
+  - name: r
+    stage: POST_AUTH
+    match:
+      headers:
+      - exact: a
+    limit:
+      local: {requests: 1, per: SECOND}
+---
+_err: 'should be greater than or equal to 1'
+apiVersion: networking.istio.io/v1alpha1
+kind: RateLimitPolicy
+metadata:
+  name: zero-buckets
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: edge
+  rules:
+  - name: r
+    stage: POST_AUTH
+    limit:
+      local: {requests: 1, per: SECOND, maxBuckets: 0}
+---
+_err: 'a HEADER key is chosen by the client and is not allowed on a global rule at stage PRE_AUTH'
+apiVersion: networking.istio.io/v1alpha1
+kind: RateLimitPolicy
+metadata:
+  name: global-pre-auth-header-key
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: edge
+  rules:
+  - name: r
+    stage: PRE_AUTH
+    key:
+    - source: HEADER
+      name: x-api-key
+    limit:
+      global:
+        provider: ratelimit

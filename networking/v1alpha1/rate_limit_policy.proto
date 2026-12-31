@@ -1,0 +1,492 @@
+// Copyright Istio Authors
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+syntax = "proto3";
+
+// $schema: istio.networking.v1alpha1.RateLimitPolicy
+// $title: Rate Limit Policy
+// $description: Configure local and global request rate limits on gateways, before or after authentication.
+// $location: https://istio.io/docs/reference/config/networking/rate-limit-policy.html
+
+// RateLimitPolicy configures request rate limits for the workloads behind the
+// resources named in `targetRefs`.
+//
+// Each rule has a limit that is either local or global:
+//
+// * A local limit is enforced by the proxy itself and needs no external
+//   service. The budget is either per proxy replica, or shared by all replicas
+//   of the target (`scope: GATEWAY`), in which case it is approximate: it is
+//   divided evenly across the replicas, and counters reset when a replica restarts.
+// * A global limit asks an external service, named by an extension provider in
+//   `meshConfig.extensionProviders`, whether the request is within its limit.
+//   The rule only declares the key that identifies the bucket. The numeric
+//   limits are kept by the service, which is not configured by Istio.
+//
+// Each rule runs either before authentication (`PRE_AUTH`) or after
+// authentication and before authorization (`POST_AUTH`). Keys that depend on
+// a verified identity are only valid on `POST_AUTH` rules.
+//
+// Every policy that targets a gateway applies to it. A request is checked
+// against the rules of all of them, and it is rejected if any enforced rule
+// rejects it. Rule names only need to be unique within a policy.
+//
+// The following policy limits each address before authentication with a local
+// limit, and each authenticated client after it with a global limit.
+//
+// ```yaml
+// apiVersion: networking.istio.io/v1alpha1
+// kind: RateLimitPolicy
+// metadata:
+//   name: edge-limits
+//   namespace: istio-system
+// spec:
+//   targetRefs:
+//   - group: gateway.networking.k8s.io
+//     kind: Gateway
+//     name: edge
+//   response:
+//     status: 429
+//     headers: STANDARD
+//   rules:
+//   - name: coarse-per-address
+//     stage: PRE_AUTH
+//     mode: ENFORCE
+//     match:
+//       hosts: ["api.example.com"]
+//     key:
+//     - source: REMOTE_ADDRESS
+//       maskBits: 32
+//     limit:
+//       local:
+//         requests: 50
+//         per: SECOND
+//         burst: 100
+//         scope: GATEWAY
+//   - name: per-client
+//     stage: POST_AUTH
+//     match:
+//       hosts: ["api.example.com"]
+//     key:
+//     - source: JWT_CLAIM
+//       claim: sub
+//     limit:
+//       global:
+//         provider: ratelimit
+//         timeout: 50ms
+// ```
+//
+// The provider named by `global.provider` is declared in the mesh config:
+//
+// ```yaml
+// meshConfig:
+//   extensionProviders:
+//   - name: ratelimit
+//     envoyRateLimit:
+//       service: ratelimit.rate-limit.svc.cluster.local
+//       port: 8081
+//       domain: edge
+// ```
+package istio.networking.v1alpha1;
+
+import "google/api/field_behavior.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/wrappers.proto";
+import "type/v1beta1/selector.proto";
+
+option go_package = "istio.io/api/networking/v1alpha1";
+
+// <!-- crd generation tags
+// +cue-gen:RateLimitPolicy:groupName:networking.istio.io
+// +cue-gen:RateLimitPolicy:versions:v1alpha1
+// +cue-gen:RateLimitPolicy:storageVersion
+// +cue-gen:RateLimitPolicy:annotations:helm.sh/resource-policy=keep
+// +cue-gen:RateLimitPolicy:labels:app=istio-pilot,chart=istio,heritage=Tiller,release=istio
+// +cue-gen:RateLimitPolicy:subresource:status
+// +cue-gen:RateLimitPolicy:spec:required
+// +cue-gen:RateLimitPolicy:scope:Namespaced
+// +cue-gen:RateLimitPolicy:releaseChannel:extended
+// +cue-gen:RateLimitPolicy:resource:categories=istio-io,networking-istio-io,plural=ratelimitpolicies
+// +cue-gen:RateLimitPolicy:printerColumn:name=Age,type=date,JSONPath=.metadata.creationTimestamp,description="CreationTimestamp is a timestamp representing the server time when this object was created. It is not guaranteed to be set in happens-before order across separate operations. Clients may not set this value. It is represented in RFC3339 form and is in UTC. Populated by the system. Read-only. Null for lists. More info: https://git.k8s.io/community/contributors/devel/api-conventions.md#metadata"
+// -->
+//
+// <!-- go code generation tags
+// +kubetype-gen
+// +kubetype-gen:groupVersion=networking.istio.io/v1alpha1
+// +genclient
+// +k8s:deepcopy-gen=true
+// -->
+// +kubebuilder:validation:XValidation:message="rule names must be unique",rule="!has(self.rules) || self.rules.all(r, self.rules.filter(q, q.name == r.name).size() == 1)"
+message RateLimitPolicy {
+  // Mode controls whether a rule that is exceeded rejects the request.
+  enum Mode {
+    // Requests over the limit are rejected with the configured response status.
+    ENFORCE = 0;
+
+    // Requests over the limit are counted and logged in the proxy statistics,
+    // but are never rejected, including when a global limit's service cannot
+    // be reached. A global rule in this mode still asks its service for a
+    // decision, so the service counts the request against its limit. The
+    // service counts by descriptor, so a rule that shares its key values with
+    // an enforced rule spends that rule's budget. To dry run a new limit,
+    // give the shadow rule key values that no enforced rule uses.
+    SHADOW = 1;
+  }
+
+  // Stage is the position of a rule relative to authentication.
+  enum Stage {
+    STAGE_UNSPECIFIED = 0;
+
+    // The rule runs before authentication. Requests that authentication
+    // would reject are counted. The only identity available is the one the
+    // client presents (address, headers), which the client chooses, so
+    // limits at this stage are coarse.
+    PRE_AUTH = 1;
+
+    // The rule runs after authentication and before authorization. Keys
+    // derived from verified identity are available. Requests that
+    // authorization denies are counted.
+    POST_AUTH = 2;
+  }
+
+  // Selects the proxies the policy applies to. Currently, the following
+  // resource attachment types are supported:
+  // * `kind: Gateway` with `group: gateway.networking.k8s.io` in the same namespace.
+  //
+  // Attachment to `HTTPRoute` and to waypoint Gateways is not supported in
+  // this version.
+  // +kubebuilder:validation:MinItems=1
+  // +kubebuilder:validation:MaxItems=16
+  // +kubebuilder:validation:XValidation:message="targetRefs must reference a Gateway in group gateway.networking.k8s.io",rule="self.all(t, t.kind == 'Gateway' && has(t.group) && t.group == 'gateway.networking.k8s.io')"
+  repeated istio.type.v1beta1.PolicyTargetReference target_refs = 1 [(google.api.field_behavior) = REQUIRED];
+
+  // How a rejected request is answered.
+  Response response = 2;
+
+  // The rules of the policy. A request is checked against every rule whose
+  // `match` it satisfies; it is rejected if any enforced rule rejects it.
+  // +kubebuilder:validation:MinItems=1
+  // +kubebuilder:validation:MaxItems=64
+  repeated Rule rules = 3 [(google.api.field_behavior) = REQUIRED];
+
+  // Response configures the answer to a request that is over a limit.
+  message Response {
+    // HeadersMode selects the rate limit headers added to responses.
+    enum HeadersMode {
+      // Do not add rate limit headers.
+      NONE = 0;
+
+      // Add the `X-RateLimit-Limit`, `X-RateLimit-Remaining` and
+      // `X-RateLimit-Reset` headers, as in draft version 03 of the IETF
+      // RateLimit header fields draft. They advertise the limit to clients.
+      STANDARD = 1;
+    }
+
+    // The HTTP status code of a rejected request. Defaults to 429.
+    // +kubebuilder:validation:Minimum=400
+    // +kubebuilder:validation:Maximum=599
+    uint32 status = 1;
+
+    // Which rate limit headers are set on responses. Defaults to `NONE`.
+    HeadersMode headers = 2;
+  }
+
+  // Rule is one limit, the traffic it applies to, and the key that
+  // identifies a bucket.
+  //
+  // +kubebuilder:validation:XValidation:message="a HEADER key is chosen by the client and is not allowed on a global rule at stage PRE_AUTH",rule="!(self.stage == 'PRE_AUTH' && has(self.limit) && has(self.limit.global) && has(self.key) && self.key.exists(k, k.source == 'HEADER'))"
+  // +kubebuilder:validation:XValidation:message="identity keys (JWT_CLAIM, PRINCIPAL) require stage POST_AUTH",rule="!has(self.key) || self.stage == 'POST_AUTH' || !self.key.exists(k, k.source == 'JWT_CLAIM' || k.source == 'PRINCIPAL')"
+  message Rule {
+    // REQUIRED. A name for the rule, unique in the policy. It is used in
+    // status messages and as the base of generated statistics names.
+    // +kubebuilder:validation:MinLength=1
+    // +kubebuilder:validation:MaxLength=63
+    // +kubebuilder:validation:Pattern=`^[a-z0-9]([-a-z0-9]*[a-z0-9])?$`
+    string name = 1 [(google.api.field_behavior) = REQUIRED];
+
+    // REQUIRED. Whether the rule runs before or after authentication.
+    // +kubebuilder:validation:XValidation:message="stage must be PRE_AUTH or POST_AUTH",rule="self != 'STAGE_UNSPECIFIED'"
+    Stage stage = 2 [(google.api.field_behavior) = REQUIRED];
+
+    // The traffic the rule applies to. If omitted, the rule applies to all
+    // requests handled by the targets.
+    Match match = 3;
+
+    // The values that identify a bucket. Each distinct combination of values
+    // gets its own budget. For a local limit, an empty list means a single
+    // bucket for all matching requests. For a global limit, the list is the
+    // descriptor sent to the rate limit service, in order.
+    // +kubebuilder:validation:MaxItems=8
+    repeated Key key = 4;
+
+    // REQUIRED. The limit applied to each bucket.
+    Limit limit = 5 [(google.api.field_behavior) = REQUIRED];
+
+    // Whether a request over the limit is rejected. Defaults to `ENFORCE`.
+    // Set per rule so that a new rule can run in `SHADOW` mode next to rules
+    // that are enforced.
+    Mode mode = 6;
+  }
+
+  // Match selects requests. All the conditions that are set must be satisfied.
+  // Within one list, any entry may match.
+  message Match {
+    // Host names matched against the request authority, port excluded.
+    // A leading wildcard label (`*.example.com`) is allowed.
+    // +kubebuilder:validation:MaxItems=64
+    // +protoc-gen-crd:list-value-validation:MinLength=1
+    // +protoc-gen-crd:list-value-validation:MaxLength=255
+    repeated string hosts = 1;
+
+    // Path matches. The query string is not part of the path.
+    // +kubebuilder:validation:MaxItems=64
+    repeated PathMatch paths = 2;
+
+    // HTTP methods, in upper case, for example `GET`.
+    // +kubebuilder:validation:MaxItems=16
+    // +protoc-gen-crd:list-value-validation:MinLength=1
+    // +protoc-gen-crd:list-value-validation:MaxLength=32
+    repeated string methods = 3;
+
+    // Header conditions. Every entry must be satisfied. A header that is
+    // matched here is not part of the bucket identity unless a `key` also
+    // names it. This is how to apply a limit only to requests that carry, or
+    // do not carry, a given header.
+    // +kubebuilder:validation:MaxItems=16
+    repeated HeaderMatch headers = 4;
+  }
+
+  // PathMatch matches the request path.
+  // +kubebuilder:validation:XValidation:message="exactly one of exact or prefix must be set",rule="(has(self.exact)?1:0)+(has(self.prefix)?1:0)==1"
+  message PathMatch {
+    oneof path_type {
+      // The path must be equal to this value.
+      // +kubebuilder:validation:MaxLength=1024
+      string exact = 1;
+
+      // The path must start with this value.
+      // +kubebuilder:validation:MaxLength=1024
+      string prefix = 2;
+    }
+  }
+
+  // Key is one component of the bucket identity.
+  // +kubebuilder:validation:XValidation:message="maskBits and ipv6MaskBits are only valid for source REMOTE_ADDRESS",rule="(!has(self.maskBits) && !has(self.ipv6MaskBits)) || self.source == 'REMOTE_ADDRESS'"
+  // +kubebuilder:validation:XValidation:message="source HEADER requires name, and name is only valid for source HEADER",rule="(self.source == 'HEADER') == has(self.name)"
+  // +kubebuilder:validation:XValidation:message="transform is only valid for source HEADER",rule="self.source == 'HEADER' || !has(self.transform)"
+  // +kubebuilder:validation:XValidation:message="source JWT_CLAIM requires claim, and claim is only valid for source JWT_CLAIM",rule="(self.source == 'JWT_CLAIM') == has(self.claim)"
+  // +kubebuilder:validation:XValidation:message="source STATIC requires value, and value is only valid for source STATIC",rule="(self.source == 'STATIC') == has(self.value)"
+  message Key {
+    // Source is where the value of a key comes from.
+    enum Source {
+      SOURCE_UNSPECIFIED = 0;
+
+      // The client address as seen by the proxy, optionally masked.
+      // Behind a trusted proxy, this follows the configured number of
+      // trusted hops. Available at both stages.
+      REMOTE_ADDRESS = 1;
+
+      // The request authority, port excluded. Available at both stages.
+      HOST = 2;
+
+      // The HTTP method. Available at both stages.
+      METHOD = 3;
+
+      // The request path, query string excluded. Available at both stages.
+      PATH = 4;
+
+      // The value of a request header, named in `name`. The value is chosen by
+      // the client at every stage, so it is not a trusted identity. On a
+      // `PRE_AUTH` rule it is only allowed with a local limit: with a global
+      // limit a client could send another client's value and use up that
+      // client's budget in the service.
+      HEADER = 5;
+
+      // The value of a claim of a verified JWT, named in `claim`. Only valid
+      // on `POST_AUTH` rules.
+      JWT_CLAIM = 6;
+
+      // The authenticated peer principal (the mTLS peer identity). Only valid
+      // on `POST_AUTH` rules.
+      PRINCIPAL = 7;
+
+      // The fixed string in `value`. It is useful to select a bucket that is
+      // shared by all requests of a rule.
+      STATIC = 8;
+    }
+
+    // Transform is applied to a header value before it is used as a key.
+    enum Transform {
+      // The value is used as is.
+      NONE = 0;
+
+      // The value is replaced by its SHA-256 digest, hex encoded, so the raw
+      // value is not sent to a rate limit service.
+      SHA256 = 1;
+    }
+
+    // REQUIRED. The source of the value.
+    // +kubebuilder:validation:XValidation:message="source must be set",rule="self != 'SOURCE_UNSPECIFIED'"
+    Source source = 1 [(google.api.field_behavior) = REQUIRED];
+
+    // For source `REMOTE_ADDRESS`: the number of leading bits of an IPv4
+    // address that identify a bucket. Defaults to 32.
+    // +kubebuilder:validation:Maximum=32
+    google.protobuf.UInt32Value mask_bits = 2;
+
+    // For source `REMOTE_ADDRESS`: the number of leading bits of an IPv6
+    // address that identify a bucket. Defaults to 64.
+    // +kubebuilder:validation:Maximum=128
+    google.protobuf.UInt32Value ipv6_mask_bits = 3;
+
+    // For source `HEADER`: the header name.
+    // +kubebuilder:validation:MaxLength=256
+    string name = 4;
+
+    // For source `HEADER`: a transform applied to the value. Defaults to `NONE`.
+    // For a global limit, `SHA256` depends on proxy support for hashing a
+    // descriptor value.
+    Transform transform = 5;
+
+    // For source `JWT_CLAIM`: the claim name. A nested claim is addressed
+    // with `.` separated names.
+    // +kubebuilder:validation:MaxLength=256
+    string claim = 6;
+
+    // For source `STATIC`: the value.
+    // +kubebuilder:validation:MaxLength=256
+    string value = 7;
+
+    // The name this key has in the descriptor sent to a rate limit service.
+    // Defaults to a name derived from the source (for `HEADER`, the header
+    // name; for `JWT_CLAIM`, the claim name). Ignored for local limits.
+    // +kubebuilder:validation:MaxLength=256
+    string descriptor_key = 8;
+  }
+
+  // HeaderMatch is a condition on a request header.
+  // +kubebuilder:validation:XValidation:message="exactly one of exact, prefix, regex or present must be set",rule="(has(self.exact)?1:0)+(has(self.prefix)?1:0)+(has(self.regex)?1:0)+(has(self.present)?1:0)==1"
+  message HeaderMatch {
+    // REQUIRED. The header name.
+    // +kubebuilder:validation:MinLength=1
+    // +kubebuilder:validation:MaxLength=256
+    string name = 5 [(google.api.field_behavior) = REQUIRED];
+
+    oneof match_type {
+      // The value must be equal to this string.
+      // +kubebuilder:validation:MaxLength=1024
+      string exact = 1;
+
+      // The value must start with this string.
+      // +kubebuilder:validation:MaxLength=1024
+      string prefix = 2;
+
+      // The value must match this RE2 regular expression in full.
+      // +kubebuilder:validation:MaxLength=1024
+      string regex = 3;
+
+      // If true, the header must be present with any value. Combined with
+      // `invert`, the condition is satisfied when the header is absent.
+      bool present = 6;
+    }
+
+    // If true, the condition is satisfied when the header does not match.
+    bool invert = 4;
+  }
+
+  // Limit is the limit applied to each bucket. Exactly one of `local` and
+  // `global` must be set.
+  // +kubebuilder:validation:XValidation:message="exactly one of local or global must be set",rule="(has(self.local)?1:0)+(has(self.global)?1:0)==1"
+  message Limit {
+    oneof limit_type {
+      // A limit enforced by the proxy, with no external service.
+      LocalLimit local = 1;
+
+      // A limit decided by an external service.
+      GlobalLimit global = 2;
+    }
+  }
+
+  // LocalLimit is a token bucket kept in the proxy.
+  // +kubebuilder:validation:XValidation:message="burst must not be smaller than requests",rule="!has(self.burst) || self.burst >= self.requests"
+  message LocalLimit {
+    // Unit is the period the `requests` count refers to.
+    enum Unit {
+      UNIT_UNSPECIFIED = 0;
+      SECOND = 1;
+      MINUTE = 2;
+      HOUR = 3;
+    }
+
+    // Scope selects what a local budget is shared by.
+    enum Scope {
+      // Each proxy replica has its own budget. The effective limit of the
+      // target is the budget times the number of replicas.
+      PROXY = 0;
+
+      // The budget is shared by the replicas of the target, split evenly
+      // between them. A client whose requests all reach one replica (for
+      // example on a single HTTP/2 connection) can see the budget divided by
+      // the number of replicas. Counters reset when a replica restarts. This
+      // scope needs the proxy to know its own replicas (self-discovery). If the
+      // target does not have it, the policy reports it in its status.
+      GATEWAY = 1;
+    }
+
+    // REQUIRED. The number of requests allowed per `per`, for each bucket.
+    // +kubebuilder:validation:Minimum=1
+    uint32 requests = 1 [(google.api.field_behavior) = REQUIRED];
+
+    // REQUIRED. The period the budget refills over.
+    // +kubebuilder:validation:XValidation:message="per must be SECOND, MINUTE or HOUR",rule="self != 'UNIT_UNSPECIFIED'"
+    Unit per = 2 [(google.api.field_behavior) = REQUIRED];
+
+    // The largest number of requests that can be accepted at once. Defaults
+    // to `requests`. Must not be smaller than `requests`.
+    uint32 burst = 3;
+
+    // Whether the budget is per proxy or shared. Defaults to `PROXY`.
+    Scope scope = 4;
+
+    // The most distinct buckets kept for the rule, when the rule has a `key`.
+    // Each distinct combination of key values is a bucket. When more arrive,
+    // the least recently used bucket is evicted, and a client whose bucket was
+    // evicted starts again with a full budget, so the cap bounds both memory
+    // and how far a per-client limit can be relied on. Defaults to 1000.
+    // +kubebuilder:validation:Minimum=1
+    // +kubebuilder:validation:Maximum=100000
+    google.protobuf.UInt32Value max_buckets = 5;
+  }
+
+  // GlobalLimit sends a descriptor to an external service, which holds the
+  // numeric limits.
+  message GlobalLimit {
+    // REQUIRED. The name of an entry of type `envoyRateLimit` in
+    // `meshConfig.extensionProviders`. The domain sent to the service is set
+    // on the provider.
+    // +kubebuilder:validation:MinLength=1
+    // +kubebuilder:validation:MaxLength=253
+    string provider = 1 [(google.api.field_behavior) = REQUIRED];
+
+    // If true, requests are rejected with the response status when the service
+    // cannot be reached or does not answer within `timeout`. Defaults to false:
+    // such requests are allowed, because a rate limit is a budget and not a
+    // security boundary. A rule in `SHADOW` mode never rejects, whatever this
+    // is set to.
+    bool fail_closed = 2;
+
+    // The time to wait for the service. It is part of the latency of each
+    // request. Defaults to the timeout of the provider.
+    google.protobuf.Duration timeout = 3;
+  }
+}
